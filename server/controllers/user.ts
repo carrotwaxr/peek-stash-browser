@@ -1,3 +1,4 @@
+import { isManagedSection } from "@peek/shared-types";
 import {
   type GetUserRestrictionsResponse,
   TABLE_COLUMN_KINDS,
@@ -1704,9 +1705,12 @@ export const syncFromStash = async (
 };
 
 function isRestrictableEntityType(
-  value: string
+  value: unknown
 ): value is RestrictableEntityType {
-  return (RESTRICTABLE_ENTITY_TYPES as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (RESTRICTABLE_ENTITY_TYPES as readonly string[]).includes(value)
+  );
 }
 
 /**
@@ -1750,7 +1754,18 @@ export const getUserRestrictions = async (
     },
   });
 
+  const user = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: { hiddenSections: true, sectionOrder: true },
+  });
+  const hiddenSections = user?.hiddenSections;
   res.json({
+    ...(Array.isArray(user?.sectionOrder)
+      ? { sectionOrder: user.sectionOrder.filter(isManagedSection) }
+      : {}),
+    ...(Array.isArray(hiddenSections)
+      ? { hiddenSections: hiddenSections.filter(isManagedSection) }
+      : {}),
     restrictions: rows.map((row) => {
       const entityIds = parseStoredRestrictionIds(row.entityIds);
       return { ...row, entityIds, unreadable: entityIds === null };
@@ -1840,7 +1855,23 @@ export const updateUserRestrictions = async (
   res: TypedResponse<UpdateUserRestrictionsResponse | ApiErrorResponse>
 ) => {
   const { userId } = req.params;
-  const { restrictions } = req.body;
+  const { restrictions, hiddenSections, sectionOrder } = req.body;
+  if (
+    sectionOrder !== undefined &&
+    (!Array.isArray(sectionOrder) ||
+      !sectionOrder.every(isManagedSection) ||
+      new Set(sectionOrder).size !== sectionOrder.length)
+  ) {
+    res.status(400).json({ error: "Invalid section order" });
+    return;
+  }
+  if (
+    hiddenSections !== undefined &&
+    (!Array.isArray(hiddenSections) || !hiddenSections.every(isManagedSection))
+  ) {
+    res.status(400).json({ error: "Invalid hidden sections" });
+    return;
+  }
   const targetUserId = parseInt(userId);
   if (isNaN(targetUserId)) {
     res.status(400).json({ error: "Invalid user ID" });
@@ -1984,7 +2015,20 @@ export const updateUserRestrictions = async (
   // The rows and the exclusions they produce are written in one unit: the
   // recompute runs on these rows and its swap stores both, so a failure
   // leaves the user's old restrictions and old exclusions in place
-  await exclusionComputationService.saveRestrictions(targetUserId, rows);
+  if (sectionOrder === undefined) {
+    await exclusionComputationService.saveRestrictions(
+      targetUserId,
+      rows,
+      hiddenSections
+    );
+  } else {
+    await exclusionComputationService.saveRestrictions(
+      targetUserId,
+      rows,
+      hiddenSections,
+      sectionOrder
+    );
+  }
   await expireBuiltZips(targetUserId);
 
   const saved = await prisma.userContentRestriction.findMany({
@@ -2021,7 +2065,7 @@ export const deleteUserRestrictions = async (
 
   // Allowed for an admin target too (their rows are inert): the rows and
   // the exclusions they produced go in one unit, like a save
-  await exclusionComputationService.saveRestrictions(targetUserId, []);
+  await exclusionComputationService.saveRestrictions(targetUserId, [], [], []);
 
   res.json({
     success: true,

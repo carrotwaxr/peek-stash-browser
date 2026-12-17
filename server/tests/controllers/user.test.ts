@@ -2625,7 +2625,8 @@ describe("User Controller", () => {
             entityIds: ["1", "2"],
             restrictEmpty: false,
           },
-        ]
+        ],
+        undefined
       );
     });
 
@@ -2658,7 +2659,8 @@ describe("User Controller", () => {
             entityIds: ["7:A"],
             restrictEmpty: false,
           },
-        ]
+        ],
+        undefined
       );
     });
 
@@ -2845,6 +2847,8 @@ describe("User Controller", () => {
       expect(res._getOkBody().success).toBe(true);
       expect(mockExclusions.saveRestrictions).toHaveBeenCalledExactlyOnceWith(
         3,
+        [],
+        [],
         []
       );
       expect(

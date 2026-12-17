@@ -137,6 +137,82 @@ describe("ContentRestrictionsModal", () => {
     mockApiPut.mockResolvedValue({ success: true });
   });
 
+  it("saves a section switch independently of the content lists", async () => {
+    await renderLoaded();
+    const galleries = screen.getByRole("switch", {
+      name: "Show Galleries section",
+    });
+    expect(galleries).toBeChecked();
+    fireEvent.click(galleries);
+    fireEvent.click(screen.getByRole("button", { name: "Save Restrictions" }));
+    await waitFor(() =>
+      expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+        hiddenSections: ["galleries"],
+        restrictions: [],
+      })
+    );
+  });
+
+  it("lists the other navigation sections and collapses filters while reordering", async () => {
+    await renderLoaded();
+    expect(
+      screen.getByRole("switch", { name: "Show Images section" })
+    ).toBeChecked();
+    const handle = screen.getByRole("button", { name: "Reorder Recommended" });
+    const target = screen
+      .getByRole("button", { name: "Reorder Collections" })
+      .closest("[data-section-panel]")!;
+    const setDragImage = vi.fn();
+    const dataTransfer = { setData: vi.fn(), setDragImage };
+    fireEvent.dragStart(handle, { dataTransfer });
+    expect(setDragImage).toHaveBeenCalledWith(
+      handle.closest("[data-section-panel]"),
+      expect.any(Number),
+      expect.any(Number)
+    );
+    expect(
+      screen.queryByRole("listbox", { name: "Show only these tags..." })
+    ).toBeNull();
+    const hoverBelow = new Event("dragover", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.assign(hoverBelow, { clientY: 1, dataTransfer });
+    fireEvent(target, hoverBelow);
+    expect(target.nextElementSibling).toHaveAttribute("data-section-drop-gap");
+
+    fireEvent.dragOver(target, { dataTransfer });
+    const insertionGap = target.previousElementSibling!;
+    expect(insertionGap).toHaveAttribute("data-section-drop-gap");
+    fireEvent.drop(insertionGap, { dataTransfer });
+    expect(target.previousElementSibling).not.toHaveAttribute(
+      "data-section-drop-gap"
+    );
+    expect(screen.getByRole("button", { name: "Tags" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save Restrictions" }));
+    await waitFor(() =>
+      expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+        hiddenSections: [],
+        restrictions: [],
+        sectionOrder: [
+          "recommended",
+          "groups",
+          "tags",
+          "studios",
+          "galleries",
+          "scenes",
+          "performers",
+          "images",
+          "playlists",
+          "clips",
+        ],
+      })
+    );
+  });
+
   it("loads INCLUDE and EXCLUDE rows of one type into the two lists", async () => {
     await renderLoaded([
       {
@@ -202,6 +278,7 @@ describe("ContentRestrictionsModal", () => {
 
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "tags",
@@ -235,6 +312,7 @@ describe("ContentRestrictionsModal", () => {
 
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "studios",
@@ -307,6 +385,7 @@ describe("ContentRestrictionsModal", () => {
     // Only the known row is saved back
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "groups",
@@ -531,6 +610,7 @@ describe("ContentRestrictionsModal", () => {
     fireEvent.click(save);
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "tags",
@@ -595,6 +675,7 @@ describe("ContentRestrictionsModal", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [],
     });
   });

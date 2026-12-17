@@ -1155,6 +1155,36 @@ describeWithDb("ExclusionComputationService restrictions (integration)", () => {
     expect(await storedExclusions(userId)).toEqual(exclusionsBefore);
   }, 60000);
 
+  it("persists hidden sections alongside the content restrictions", async () => {
+    await exclusionComputationService.saveRestrictions(
+      userId,
+      SAVE_STUDIOS,
+      ["galleries"],
+      ["images", "scenes"]
+    );
+    const loadVisibility = () =>
+      getComputeClient().then((db) =>
+        db.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: { hiddenSections: true, sectionOrder: true },
+        })
+      );
+    expect(await loadVisibility()).toEqual({
+      hiddenSections: ["galleries"],
+      sectionOrder: ["images", "scenes"],
+    });
+    await exclusionComputationService.saveRestrictions(userId, SAVE_STUDIOS);
+    expect(await loadVisibility()).toEqual({
+      hiddenSections: ["galleries"],
+      sectionOrder: ["images", "scenes"],
+    });
+    await exclusionComputationService.saveRestrictions(userId, [], [], []);
+    expect(await loadVisibility()).toEqual({
+      hiddenSections: [],
+      sectionOrder: [],
+    });
+  });
+
   it("the restriction rows and the exclusions change inside one BEGIN IMMEDIATE", async () => {
     await setRules(userId, [
       { entityType: "tags", mode: "EXCLUDE", entityIds: [`2:${A}`] },

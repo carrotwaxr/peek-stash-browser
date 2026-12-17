@@ -4,6 +4,7 @@ import {
   getNavKeyForPath,
   getOrderedNavItems,
 } from "../../constants/navigation";
+import { useAuth } from "../../hooks/useAuth";
 import { useScrollDirection } from "../../hooks/useScrollDirection";
 import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { showError } from "../../utils/toast";
@@ -40,6 +41,7 @@ const TopBar = ({ navPreferences = [] }: Props) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const location = useLocation();
+  const { user } = useAuth();
   const navRef = useRef<HTMLElement>(null);
   const scrollDirection = useScrollDirection(100);
 
@@ -50,9 +52,11 @@ const TopBar = ({ navPreferences = [] }: Props) => {
   });
 
   // Get ordered and filtered nav items based on user preferences
-  const navItems = getOrderedNavItems(navPreferences).filter(
-    (item): item is NonNullable<typeof item> => item != null
-  );
+  const navItems = getOrderedNavItems(
+    navPreferences,
+    user?.hiddenSections,
+    user?.sectionOrder
+  ).filter((item): item is NonNullable<typeof item> => item != null);
 
   // The nav item the current path belongs to
   const currentPage = getNavKeyForPath(location.pathname);

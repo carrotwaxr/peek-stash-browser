@@ -5,6 +5,7 @@ import type {
   LandingPagePreference,
   LoginResponse,
 } from "@peek/shared-types";
+import { isManagedSection } from "@peek/shared-types";
 import bcrypt from "bcryptjs";
 import type { Response } from "express";
 import express from "express";
@@ -38,11 +39,19 @@ const toAuthUser = (user: {
   username: string;
   role: string;
   setupCompleted?: boolean;
+  hiddenSections?: unknown;
+  sectionOrder?: unknown;
 }): AuthUserResponse => ({
   id: user.id,
   username: user.username,
   role: user.role,
   setupCompleted: user.setupCompleted ?? false,
+  ...(user.role !== "ADMIN" && Array.isArray(user.sectionOrder)
+    ? { sectionOrder: user.sectionOrder.filter(isManagedSection) }
+    : {}),
+  ...(user.role !== "ADMIN" && Array.isArray(user.hiddenSections)
+    ? { hiddenSections: user.hiddenSections.filter(isManagedSection) }
+    : {}),
 });
 
 // Login endpoint
@@ -89,6 +98,8 @@ router.post("/login", authRateLimiter, async (req, res) => {
       role: true,
       landingPagePreference: true,
       setupCompleted: true,
+      hiddenSections: true,
+      sectionOrder: true,
     },
   });
 
