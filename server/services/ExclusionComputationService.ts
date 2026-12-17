@@ -1,3 +1,4 @@
+import type { ManagedSection } from "@peek/shared-types";
 /**
  * ExclusionComputationService
  *
@@ -143,6 +144,8 @@ export interface RestrictionRowInput {
 /** What a compute reads its rules from: the stored rows, or a save's. */
 interface RecomputeOptions {
   restrictions?: readonly RestrictionRowInput[];
+  hiddenSections?: readonly ManagedSection[] | undefined;
+  sectionOrder?: readonly ManagedSection[] | undefined;
 }
 
 /** Entities whose exclusion propagates along EDGES. */
@@ -799,7 +802,9 @@ class ExclusionComputationService {
    */
   async saveRestrictions(
     userId: number,
-    rows: readonly RestrictionRowInput[]
+    rows: readonly RestrictionRowInput[],
+    hiddenSections?: readonly ManagedSection[],
+    sectionOrder?: readonly ManagedSection[]
   ): Promise<void> {
     const pending = this.pendingRecomputes.get(userId);
     if (pending) {
@@ -814,7 +819,11 @@ class ExclusionComputationService {
       }
     }
 
-    const savePromise = this.doRecomputeForUser(userId, { restrictions: rows });
+    const savePromise = this.doRecomputeForUser(userId, {
+      restrictions: rows,
+      hiddenSections,
+      sectionOrder,
+    });
     this.pendingRecomputes.set(userId, savePromise);
     try {
       await savePromise;
@@ -847,7 +856,7 @@ class ExclusionComputationService {
    */
   private async doRecomputeForUser(
     userId: number,
-    { restrictions }: RecomputeOptions = {}
+    { restrictions, hiddenSections, sectionOrder }: RecomputeOptions = {}
   ): Promise<void> {
     logger.info("ExclusionComputationService.recomputeForUser starting", {
       userId,
@@ -1020,7 +1029,14 @@ class ExclusionComputationService {
         countsMs = t5 - filled;
         await dbWrite("exclusions.swap", async () => {
           const started = Date.now();
-          await this.swapResult(db, userId, holdsAfterId, restrictions);
+          await this.swapResult(
+            db,
+            userId,
+            holdsAfterId,
+            restrictions,
+            hiddenSections,
+            sectionOrder
+          );
           swapMs = Date.now() - started;
         });
       } finally {
@@ -1439,7 +1455,9 @@ class ExclusionComputationService {
     db: TransactionClient,
     userId: number,
     holdsAfterId: number,
-    restrictions?: readonly RestrictionRowInput[]
+    restrictions?: readonly RestrictionRowInput[],
+    hiddenSections?: readonly ManagedSection[],
+    sectionOrder?: readonly ManagedSection[]
   ): Promise<void> {
     await db.$executeRawUnsafe("BEGIN IMMEDIATE");
     try {
@@ -1462,6 +1480,19 @@ class ExclusionComputationService {
             )
           );
         }
+      }
+      if (hiddenSections !== undefined || sectionOrder !== undefined) {
+        await db.user.update({
+          where: { id: userId },
+          data: {
+            ...(hiddenSections !== undefined
+              ? { hiddenSections: [...new Set(hiddenSections)] }
+              : {}),
+            ...(sectionOrder !== undefined
+              ? { sectionOrder: [...sectionOrder] }
+              : {}),
+          },
+        });
       }
       await db.$executeRawUnsafe(DELETE_BEFORE_SWAP_SQL, userId, holdsAfterId);
       await db.$executeRawUnsafe(INSERT_FROM_RESULT_SQL, userId, Date.now());

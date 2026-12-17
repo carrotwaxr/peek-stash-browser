@@ -4,7 +4,7 @@
  * page, theme, hide confirmation, preview quality) are not identity; they come
  * from `GET /api/user/settings`.
  */
-import type { LandingPagePreference } from "./user.js";
+import type { LandingPagePreference, ManagedSection } from "./user.js";
 
 /** The signed-in user as `/api/auth/check`, `/api/auth/me` and login answer it */
 export interface AuthUserResponse {
@@ -12,6 +12,8 @@ export interface AuthUserResponse {
   username: string;
   role: string;
   setupCompleted: boolean;
+  hiddenSections?: ManagedSection[];
+  sectionOrder?: ManagedSection[];
 }
 
 /** GET /api/auth/check */

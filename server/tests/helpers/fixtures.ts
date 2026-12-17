@@ -75,6 +75,8 @@ export function userRow(overrides: Partial<User> = {}): User {
     recoveryKeyHash: null,
     passwordChangedAt: null,
     instanceAccessLimited: false,
+    hiddenSections: null,
+    sectionOrder: null,
     ...overrides,
   };
 }

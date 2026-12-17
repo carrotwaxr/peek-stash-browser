@@ -43,6 +43,8 @@ export interface RequestUser {
   username: string;
   role: string;
   setupCompleted?: boolean;
+  hiddenSections?: unknown;
+  sectionOrder?: unknown;
 }
 
 /**
@@ -164,6 +166,8 @@ const lookupUser = (where: Prisma.UserWhereUniqueInput) =>
       username: true,
       role: true,
       setupCompleted: true,
+      hiddenSections: true,
+      sectionOrder: true,
       passwordChangedAt: true,
     },
   });

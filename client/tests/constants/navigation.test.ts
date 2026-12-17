@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getHelpPageForPath, getNavKeyForPath } from "@/constants/navigation";
+import {
+  getHelpPageForPath,
+  getNavKeyForPath,
+  getOrderedNavItems,
+  isHiddenSectionPath,
+} from "@/constants/navigation";
 
 describe("getNavKeyForPath", () => {
   it.each([
@@ -65,4 +70,40 @@ describe("getHelpPageForPath", () => {
   ])("%s is the %s help page", (path, page) => {
     expect(getHelpPageForPath(path)).toBe(page);
   });
+});
+
+describe("admin section visibility", () => {
+  it("omits sections even when the user has enabled them in navigation", () => {
+    const preferences = [
+      { id: "groups", enabled: true, order: 0 },
+      { id: "galleries", enabled: true, order: 1 },
+      { id: "scenes", enabled: true, order: 2 },
+    ];
+    expect(
+      getOrderedNavItems(preferences, ["groups", "galleries"]).map(
+        (item) => item?.key
+      )
+    ).toEqual(["scenes"]);
+  });
+
+  it("applies the administrator order while respecting personal visibility", () => {
+    const preferences = [
+      { id: "scenes", enabled: true, order: 0 },
+      { id: "images", enabled: true, order: 1 },
+      { id: "groups", enabled: false, order: 2 },
+    ];
+    expect(
+      getOrderedNavItems(preferences, [], ["groups", "images", "scenes"]).map(
+        (item) => item.key
+      )
+    ).toEqual(["images", "scenes"]);
+  });
+
+  it.each(["/galleries", "/gallery/7", "/GALLERY/7"])(
+    "blocks direct access to %s",
+    (path) => {
+      expect(isHiddenSectionPath(path, ["galleries"])).toBe(true);
+      expect(isHiddenSectionPath(path)).toBe(false);
+    }
+  );
 });

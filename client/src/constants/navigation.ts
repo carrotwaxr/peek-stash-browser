@@ -1,4 +1,4 @@
-import type { LandingPagePreference } from "@peek/shared-types";
+import type { LandingPagePreference, ManagedSection } from "@peek/shared-types";
 import { ENTITY_ICON_NAMES } from "./entityIcons";
 
 /**
@@ -240,19 +240,25 @@ export const getNavDefinition = (key: string) => {
  * @param {Array} preferences - User's nav preferences
  * @returns {Array} Ordered array of enabled nav items
  */
-export const getOrderedNavItems = (preferences: NavPreference[]) => {
-  if (!preferences || preferences.length === 0) {
-    return NAV_DEFINITIONS;
-  }
-
-  // Sort by order
-  const sortedPrefs = [...preferences].sort((a, b) => a.order - b.order);
-
-  // Map to definitions and filter by enabled
-  return sortedPrefs
-    .filter((pref) => pref.enabled)
-    .map((pref) => getNavDefinition(pref.id))
-    .filter(Boolean); // Remove any undefined (in case of deleted nav items)
+export const getOrderedNavItems = (
+  preferences: NavPreference[],
+  hiddenSections: readonly ManagedSection[] = [],
+  sectionOrder: readonly ManagedSection[] = []
+) => {
+  const visible = NAV_DEFINITIONS.filter(
+    (item) => !isHiddenSectionPath(item.path, hiddenSections)
+  );
+  const byKey = new Map(visible.map((item) => [item.key, item]));
+  const enabledKeys = preferences?.length
+    ? [...preferences]
+        .sort((a, b) => a.order - b.order)
+        .filter((pref) => pref.enabled)
+        .map((pref) => pref.id)
+    : visible.map((item) => item.key);
+  const enabled = new Set(enabledKeys);
+  return [...new Set([...sectionOrder, ...enabledKeys])]
+    .filter((key) => enabled.has(key))
+    .flatMap((key) => byKey.get(key) ?? []);
 };
 
 /** The sidebar's and menus' items, by the name they show. */
@@ -302,6 +308,14 @@ export const getNavKeyForPath = (pathname: string): NavKey | null => {
   if (pathname === "/") return "Home";
   const segment = pathname.split("/")[1] ?? "";
   return NAV_KEY_BY_SEGMENT[segment] ?? null;
+};
+
+export const isHiddenSectionPath = (
+  pathname: string,
+  hiddenSections: readonly ManagedSection[] = []
+): boolean => {
+  const section = getNavKeyForPath(pathname.toLowerCase());
+  return hiddenSections.some((key) => getNavDefinition(key)?.name === section);
 };
 
 /** The page whose shortcuts Help shows. */

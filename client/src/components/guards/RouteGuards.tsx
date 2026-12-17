@@ -2,6 +2,7 @@ import React, { type ReactNode, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import type { GetSetupStatusResponse } from "@peek/shared-types";
 import { REDIRECT_STORAGE_KEY } from "../../api";
+import { isHiddenSectionPath } from "../../constants/navigation";
 import { useAuth } from "../../hooks/useAuth";
 import UserSetupModal from "../modals/UserSetupModal";
 
@@ -89,6 +90,10 @@ export const ProtectedRoute = ({ children, setupStatus }: GuardProps) => {
       sessionStorage.setItem(REDIRECT_STORAGE_KEY, currentUrl);
     }
     return <Navigate to="/login" replace />;
+  }
+
+  if (isHiddenSectionPath(location.pathname, user?.hiddenSections)) {
+    return <Navigate to="/" replace />;
   }
 
   // Show first-login setup modal if user hasn't completed it
