@@ -11,7 +11,9 @@ import {
   type StashTarget,
   StashTargetError,
   UNREACHABLE_STASH_URL,
+  describeSyncFailures,
   findDisallowedInstances,
+  findStaleKeys,
   resolveStashTarget,
 } from "../../../integration/helpers/stashTarget.js";
 
@@ -167,5 +169,65 @@ describe("findDisallowedInstances", () => {
 
     expect(UNREACHABLE_STASH_URL).toBe("http://127.0.0.1:9/graphql");
     expect(findDisallowedInstances(rows, [TEST_URL])).toEqual([]);
+  });
+});
+
+describe("findStaleKeys", () => {
+  const row = { id: "a", url: TEST_URL, apiKey: "old-key" };
+  const endpoints = [{ url: TEST_URL, apiKey: TEST_KEY }];
+
+  it("gives the run's key for a stored instance that holds another", () => {
+    expect(findStaleKeys([row], endpoints)).toEqual([
+      { id: "a", url: TEST_URL, apiKey: TEST_KEY },
+    ]);
+  });
+
+  it("leaves a current key and an instance of another Stash alone", () => {
+    expect(
+      findStaleKeys(
+        [
+          { ...row, apiKey: TEST_KEY },
+          { ...row, id: "b", url: PROD_URL },
+        ],
+        endpoints
+      )
+    ).toEqual([]);
+  });
+});
+
+describe("describeSyncFailures", () => {
+  const instances = [{ id: "a", url: TEST_URL }];
+  const synced = {
+    stashInstanceId: "a",
+    entityType: "tag",
+    lastError: null,
+    lastFullSyncActual: new Date(0),
+  };
+
+  it("is empty when every type synced", () => {
+    expect(describeSyncFailures(instances, [synced], ["tag"])).toEqual([]);
+  });
+
+  it("names a type that failed, even one an earlier run synced", () => {
+    expect(
+      describeSyncFailures(
+        instances,
+        [{ ...synced, lastError: "HTTP 401" }],
+        ["tag"]
+      )
+    ).toEqual(["test-stash:6971 tag: HTTP 401"]);
+  });
+
+  it("names a type with no state, and one that never completed", () => {
+    expect(
+      describeSyncFailures(
+        instances,
+        [{ ...synced, lastFullSyncActual: null }],
+        ["tag", "scene"]
+      )
+    ).toEqual([
+      "test-stash:6971 tag: never synced",
+      "test-stash:6971 scene: never synced",
+    ]);
   });
 });

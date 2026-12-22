@@ -10,6 +10,7 @@ import {
 import { must } from "../../tests/helpers/must.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { createApiUser, hideFor } from "../helpers/accessFixture.js";
+import { requireData } from "../helpers/requireData.js";
 import { recordStatements } from "../helpers/statementRecorder.js";
 import type { TestClient } from "../helpers/testClient.js";
 import {
@@ -732,7 +733,11 @@ describe("Pagination Edge Cases", () => {
       expect(ids.length).toBeGreaterThan(5);
     });
 
-    it("the total equals the number of items across every page for a user whose image has both a global and an instance-specific exclusion row", async () => {
+    it("the total equals the number of items across every page for a user whose image has both a global and an instance-specific exclusion row", async (ctx) => {
+      const images = await prisma.stashImage.count({
+        where: { stashInstanceId: testInstanceId, deletedAt: null },
+      });
+      requireData(ctx, images >= 7, "7 images (one hidden, then two pages)");
       const { client } = must(viewer, "the viewer");
       const { counts, ids } = await pageThrough(async (page) => {
         const response = await client.post<FindImagesResponse>(

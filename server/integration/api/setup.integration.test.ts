@@ -1,8 +1,9 @@
 import { type AddressInfo, createServer } from "net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { must } from "../../tests/helpers/must.js";
 import { TEST_ADMIN } from "../fixtures/testEntities.js";
 import { TEST_CONFIG } from "../helpers/config.js";
+import { requireData } from "../helpers/requireData.js";
 import { TestClient, adminClient } from "../helpers/testClient.js";
 
 /**
@@ -170,15 +171,17 @@ describe("the last enabled instance", () => {
   }
 
   let instanceIds: string[];
+  let twoEnabled = false;
 
   beforeAll(async () => {
     await adminClient.login(TEST_ADMIN.username, TEST_ADMIN.password);
     const instances = await listInstances();
-    expect(
-      instances.filter((instance) => instance.enabled),
-      "two enabled instances to start from"
-    ).toHaveLength(2);
+    twoEnabled = instances.filter((instance) => instance.enabled).length === 2;
     instanceIds = instances.map((instance) => instance.id);
+  });
+
+  beforeEach((ctx) => {
+    requireData(ctx, twoEnabled, "a second instance");
   });
 
   afterAll(enableEvery);
