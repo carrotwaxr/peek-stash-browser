@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import type { ManagedSection } from "@peek/shared-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthContext } from "@/contexts/AuthContextProvider";
 import { createAuthValue } from "../testUtils";
@@ -11,9 +12,11 @@ import { createAuthValue } from "../testUtils";
 export function SignedInWithQuery({
   children,
   signedIn = true,
+  sectionOrder = [],
 }: {
   children: ReactNode;
   signedIn?: boolean;
+  sectionOrder?: ManagedSection[];
 }) {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -24,7 +27,13 @@ export function SignedInWithQuery({
         value={createAuthValue({
           isAuthenticated: signedIn,
           user: signedIn
-            ? { id: 1, username: "viewer", role: "USER", setupCompleted: true }
+            ? {
+                id: 1,
+                username: "viewer",
+                role: "USER",
+                setupCompleted: true,
+                sectionOrder,
+              }
             : null,
         })}
       >

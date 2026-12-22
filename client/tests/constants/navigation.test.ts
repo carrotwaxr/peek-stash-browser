@@ -4,6 +4,7 @@ import {
   getNavKeyForPath,
   getOrderedNavItems,
   isHiddenSectionPath,
+  migrateNavPreferences,
 } from "@/constants/navigation";
 
 describe("getNavKeyForPath", () => {
@@ -81,25 +82,34 @@ describe("admin section visibility", () => {
     ];
     expect(
       getOrderedNavItems(preferences, ["groups", "galleries"]).map(
-        (item) => item?.key
+        (item) => item.key
       )
     ).toEqual(["scenes"]);
   });
 
-  it("applies the administrator order while respecting personal visibility", () => {
-    const preferences = [
-      { id: "scenes", enabled: true, order: 0 },
-      { id: "images", enabled: true, order: 1 },
-      { id: "groups", enabled: false, order: 2 },
-    ];
-    expect(
-      getOrderedNavItems(preferences, [], ["groups", "images", "scenes"]).map(
-        (item) => item.key
-      )
-    ).toEqual(["images", "scenes"]);
+  it("uses the admin order only until the user saves preferences", () => {
+    const defaults = migrateNavPreferences(null, ["images", "scenes"]);
+    expect(defaults.slice(0, 3).map((item) => item.id)).toEqual([
+      "images",
+      "scenes",
+      "recommended",
+    ]);
+    const personal = migrateNavPreferences(null);
+    expect(migrateNavPreferences(personal, ["images", "scenes"])).toEqual(
+      personal
+    );
   });
 
-  it.each(["/galleries", "/gallery/7", "/GALLERY/7"])(
+  it.each(["/scene/5", "/tag/4", "/gallery/7", "/GALLERY/7", "/collection/2"])(
+    "keeps detail links to %s accessible",
+    (path) => {
+      expect(
+        isHiddenSectionPath(path, ["scenes", "tags", "galleries", "groups"])
+      ).toBe(false);
+    }
+  );
+
+  it.each(["/galleries", "/GALLERIES/"])(
     "blocks direct access to %s",
     (path) => {
       expect(isHiddenSectionPath(path, ["galleries"])).toBe(true);

@@ -1178,6 +1178,11 @@ describeWithDb("ExclusionComputationService restrictions (integration)", () => {
       hiddenSections: ["galleries"],
       sectionOrder: ["images", "scenes"],
     });
+    await exclusionComputationService.saveRestrictions(userId, []);
+    expect(await loadVisibility()).toEqual({
+      hiddenSections: ["galleries"],
+      sectionOrder: ["images", "scenes"],
+    });
     await exclusionComputationService.saveRestrictions(userId, [], [], []);
     expect(await loadVisibility()).toEqual({
       hiddenSections: [],

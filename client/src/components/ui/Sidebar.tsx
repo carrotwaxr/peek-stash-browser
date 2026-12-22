@@ -99,11 +99,7 @@ const Sidebar = ({ navPreferences = [] }: Props) => {
   const expanded = useSharedMediaQuery(EXPANDED_QUERY);
 
   // Get ordered and filtered nav items based on user preferences
-  const navItems = getOrderedNavItems(
-    navPreferences,
-    user?.hiddenSections,
-    user?.sectionOrder
-  );
+  const navItems = getOrderedNavItems(navPreferences, user?.hiddenSections);
 
   // User menu sub-items (static definition). `as const` keeps the names
   // literal, so checking an item's name narrows its path

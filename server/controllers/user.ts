@@ -2065,7 +2065,7 @@ export const deleteUserRestrictions = async (
 
   // Allowed for an admin target too (their rows are inert): the rows and
   // the exclusions they produced go in one unit, like a save
-  await exclusionComputationService.saveRestrictions(targetUserId, [], [], []);
+  await exclusionComputationService.saveRestrictions(targetUserId, []);
 
   res.json({
     success: true,

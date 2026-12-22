@@ -630,8 +630,9 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
                 unticked with only an Always-hide list.
               </li>
               <li>
-                <strong>Show section:</strong> controls the menu and pages for
-                that section. Its items can still appear in other sections.
+                <strong>Show section:</strong> controls the menu entry and list
+                page. Links to individual items still work. Drag sections to set
+                the default order until the user saves their own.
               </li>
               <li>
                 <strong>Reach:</strong> restrictions apply to scenes, galleries,

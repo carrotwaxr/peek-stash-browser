@@ -161,7 +161,8 @@ describe("ContentRestrictionsModal", () => {
     const handle = screen.getByRole("button", { name: "Reorder Recommended" });
     const target = screen
       .getByRole("button", { name: "Reorder Collections" })
-      .closest("[data-section-panel]")!;
+      .closest("[data-section-panel]");
+    if (!target) throw new Error("Missing Collections panel");
     const setDragImage = vi.fn();
     const dataTransfer = { setData: vi.fn(), setDragImage };
     fireEvent.dragStart(handle, { dataTransfer });
@@ -182,7 +183,8 @@ describe("ContentRestrictionsModal", () => {
     expect(target.nextElementSibling).toHaveAttribute("data-section-drop-gap");
 
     fireEvent.dragOver(target, { dataTransfer });
-    const insertionGap = target.previousElementSibling!;
+    const insertionGap = target.previousElementSibling;
+    if (!insertionGap) throw new Error("Missing drop gap");
     expect(insertionGap).toHaveAttribute("data-section-drop-gap");
     fireEvent.drop(insertionGap, { dataTransfer });
     expect(target.previousElementSibling).not.toHaveAttribute(

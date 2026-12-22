@@ -1175,7 +1175,7 @@ describe("User Controller — Features", () => {
       expect(res._getOkBody().success).toBe(true);
       expect(
         mockExclusionService.saveRestrictions
-      ).toHaveBeenCalledExactlyOnceWith(2, [], [], []);
+      ).toHaveBeenCalledExactlyOnceWith(2, []);
     });
   });
 

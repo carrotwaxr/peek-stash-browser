@@ -482,6 +482,7 @@ describe("UserEditModal", () => {
         )
       );
       expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+        hiddenSections: [],
         restrictions: [],
       });
       expect(

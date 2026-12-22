@@ -52,11 +52,7 @@ const TopBar = ({ navPreferences = [] }: Props) => {
   });
 
   // Get ordered and filtered nav items based on user preferences
-  const navItems = getOrderedNavItems(
-    navPreferences,
-    user?.hiddenSections,
-    user?.sectionOrder
-  ).filter((item): item is NonNullable<typeof item> => item != null);
+  const navItems = getOrderedNavItems(navPreferences, user?.hiddenSections);
 
   // The nav item the current path belongs to
   const currentPage = getNavKeyForPath(location.pathname);

@@ -4,6 +4,7 @@
  * second request and no reload.
  */
 import { MemoryRouter } from "react-router-dom";
+import type { ManagedSection } from "@peek/shared-types";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { SignedInWithQuery } from "@tests/helpers/SignedInWithQuery";
 import { userSettingsResponse } from "@tests/helpers/userSettings";
@@ -71,10 +72,10 @@ function SaveNav() {
   );
 }
 
-const renderLayout = () =>
+const renderLayout = (sectionOrder: ManagedSection[] = []) =>
   render(
     <MemoryRouter>
-      <SignedInWithQuery>
+      <SignedInWithQuery sectionOrder={sectionOrder}>
         <GlobalLayout>
           <SaveNav />
         </GlobalLayout>
@@ -106,10 +107,10 @@ describe("GlobalLayout", () => {
     );
   });
 
-  it("a saved navigation order reaches the sidebar without another request", async () => {
-    renderLayout();
+  it("a saved order replaces the admin default without another request", async () => {
+    renderLayout(["tags"]);
     await waitFor(() =>
-      expect(screen.getByTestId("sidebar")).toHaveTextContent(DEFAULT_ORDER)
+      expect(screen.getByTestId("sidebar")).toHaveTextContent(/^tags,scenes,/)
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Save nav" }));

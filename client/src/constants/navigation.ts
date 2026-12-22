@@ -176,13 +176,17 @@ interface NavPreference {
   order: number;
 }
 
-export const migrateNavPreferences = (savedPreferences: NavPreference[]) => {
+export const migrateNavPreferences = (
+  savedPreferences: NavPreference[] | null | undefined,
+  sectionOrder: readonly ManagedSection[] = []
+) => {
   let prefs = savedPreferences;
 
   // If no preferences exist, create defaults (all enabled, in order)
   if (!prefs || prefs.length === 0) {
-    return NAV_DEFINITIONS.map((def, idx) => ({
-      id: def.key,
+    const keys = NAV_DEFINITIONS.map((def) => def.key);
+    return [...new Set([...sectionOrder, ...keys])].map((id, idx) => ({
+      id,
       enabled: true,
       order: idx,
     }));
@@ -242,23 +246,17 @@ export const getNavDefinition = (key: string) => {
  */
 export const getOrderedNavItems = (
   preferences: NavPreference[],
-  hiddenSections: readonly ManagedSection[] = [],
-  sectionOrder: readonly ManagedSection[] = []
+  hiddenSections: readonly ManagedSection[] = []
 ) => {
-  const visible = NAV_DEFINITIONS.filter(
-    (item) => !isHiddenSectionPath(item.path, hiddenSections)
-  );
+  const hidden = new Set<string>(hiddenSections);
+  const visible = NAV_DEFINITIONS.filter((item) => !hidden.has(item.key));
+  if (!preferences.length) return visible;
+
   const byKey = new Map(visible.map((item) => [item.key, item]));
-  const enabledKeys = preferences?.length
-    ? [...preferences]
-        .sort((a, b) => a.order - b.order)
-        .filter((pref) => pref.enabled)
-        .map((pref) => pref.id)
-    : visible.map((item) => item.key);
-  const enabled = new Set(enabledKeys);
-  return [...new Set([...sectionOrder, ...enabledKeys])]
-    .filter((key) => enabled.has(key))
-    .flatMap((key) => byKey.get(key) ?? []);
+  return [...preferences]
+    .sort((a, b) => a.order - b.order)
+    .filter((pref) => pref.enabled)
+    .flatMap((pref) => byKey.get(pref.id) ?? []);
 };
 
 /** The sidebar's and menus' items, by the name they show. */
@@ -314,8 +312,8 @@ export const isHiddenSectionPath = (
   pathname: string,
   hiddenSections: readonly ManagedSection[] = []
 ): boolean => {
-  const section = getNavKeyForPath(pathname.toLowerCase());
-  return hiddenSections.some((key) => getNavDefinition(key)?.name === section);
+  const path = pathname.toLowerCase().replace(/\/+$/, "");
+  return hiddenSections.some((key) => getNavDefinition(key)?.path === path);
 };
 
 /** The page whose shortcuts Help shows. */

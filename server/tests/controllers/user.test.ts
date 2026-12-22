@@ -2847,8 +2847,6 @@ describe("User Controller", () => {
       expect(res._getOkBody().success).toBe(true);
       expect(mockExclusions.saveRestrictions).toHaveBeenCalledExactlyOnceWith(
         3,
-        [],
-        [],
         []
       );
       expect(
