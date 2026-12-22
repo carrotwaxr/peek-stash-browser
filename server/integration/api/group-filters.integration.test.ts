@@ -1,9 +1,17 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  type TestContext,
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import prisma from "../../prisma/singleton.js";
 import { groupQueryBuilder } from "../../services/GroupQueryBuilder.js";
 import { must } from "../../tests/helpers/must.js";
 import { parseListRequest } from "../../utils/listRequest.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
+import { requireData } from "../helpers/requireData.js";
 import { adminClient, findTestInstanceId } from "../helpers/testClient.js";
 
 // Skip if no database connection (matches other integration tests).
@@ -303,7 +311,17 @@ describe("Group Filters", () => {
       groups.map((g) => `${g.id}:${g.instanceId}`).sort();
 
     /** A group holding the field, and the library's groups without it */
-    async function subjects(field: "synopsis" | "director") {
+    async function subjects(
+      ctx: Pick<TestContext, "skip">,
+      field: "synopsis" | "director"
+    ) {
+      requireData(
+        ctx,
+        await prisma.stashGroup.count({
+          where: { deletedAt: null, [field]: { gt: "" } },
+        }),
+        `a group with a ${field}`
+      );
       const all = await listed({});
       const holder = must(
         all.groups.find((g) => (g[field] ?? "") !== ""),
@@ -314,8 +332,8 @@ describe("Group Filters", () => {
       return { all, text: must(holder[field]), holder, without };
     }
 
-    it("synopsis INCLUDES lists only groups whose synopsis holds the text", async () => {
-      const { text, holder, without } = await subjects("synopsis");
+    it("synopsis INCLUDES lists only groups whose synopsis holds the text", async (ctx) => {
+      const { text, holder, without } = await subjects(ctx, "synopsis");
       const needle = text.slice(0, -2).toUpperCase();
 
       const { groups, count } = await listed({
@@ -333,8 +351,8 @@ describe("Group Filters", () => {
       );
     });
 
-    it("director EQUALS lists only groups with that director", async () => {
-      const { text } = await subjects("director");
+    it("director EQUALS lists only groups with that director", async (ctx) => {
+      const { text } = await subjects(ctx, "director");
 
       const { groups } = await listed({
         director: { value: text.toLowerCase(), modifier: "EQUALS" },
@@ -348,8 +366,8 @@ describe("Group Filters", () => {
       ).toEqual([]);
     });
 
-    it("director IS_NULL lists the groups without one, and NOT_NULL the rest", async () => {
-      const { all, without } = await subjects("director");
+    it("director IS_NULL lists the groups without one, and NOT_NULL the rest", async (ctx) => {
+      const { all, without } = await subjects(ctx, "director");
 
       const missing = await listed({ director: { modifier: "IS_NULL" } });
       const present = await listed({ director: { modifier: "NOT_NULL" } });

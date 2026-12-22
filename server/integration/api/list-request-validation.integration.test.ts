@@ -26,6 +26,7 @@ import type {
 import { TEST_ADMIN } from "../fixtures/testEntities.js";
 import { createApiUser } from "../helpers/accessFixture.js";
 import { expectRefused } from "../helpers/refused.js";
+import { requireData } from "../helpers/requireData.js";
 import {
   type TestClient,
   adminClient,
@@ -224,7 +225,12 @@ describe("list request validation", () => {
       );
     });
 
-    it("count=false answers the page with total and totalPages null", async () => {
+    it("count=false answers the page with total and totalPages null", async (ctx) => {
+      requireData(
+        ctx,
+        await prisma.stashClip.count({ where: { deletedAt: null } }),
+        "a clip"
+      );
       const counted = await adminClient.get<GetClipsResponse>(
         "/api/clips?perPage=2&page=1"
       );

@@ -10,6 +10,7 @@ import type {
 } from "../../types/parsedFilters.js";
 import { TEST_ADMIN } from "../fixtures/testEntities.js";
 import { expectRefused } from "../helpers/refused.js";
+import { requireData } from "../helpers/requireData.js";
 import { adminClient } from "../helpers/testClient.js";
 
 // Skip if no database connection (matches other integration tests).
@@ -335,7 +336,14 @@ describe("Scene Video Filters", () => {
       return response.data.findScenes;
     };
 
-    it("filters organized scenes", async () => {
+    it("filters organized scenes", async (ctx) => {
+      requireData(
+        ctx,
+        await prisma.stashScene.count({
+          where: { deletedAt: null, organized: true },
+        }),
+        "an organized scene"
+      );
       const { scenes, count } = await listed(true);
 
       expect(count).toBeGreaterThan(0);

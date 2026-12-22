@@ -13,10 +13,11 @@
  * for an entity the user cannot see.
  */
 import type { SceneMediaLinkResponse } from "@peek/shared-types/api/video.js";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { must } from "../../tests/helpers/must.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { TEST_CONFIG } from "../helpers/config.js";
+import { requireData } from "../helpers/requireData.js";
 import {
   TestClient,
   adminClient,
@@ -364,7 +365,10 @@ describe("media security", () => {
     let captionUrl: string;
     let posterUrl: string;
     let signedQuery: string;
-    let otherInstanceId: string;
+    /** Every test here plays a scene with captions; a live run may have none */
+    let hasCaptions = false;
+    /** The run's second instance; a live run may have none */
+    let otherInstanceId: string | undefined;
 
     beforeAll(async () => {
       const users = await adminClient.get<{
@@ -389,10 +393,9 @@ describe("media security", () => {
       const instances = await adminClient.get<{
         instances?: Array<{ id: string }>;
       }>("/api/setup/stash-instances");
-      otherInstanceId = must(
-        instances.data.instances?.find((i) => i.id !== instanceId)?.id,
-        "a second Stash instance"
-      );
+      otherInstanceId = instances.data.instances?.find(
+        (i) => i.id !== instanceId
+      )?.id;
 
       // A scene with captions, and another one for the cross-scene checks
       const found = await adminClient.post<FindScenesResponse>(
@@ -400,10 +403,10 @@ describe("media security", () => {
         { filter: { per_page: 100 } }
       );
       const scenes = found.data.findScenes.scenes;
-      sceneId = must(
-        scenes.find((s) => (s.captions?.length ?? 0) > 0)?.id,
-        "a scene with captions"
-      );
+      const captioned = scenes.find((s) => (s.captions?.length ?? 0) > 0);
+      hasCaptions = captioned !== undefined;
+      if (!captioned) return;
+      sceneId = captioned.id;
       otherSceneId = must(
         scenes.find((s) => s.id !== sceneId)?.id,
         "a second scene"
@@ -437,6 +440,10 @@ describe("media security", () => {
         "the first segment line"
       );
     }, 60_000);
+
+    beforeEach((ctx) => {
+      requireData(ctx, hasCaptions, "a scene with captions");
+    });
 
     afterAll(async () => {
       if (castUserId) await adminClient.delete(`/api/user/${castUserId}`);
@@ -547,8 +554,9 @@ describe("media security", () => {
       expect((await receiver(segmentUrl)).status).toBe(200);
     }, 30_000);
 
-    it("narrowing the user to another instance answers 404 on the segment", async () => {
-      await setInstanceSelection([otherInstanceId], castClient);
+    it("narrowing the user to another instance answers 404 on the segment", async (ctx) => {
+      const other = requireData(ctx, otherInstanceId, "a second instance");
+      await setInstanceSelection([other], castClient);
       try {
         expect((await receiver(segmentUrl)).status).toBe(404);
       } finally {

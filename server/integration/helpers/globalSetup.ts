@@ -19,8 +19,11 @@ import { setServerInstance, stopServer } from "./serverManager.js";
 import {
   type StashEndpoint,
   StashTargetError,
+  describeSyncFailures,
   findDisallowedInstances,
+  findStaleKeys,
   resolveStashTarget,
+  sameStash,
   stashHost,
 } from "./stashTarget.js";
 import { adminClient } from "./testClient.js";
@@ -211,6 +214,21 @@ export async function setup() {
     );
   }
 
+  // test.db keeps the key it was created with: store this run's
+  const endpoints = second ? [primary, second] : [primary];
+  const staleKeys = findStaleKeys(
+    await prisma.stashInstance.findMany({
+      select: { id: true, url: true, apiKey: true },
+    }),
+    endpoints
+  );
+  for (const { id, url, apiKey } of staleKeys) {
+    console.log(
+      `[Integration Tests] Updating the stored API key of ${stashHost(url)}`
+    );
+    await prisma.stashInstance.update({ where: { id }, data: { apiKey } });
+  }
+
   // Sync to Stash writes ratings and plays back to Stash
   const syncingUsers = await prisma.user.findMany({
     where: { syncToStash: true },
@@ -255,6 +273,31 @@ export async function setup() {
     throw new Error("Sync did not complete within timeout");
   }
 
+  // Tests on rows an earlier sync cached say nothing about this Stash, so a
+  // type that did not sync ends the run
+  const { SYNC_ORDER } = await import("../../services/StashSyncService.js");
+  const requireSynced = async (): Promise<void> => {
+    const synced = await prisma.stashInstance.findMany({
+      where: { enabled: true },
+      select: { id: true, url: true },
+    });
+    const failures = describeSyncFailures(
+      synced.filter(({ url }) => endpoints.some((e) => sameStash(e.url, url))),
+      await prisma.syncState.findMany(),
+      SYNC_ORDER
+    );
+    if (failures.length === 0) return;
+    const { syncScheduler } = await import("../../services/SyncScheduler.js");
+    syncScheduler.stop();
+    await abort(
+      new Error(
+        `The sync from Stash failed, so the tests would run on missing or old rows: ${failures.join("; ")}`
+      )
+    );
+  };
+  // The replay's own check below names the requests it could not answer
+  if (!replay) await requireSynced();
+
   // A replay run must have synced the whole fixture: a request the replay
   // could not answer shows up here as missing rows
   if (replay) {
@@ -296,7 +339,10 @@ export async function setup() {
   // test.db keeps what an older run left). sharedStateAudit.ts fails a file
   // that leaves either changed.
   try {
-    if (second) await addSecondInstance(prisma, second, stashSyncService);
+    if (second) {
+      await addSecondInstance(prisma, second, stashSyncService);
+      if (!replay) await requireSynced();
+    }
     const cleared = await adminClient.put("/api/user/stash-instances", {
       instanceIds: [],
     });

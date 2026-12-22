@@ -8,6 +8,7 @@ import { parsedListRequest } from "../../tests/helpers/fixtures.js";
 import { must } from "../../tests/helpers/must.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { expectRefused } from "../helpers/refused.js";
+import { requireData } from "../helpers/requireData.js";
 import { adminClient, findTestInstanceId } from "../helpers/testClient.js";
 
 /**
@@ -235,7 +236,14 @@ describe("Text Search Filters", () => {
       expect(performers).toEqual([]);
     });
 
-    it("name matches an alias", async () => {
+    it("name matches an alias", async (ctx) => {
+      requireData(
+        ctx,
+        await prisma.stashPerformer.count({
+          where: { deletedAt: null, aliasList: { contains: "alias" } },
+        }),
+        'a performer alias holding the word "alias"'
+      );
       // The synthetic aliases read "<name> alias <n>"; no name has the word
       const { performers, count } = await performerNames({
         value: "alias",

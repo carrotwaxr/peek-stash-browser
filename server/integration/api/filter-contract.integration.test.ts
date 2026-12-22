@@ -60,6 +60,7 @@ import {
   loadClientFilterConfig,
   optionSamples,
 } from "../helpers/clientFilterConfig.js";
+import { requireData } from "../helpers/requireData.js";
 import { recordStatements } from "../helpers/statementRecorder.js";
 import { adminClient, findTestInstanceId } from "../helpers/testClient.js";
 
@@ -843,17 +844,25 @@ describeWithDb(
       await prisma.user.deleteMany({ where: { username: WALK_USER } });
     });
 
-    it.each(LIST_KINDS)(
+    it.for(LIST_KINDS)(
       "every %s filter option parses and reaches SQL",
-      async (kind) => {
+      { timeout: WALK_TIMEOUT_MS },
+      async (kind, ctx) => {
+        // Without a nested collection, "with sub-items" changes nothing
+        if (kind === "scene" || kind === "group") {
+          requireData(
+            ctx,
+            await prisma.groupRelation.count(),
+            "a collection inside another"
+          );
+        }
         const problems = await walkFilters(
           kind,
           walk,
           clientList(client, kind)
         );
         expect(problems.join("\n\n")).toBe("");
-      },
-      WALK_TIMEOUT_MS
+      }
     );
 
     it.each(LIST_KINDS)(

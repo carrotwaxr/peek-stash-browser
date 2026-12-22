@@ -1,4 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  type TestContext,
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import prisma from "../../prisma/singleton.js";
 import { sceneQueryBuilder } from "../../services/SceneQueryBuilder.js";
 import {
@@ -10,6 +17,7 @@ import { must } from "../../tests/helpers/must.js";
 import { wholeDaySql } from "../../utils/sqlClauses.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { expectRefused } from "../helpers/refused.js";
+import { countRows, requireData } from "../helpers/requireData.js";
 import {
   TestClient,
   adminClient,
@@ -146,6 +154,33 @@ describe("Timeline API", () => {
 
     afterAll(restoreInstanceSelection);
 
+    /** The test instance's dated rows of the type the filter selects */
+    const DATED_SQL = {
+      "scene performerId": `SELECT COUNT(*) AS n FROM StashScene s
+        JOIN ScenePerformer r ON r.sceneId = s.id AND r.sceneInstanceId = s.stashInstanceId
+        WHERE s.deletedAt IS NULL AND s.date LIKE '____-__-__'
+          AND r.performerId = ? AND r.performerInstanceId = ?`,
+      "scene studioId": `SELECT COUNT(*) AS n FROM StashScene s
+        WHERE s.deletedAt IS NULL AND s.date LIKE '____-__-__'
+          AND s.studioId = ? AND s.stashInstanceId = ?`,
+      "image performerId": `SELECT COUNT(*) AS n FROM StashImage i
+        JOIN ImagePerformer r ON r.imageId = i.id AND r.imageInstanceId = i.stashInstanceId
+        WHERE i.deletedAt IS NULL AND i.date LIKE '____-__-__'
+          AND r.performerId = ? AND r.performerInstanceId = ?`,
+    } as const;
+
+    async function requireDated(
+      ctx: Pick<TestContext, "skip">,
+      [entityType, filter, id]: (typeof CASES)[number]
+    ): Promise<void> {
+      const key = `${entityType} ${filter}` as keyof typeof DATED_SQL;
+      requireData(
+        ctx,
+        await countRows(DATED_SQL[key], id, instanceId),
+        `a dated ${entityType} for ${filter} ${id}`
+      );
+    }
+
     async function distribution(
       entityType: string,
       query: string
@@ -156,7 +191,8 @@ describe("Timeline API", () => {
       return response.data.distribution;
     }
 
-    it("GET /api/timeline/scene/distribution?performerId=<id>:<instance> returns bars", async () => {
+    it("GET /api/timeline/scene/distribution?performerId=<id>:<instance> returns bars", async (ctx) => {
+      await requireDated(ctx, CASES[0]);
       const bars = await distribution(
         "scene",
         `performerId=${pair(TEST_ENTITIES.performerWithScenes, instanceId)}`
@@ -164,9 +200,11 @@ describe("Timeline API", () => {
       expect(bars.length).toBeGreaterThan(0);
     });
 
-    it.each(CASES)(
+    it.for(CASES)(
       "%s bars by %s: each pair counts its own instance, the bare id every instance",
-      async (entityType, filter, id) => {
+      async (subject, ctx) => {
+        await requireDated(ctx, subject);
+        const [entityType, filter, id] = subject;
         const bare = await distribution(entityType, `${filter}=${id}`);
         const own = await distribution(
           entityType,
@@ -194,12 +232,20 @@ describe("Timeline API", () => {
     // A gallery page's Images and Scenes tabs: the fixture's galleries hold
     // only undated images and scenes, so their bars are empty where the
     // library's are not (an ignored filter would answer the library's)
-    it.each([
+    it.for([
       ["image", TEST_ENTITIES.galleryWithImages],
       ["scene", TEST_ENTITIES.galleryWithScenes],
     ] as const)(
       "%s bars by galleryId count the gallery's own, not the library's",
-      async (entityType, id) => {
+      async ([entityType, id], ctx) => {
+        requireData(
+          ctx,
+          await countRows(
+            `SELECT COUNT(*) AS n FROM ${entityType === "image" ? "StashImage" : "StashScene"}
+             WHERE deletedAt IS NULL AND date LIKE '____-__-__'`
+          ),
+          `a dated ${entityType}`
+        );
         const library = await distribution(entityType, "");
         const gallery = await distribution(
           entityType,
@@ -256,7 +302,7 @@ describe("Timeline API", () => {
       expect(total(await scenesBars())).toBe(expected);
     });
 
-    it("a second instance on its first sync adds no bar", async () => {
+    it("a second instance on its first sync adds no bar", async (ctx) => {
       const instanceId = await selectTestInstanceOnly();
       const testOnly = await scenesBars();
 
@@ -264,7 +310,7 @@ describe("Timeline API", () => {
         where: { id: { not: instanceId } },
         select: { id: true, firstSyncedAt: true },
       });
-      const second = must(instances[0], "a second instance");
+      const second = requireData(ctx, instances[0], "a second instance");
       await selectAllInstances();
       await prisma.stashInstance.update({
         where: { id: second.id },
@@ -362,7 +408,19 @@ describe("Timeline API", () => {
       expect(response.status).toBe(401);
     });
 
-    it("a tag page's bars count scenes that inherit the tag", async () => {
+    it("a tag page's bars count scenes that inherit the tag", async (ctx) => {
+      requireData(
+        ctx,
+        await countRows(
+          `SELECT COUNT(*) AS n FROM StashScene s
+           JOIN SceneInheritedTag it ON it.sceneId = s.id AND it.sceneInstanceId = s.stashInstanceId
+           WHERE s.deletedAt IS NULL AND s.date LIKE '____-__-__'
+             AND it.tagId = ? AND it.tagInstanceId = ?`,
+          TEST_ENTITIES.tagWithEntities,
+          instanceId
+        ),
+        "a dated scene that inherits the tag"
+      );
       const tag = `${TEST_ENTITIES.tagWithEntities}:${instanceId}`;
       const body = {
         scene_filter: { tags: { value: [tag], modifier: "INCLUDES" } },
@@ -385,7 +443,15 @@ describe("Timeline API", () => {
       );
     });
 
-    it("the bars apply a panel filter and the search text", async () => {
+    it("the bars apply a panel filter and the search text", async (ctx) => {
+      requireData(
+        ctx,
+        await countRows(
+          `SELECT COUNT(*) AS n FROM StashScene WHERE deletedAt IS NULL
+             AND date LIKE '____-__-__' AND title LIKE '%10002%'`
+        ),
+        'a dated scene titled "10002"'
+      );
       const body = {
         filter: { q: "10002" },
         scene_filter: { rating100: { modifier: "IS_NULL" } },
@@ -434,7 +500,19 @@ describe("Timeline API", () => {
       expect(await gridTotal(body, adminClient, la)).toBe(0);
     });
 
-    it("the GET with tagId gives the same bars as the POST with scene_filter.tags", async () => {
+    it("the GET with tagId gives the same bars as the POST with scene_filter.tags", async (ctx) => {
+      requireData(
+        ctx,
+        await countRows(
+          `SELECT COUNT(*) AS n FROM StashScene s
+           JOIN SceneInheritedTag it ON it.sceneId = s.id AND it.sceneInstanceId = s.stashInstanceId
+           WHERE s.deletedAt IS NULL AND s.date LIKE '____-__-__'
+             AND it.tagId = ? AND it.tagInstanceId = ?`,
+          TEST_ENTITIES.tagWithEntities,
+          instanceId
+        ),
+        "a dated scene that inherits the tag"
+      );
       const tag = `${TEST_ENTITIES.tagWithEntities}:${instanceId}`;
       const response = await adminClient.get<DistributionResponse>(
         `/api/timeline/scene/distribution?granularity=years&tagId=${encodeURIComponent(tag)}`
@@ -456,12 +534,13 @@ describe("Timeline API", () => {
       expect(response.data.distribution).toEqual(await bars({}));
     });
 
-    it("a disabled instance's scenes are not counted", async () => {
+    it("a disabled instance's scenes are not counted", async (ctx) => {
       await selectTestInstanceOnly();
       const testOnly = await bars({});
       await selectAllInstances();
       const all = await bars({});
-      const second = must(
+      const second = requireData(
+        ctx,
         await prisma.stashInstance.findFirst({
           where: { id: { not: instanceId } },
           select: { id: true, enabled: true },

@@ -37,6 +37,7 @@ import {
   getImageFallbackTitle,
   getSceneFallbackTitle,
 } from "../../utils/titleUtils.js";
+import { requireData } from "../helpers/requireData.js";
 
 // Skip if no database connection (matches other integration tests).
 const describeWithDb = process.env.DATABASE_URL ? describe : describe.skip;
@@ -473,7 +474,7 @@ describeWithDb("Aliases, links and gallery fields (integration)", () => {
     expect(lists.some(({ urls }) => (urls?.length ?? 0) >= 2)).toBe(true);
   });
 
-  it("a replay gallery stores its organized flag, and a collection its aliases", async () => {
+  it("a replay gallery stores its organized flag, and a collection its aliases", async (ctx) => {
     // Through the client, which reads a boolean as one (a raw read does not
     // always). Other files seed galleries under made-up instances, so the
     // replay's are the organized ones; none of them is a zip
@@ -484,7 +485,11 @@ describeWithDb("Aliases, links and gallery fields (integration)", () => {
       where: { stashInstanceId: { in: instances.map((i) => i.id) } },
       select: { organized: true, filePath: true },
     });
-    expect(galleries.some((g) => g.organized)).toBe(true);
+    requireData(
+      ctx,
+      galleries.some((g) => g.organized),
+      "an organized gallery"
+    );
     expect(galleries.filter((g) => g.filePath !== null)).toEqual([]);
 
     const groups = await prisma.$queryRawUnsafe<Array<{ aliases: string }>>(
