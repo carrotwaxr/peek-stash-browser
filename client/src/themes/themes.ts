@@ -1,5 +1,8 @@
 // Theme definitions for the media application
-import type { BuiltInThemeKey } from "@peek/shared-types/themes.js";
+import type {
+  BuiltInThemeKey,
+  ThemeConfig,
+} from "@peek/shared-types/themes.js";
 import {
   adjustLightness,
   generateFocusRing,
@@ -9,19 +12,7 @@ import {
   generateToastColors,
 } from "../utils/colorScale";
 
-export interface ThemeConfig {
-  mode: string;
-  fonts: { brand: string; heading: string; body: string; mono: string };
-  colors: {
-    background: string;
-    backgroundSecondary: string;
-    backgroundCard: string;
-    text: string;
-    border: string;
-  };
-  accents: { primary: string; secondary: string };
-  status: { success: string; error: string; info: string; warning: string };
-}
+export type { ThemeConfig };
 
 export const generateThemeCSSVars = (config: ThemeConfig) => {
   // Calculate tertiary as lighter/darker than card for skeleton placeholder contrast
@@ -74,7 +65,7 @@ export const themes = {
       // THEME CONFIGURATION - Single source of truth
       // ============================================
       const config = {
-        mode: "dark",
+        mode: "dark" as const,
 
         fonts: {
           brand: "'Lilita One', cursive",
@@ -113,7 +104,7 @@ export const themes = {
     name: "Light",
     properties: (() => {
       const config = {
-        mode: "light",
+        mode: "light" as const,
 
         fonts: {
           brand: "'Lilita One', cursive",
@@ -151,7 +142,7 @@ export const themes = {
     name: "Midnight Blue",
     properties: (() => {
       const config = {
-        mode: "dark",
+        mode: "dark" as const,
 
         fonts: {
           brand: "'Lilita One', cursive",
@@ -189,7 +180,7 @@ export const themes = {
     name: "Deep Purple",
     properties: (() => {
       const config = {
-        mode: "dark",
+        mode: "dark" as const,
 
         fonts: {
           brand: "'Lilita One', cursive",
@@ -227,7 +218,7 @@ export const themes = {
     name: "The Hub",
     properties: (() => {
       const config = {
-        mode: "dark",
+        mode: "dark" as const,
 
         fonts: {
           brand: "'Lilita One', cursive",

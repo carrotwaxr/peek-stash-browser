@@ -10,7 +10,7 @@ import {
   type AuthContextValue,
 } from "@/contexts/AuthContextProvider";
 import { ThemeProvider } from "@/themes/ThemeProvider";
-import { applyCachedTheme } from "@/themes/themeCache";
+import { applyCachedTheme, writeCachedThemeVars } from "@/themes/themeCache";
 import { themes as builtInThemes } from "@/themes/themes";
 import { useTheme } from "@/themes/useTheme";
 import { showError } from "@/utils/toast";
@@ -31,7 +31,7 @@ const customTheme = {
   id: 7,
   name: "Night Owl",
   config: {
-    mode: "dark",
+    mode: "dark" as const,
     fonts: {
       brand: "Inter",
       heading: "Inter",
@@ -169,7 +169,93 @@ describe("ThemeProvider", () => {
     expect(themeSaves()).toHaveLength(0);
   });
 
-  it("with theme null in settings and a valid localStorage key, that key is applied and saved once to the server", async () => {
+  it("with no choice stored, the server default applies over what this browser painted, and nothing is saved", async () => {
+    writeCachedThemeVars("light", builtInThemes.light.properties);
+    settingsAnswer = () =>
+      userSettingsResponse({
+        theme: null,
+        serverDefaultTheme: { key: "midnight", custom: null },
+      });
+
+    const { result } = renderTheme(signedIn());
+
+    await waitFor(() => {
+      expect(result.current.currentTheme).toBe("midnight");
+    });
+    expect(rootBackground()).toBe(
+      builtInThemes.midnight.properties["--bg-primary"]
+    );
+    expect(result.current.chosenTheme).toBeNull();
+    expect(result.current.serverDefault).toEqual({
+      key: "midnight",
+      name: "Midnight Blue",
+    });
+    await actAsync(() => {});
+    expect(themeSaves()).toHaveLength(0);
+  });
+
+  it("paints another admin's custom theme as the default, without offering it as a choice", async () => {
+    customThemesAnswer = () => ({ themes: [] });
+    settingsAnswer = () =>
+      userSettingsResponse({
+        theme: null,
+        serverDefaultTheme: {
+          key: "custom-7",
+          custom: { name: "Night Owl", config: customTheme.config },
+        },
+      });
+
+    const { result } = renderTheme(signedIn());
+
+    await waitFor(() => {
+      expect(rootBackground()).toBe("#101010");
+    });
+    expect(result.current.theme?.name).toBe("Night Owl");
+    expect(result.current.availableThemes).toHaveLength(
+      Object.keys(builtInThemes).length
+    );
+    // The cache holds no custom colours, this theme's included
+    expect(localStorage.getItem("app-theme-vars")).toBe(
+      JSON.stringify(builtInThemes.peek.properties)
+    );
+  });
+
+  it("changeTheme(null) saves no choice and paints the server default", async () => {
+    settingsAnswer = () =>
+      userSettingsResponse({
+        theme: "light",
+        serverDefaultTheme: { key: "deepPurple", custom: null },
+      });
+    const { result } = renderTheme(signedIn());
+    await waitFor(() => {
+      expect(result.current.chosenTheme).toBe("light");
+    });
+
+    act(() => {
+      result.current.changeTheme(null);
+    });
+
+    await waitFor(() => {
+      expect(result.current.currentTheme).toBe("deepPurple");
+    });
+    expect(result.current.chosenTheme).toBeNull();
+    expect(themeSaves()).toEqual([["/user/settings", { theme: null }]]);
+  });
+
+  it("a legacy peek key is not saved as a choice", async () => {
+    localStorage.setItem("app-theme", "peek");
+    settingsAnswer = () =>
+      userSettingsResponse({
+        serverDefaultTheme: { key: "light", custom: null },
+      });
+    const { result } = renderTheme(signedIn());
+    await waitFor(() => {
+      expect(result.current.currentTheme).toBe("light");
+    });
+    expect(themeSaves()).toHaveLength(0);
+  });
+
+  it("a key kept from before the account held the theme (no cached variables) is applied and saved once to the server", async () => {
     localStorage.setItem("app-theme", "deepPurple");
 
     const { rerender } = renderTheme(signedIn());
@@ -220,9 +306,10 @@ describe("ThemeProvider", () => {
 
     const themesLoad = deferred<unknown>();
     customThemesAnswer = () => themesLoad.promise;
+    settingsAnswer = () => new Promise(() => {});
     renderTheme(signedIn());
 
-    // The custom themes are still loading: what is painted stays
+    // The settings and custom themes are still loading: what is painted stays
     await waitFor(() => {
       expect(calls("/user/settings")).toBe(1);
     });

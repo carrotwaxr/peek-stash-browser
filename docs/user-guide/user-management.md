@@ -239,7 +239,7 @@ Each user can customize their own experience under **Settings** → **User Prefe
 
 | Tab | Setting | Options |
 |-----|---------|---------|
-| **Theme** | Theme | Peek, Light, Midnight Blue, Deep Purple, The Hub, or a custom theme you build |
+| **Theme** | Theme | The server default, Peek, Light, Midnight Blue, Deep Purple, The Hub, or a custom theme you build |
 | **Playback** | Minimum Play Percent | How much of a scene must play before it counts as played, in steps of 5% (see [Watch History](watch-history.md)) |
 | **Customization** | Scene Card Preview Quality | Sprite, WebP or MP4 |
 | | Wall View Preview Behavior | Autoplay All, Play on Hover Only or Static Thumbnails |
@@ -255,6 +255,14 @@ Each user can customize their own experience under **Settings** → **User Prefe
 | **Account** | Change Password, Recovery Key | See [Security](#security) |
 
 Admins also see **Server Settings** (Server Configuration, User Management, Merge Recovery and Backup) beside **User Preferences**. See [Personalization](personalization.md) and [Browse and Display](browse-and-display.md) for the details.
+
+### Default Theme
+
+Under **Settings → Server Settings → Server Configuration → Default Theme**, an admin picks the theme for new accounts and for everyone who has not chosen one. It can be a built-in theme or one of your own custom themes.
+
+- A user who picks a theme keeps it. **Use server default** in their Theme tab goes back to yours.
+- A change shows the next time a user loads Peek. The sign-in page keeps the theme the browser last showed.
+- With a custom theme, your later edits reach everyone who uses the default. If you delete it, or your account stops being an admin, the default goes back to Peek.
 
 ### Accessing Settings
 

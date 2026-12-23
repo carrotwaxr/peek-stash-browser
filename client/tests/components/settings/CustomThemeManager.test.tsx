@@ -16,7 +16,8 @@ import {
 } from "@/contexts/AuthContextProvider";
 import { ThemeProvider } from "@/themes/ThemeProvider";
 
-const { mockGet, mockPost } = vi.hoisted(() => ({
+const { mockGet, mockPost, mockDelete } = vi.hoisted(() => ({
+  mockDelete: vi.fn<(...args: unknown[]) => unknown>(),
   mockGet: vi.fn<(...args: unknown[]) => unknown>(),
   mockPost: vi.fn<(...args: unknown[]) => unknown>(),
 }));
@@ -25,7 +26,7 @@ vi.mock("@/api", () => ({
   apiGet: (...args: unknown[]) => mockGet(...args),
   apiPost: (...args: unknown[]) => mockPost(...args),
   apiPut: vi.fn(),
-  apiDelete: vi.fn(),
+  apiDelete: (...args: unknown[]) => mockDelete(...args),
 }));
 
 vi.mock("@/utils/toast", () => ({
@@ -34,7 +35,7 @@ vi.mock("@/utils/toast", () => ({
 }));
 
 const config = {
-  mode: "dark",
+  mode: "dark" as const,
   fonts: {
     brand: "Inter",
     heading: "Inter",
@@ -87,6 +88,7 @@ const wrapper = (auth: AuthContextValue) => {
 
 /** GET answers: the settings, and the custom themes the test sets */
 let customThemes: unknown[] = [];
+let settings: Parameters<typeof userSettingsResponse>[0] = {};
 const customThemeGets = () =>
   mockGet.mock.calls.filter(([path]) => path === "/themes/custom").length;
 
@@ -96,10 +98,11 @@ describe("CustomThemeManager", () => {
     localStorage.clear();
     document.documentElement.removeAttribute("style");
     customThemes = [];
+    settings = {};
     mockGet.mockImplementation((path: unknown) =>
       Promise.resolve(
         path === "/user/settings"
-          ? userSettingsResponse()
+          ? userSettingsResponse(settings)
           : { themes: customThemes }
       )
     );
@@ -130,5 +133,41 @@ describe("CustomThemeManager", () => {
         document.documentElement.style.getPropertyValue("--bg-primary")
       ).toBe("#101010");
     });
+  });
+
+  it("deleting the server default says so, then shows the default the server went back to", async () => {
+    customThemes = [{ id: 7, name: "Night Owl", config }];
+    settings = {
+      serverDefaultTheme: {
+        key: "custom-7",
+        custom: { name: "Night Owl", config },
+      },
+    };
+    mockDelete.mockImplementation(() => {
+      customThemes = [];
+      settings = {};
+      return Promise.resolve({ success: true });
+    });
+    const Wrapper = wrapper(
+      createAuthValue({ isAuthenticated: true, isLoading: false })
+    );
+    render(<CustomThemeManager />, { wrapper: Wrapper });
+
+    // Shown because it is the default, not because this admin chose it
+    await waitFor(() => {
+      expect(localStorage.getItem("app-theme")).toBe("custom-7");
+    });
+    expect(screen.queryByText("Active")).not.toBeInTheDocument();
+
+    fireEvent.click(await screen.findByTitle("Delete"));
+    expect(
+      screen.getByText(/It is the server default theme/)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Delete", { selector: "button" }));
+
+    await waitFor(() => {
+      expect(localStorage.getItem("app-theme")).toBe("peek");
+    });
+    expect(mockDelete).toHaveBeenCalledWith("/themes/custom/7");
   });
 });

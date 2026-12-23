@@ -18,10 +18,6 @@ import {
   readRecommendationPreferences,
   validateRecommendationPreferences,
 } from "@peek/shared-types/recommendationPreferences.js";
-import {
-  isBuiltInThemeKey,
-  parseCustomThemeKey,
-} from "@peek/shared-types/themes.js";
 import type { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { randomUUID } from "crypto";
@@ -57,6 +53,10 @@ import {
 } from "../services/StashImportService.js";
 import { stashInstanceManager } from "../services/StashInstanceManager.js";
 import { bareRefLookupFor } from "../services/StoredFilterCleaner.js";
+import {
+  getServerDefaultTheme,
+  resolveStoredTheme,
+} from "../services/ThemeService.js";
 import {
   type EntityType,
   isHideableEntityType,
@@ -182,26 +182,6 @@ const getDefaultCarouselPreferences = (): CarouselPreference[] => [
 ];
 
 /**
- * A stored theme the user can use, else null: a built-in key, or `custom-<n>`
- * with `n` one of the user's own custom themes. The column defaults to "dark",
- * which was never a key, so a user who never chose reads null.
- */
-async function resolveStoredTheme(
-  stored: string | null | undefined,
-  userId: number
-): Promise<string | null> {
-  if (stored === null || stored === undefined) return null;
-  if (isBuiltInThemeKey(stored)) return stored;
-  const customId = parseCustomThemeKey(stored);
-  if (customId === null) return null;
-  const owned = await prisma.customTheme.findFirst({
-    where: { id: customId, userId },
-    select: { id: true },
-  });
-  return owned ? stored : null;
-}
-
-/**
  * Get user settings
  */
 export const getUserSettings = async (
@@ -243,6 +223,7 @@ export const getUserSettings = async (
     settings: {
       preferredPreviewQuality: user.preferredPreviewQuality ?? null,
       theme: await resolveStoredTheme(user.theme, userId),
+      serverDefaultTheme: await getServerDefaultTheme(),
       carouselPreferences:
         (user.carouselPreferences as CarouselPreference[] | null) ??
         getDefaultCarouselPreferences(),

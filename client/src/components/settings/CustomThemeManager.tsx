@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { customThemeKey } from "@peek/shared-types/themes.js";
+import { useQueryClient } from "@tanstack/react-query";
 import { Copy, Pencil, Plus, Trash2, X } from "lucide-react";
 import { apiDelete, apiPost, apiPut } from "../../api";
+import { queryKeys } from "../../api/queryKeys";
 import type { CustomTheme } from "../../themes/ThemeContext";
 import type { ThemeConfig } from "../../themes/themes";
 import { useTheme } from "../../themes/useTheme";
@@ -28,8 +30,14 @@ interface CustomThemeResponse {
  * Custom theme management component
  */
 const CustomThemeManager = () => {
-  const { customThemes, refreshCustomThemes, currentTheme, changeTheme } =
-    useTheme();
+  const {
+    customThemes,
+    refreshCustomThemes,
+    chosenTheme,
+    serverDefault,
+    changeTheme,
+  } = useTheme();
+  const queryClient = useQueryClient();
   const [editingTheme, setEditingTheme] = useState<CustomThemeWithDates | null>(
     null
   );
@@ -88,14 +96,13 @@ const CustomThemeManager = () => {
     try {
       setLoading(true);
       await apiDelete(`/themes/custom/${theme.id}`);
+      // The server cleared it wherever it was chosen: read the settings again
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.user.settings(),
+      });
       await refreshCustomThemes();
       showSuccess(`Theme "${theme.name}" deleted successfully!`);
       setDeleteConfirm(null);
-
-      // If deleted theme was active, switch to default
-      if (currentTheme === customThemeKey(theme.id)) {
-        changeTheme("peek");
-      }
     } catch (error) {
       showError((error as Error).message || "Failed to delete theme");
     } finally {
@@ -210,7 +217,7 @@ const CustomThemeManager = () => {
         <div className="space-y-3">
           {customThemes.map((theme) => {
             const themeWithDates = theme as CustomThemeWithDates;
-            const isActive = currentTheme === customThemeKey(theme.id);
+            const isActive = chosenTheme === customThemeKey(theme.id);
             return (
               <Paper key={theme.id}>
                 <Paper.Body>
@@ -325,7 +332,11 @@ const CustomThemeManager = () => {
         <ConfirmDialog
           isOpen={true}
           title="Delete Custom Theme"
-          message={`Are you sure you want to delete "${deleteConfirm.name}"? This action cannot be undone.`}
+          message={`Are you sure you want to delete "${deleteConfirm.name}"?${
+            serverDefault.key === customThemeKey(deleteConfirm.id)
+              ? " It is the server default theme, which goes back to Peek."
+              : ""
+          } This action cannot be undone.`}
           confirmText="Delete"
           cancelText="Cancel"
           onConfirm={() => void handleDelete(deleteConfirm)}

@@ -128,6 +128,12 @@ If the message names `carrotwaxr/peek-stash-browser:3.2.2` instead, your databas
 
 ## Version Notes
 
+### Version 3.6.0
+
+**Migration:** Automatic. One small migration adds a table for server settings.
+
+- **3.6.0-beta.1:** admins can set a [default theme](../user-guide/user-management.md#default-theme). Earlier versions saved Peek as the chosen theme of users who had never picked one, so an account set to Peek now counts as not having chosen, and follows the server default. Nothing looks different until an admin sets a default. If you do want Peek whatever the default is, pick it again under **Settings → User Preferences → Theme**.
+
 ### Version 3.4.0
 
 **Migration:** Automatic. The 3.4.0 betas add 29 database migrations in all and four one-time data steps that run after the first start. Peek backs up the database before the first of them; nothing needs doing, but going back to an earlier version needs that backup (see [Downgrading](#downgrading)). Each beta's changes are listed below, in order, for an install that skipped some of them.

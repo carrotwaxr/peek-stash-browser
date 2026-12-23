@@ -244,3 +244,64 @@ test.describe("Theme follows the account", () => {
     }
   });
 });
+
+test.describe("Server default theme", () => {
+  let viewer: TestUser;
+
+  test.beforeAll(async ({ request, browser, baseURL }) => {
+    viewer = await createUser(request, "default-theme");
+    const context = await signIn(browser, baseURL, viewer);
+    try {
+      await completeSetup(context);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test.afterAll(async ({ request }) => {
+    await request.put("/api/themes/default", { data: { theme: null } });
+    await deleteUser(request, viewer.id);
+  });
+
+  test("an admin's default reaches a user who chose none, and they can go back to it", async ({
+    page: adminPage,
+    browser,
+    baseURL,
+  }) => {
+    await adminPage.goto("/settings?section=server");
+    const saved = adminPage.waitForResponse((response) =>
+      response.url().endsWith("/api/themes/default")
+    );
+    await adminPage
+      .getByRole("combobox", { name: "Theme", exact: true })
+      .selectOption({ label: "Deep Purple" });
+    expect((await saved).ok()).toBe(true);
+
+    const context = await signIn(browser, baseURL, viewer);
+    try {
+      const page = await context.newPage();
+      await openThemeTab(page);
+      const paintedKey = () =>
+        page.evaluate(() => localStorage.getItem("app-theme"));
+      await expect.poll(paintedKey).toBe("deepPurple");
+      const defaultBackground = await rootVariable(page, "--bg-primary");
+
+      await chooseTheme(page, "Light");
+      await expect.poll(paintedKey).toBe("light");
+
+      await chooseTheme(page, "Use server default");
+      await expect
+        .poll(() => rootVariable(page, "--bg-primary"))
+        .toBe(defaultBackground);
+
+      // Still no choice of their own after a reload
+      await page.reload();
+      await expect.poll(paintedKey).toBe("deepPurple");
+      await expect(
+        page.getByRole("button", { name: "Use server default" })
+      ).toContainText("✓");
+    } finally {
+      await context.close();
+    }
+  });
+});

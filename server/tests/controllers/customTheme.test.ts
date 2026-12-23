@@ -1,12 +1,13 @@
 /**
  * Unit Tests for Custom Theme Controller
  *
- * Tests all 6 endpoints: getUserCustomThemes, getCustomTheme, createCustomTheme,
- * updateCustomTheme, deleteCustomTheme, duplicateCustomTheme. Covers auth,
+ * Tests all 7 endpoints: getUserCustomThemes, getCustomTheme, createCustomTheme,
+ * updateCustomTheme, deleteCustomTheme, duplicateCustomTheme,
+ * updateServerDefaultTheme. Covers auth,
  * validation (name length, hex colors, ThemeConfig structure), conflict detection,
  * not-found, happy paths, and error handling.
  */
-import type { CustomTheme } from "@prisma/client";
+import type { CustomTheme, ServerSettings } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createCustomTheme,
@@ -15,6 +16,7 @@ import {
   getCustomTheme,
   getUserCustomThemes,
   updateCustomTheme,
+  updateServerDefaultTheme,
 } from "../../controllers/customTheme.js";
 import prisma from "../../prisma/singleton.js";
 import { dbWriteBatch } from "../../utils/dbWrite.js";
@@ -23,6 +25,7 @@ import { authenticated } from "../../utils/routeHelpers.js";
 import { malformed, reqFor, resFor } from "../helpers/controllerTestUtils.js";
 import { objectContaining } from "../helpers/matchers.js";
 import { must } from "../helpers/must.js";
+import { partialRow } from "../helpers/prismaMock.js";
 
 // Mock prisma — BEFORE imports
 vi.mock(
@@ -743,7 +746,7 @@ describe("Custom Theme Controller", () => {
       expect(res._getStatus()).toBe(404);
     });
 
-    it("deleting the custom theme a user has selected sets their theme to null in the same write unit", async () => {
+    it("deleting the custom theme a user has selected clears it from their choice and from the server default in the same write unit", async () => {
       mockPrisma.customTheme.findFirst.mockResolvedValue(themeRow({ id: 5 }));
       mockPrisma.customTheme.delete.mockResolvedValue(themeRow({ id: 5 }));
       mockPrisma.user.updateMany.mockResolvedValue({ count: 1 });
@@ -759,13 +762,17 @@ describe("Custom Theme Controller", () => {
       expect(mockDbWriteBatch).toHaveBeenCalledTimes(1);
       const [label, ops] = must(mockDbWriteBatch.mock.calls[0], "batch call");
       expect(label).toBe("theme.delete");
-      expect(ops).toHaveLength(2);
+      expect(ops).toHaveLength(3);
       expect(mockPrisma.customTheme.delete).toHaveBeenCalledWith({
         where: { id: 5 },
       });
       expect(mockPrisma.user.updateMany).toHaveBeenCalledWith({
         where: { id: 1, theme: "custom-5" },
         data: { theme: null },
+      });
+      expect(mockPrisma.serverSettings.updateMany).toHaveBeenCalledWith({
+        where: { defaultTheme: "custom-5" },
+        data: { defaultTheme: null },
       });
     });
 
@@ -932,6 +939,58 @@ describe("Custom Theme Controller", () => {
       await expect(duplicateCustomTheme(req, res)).rejects.toThrow("DB fail");
 
       expect(res.json).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── updateServerDefaultTheme ─────────────────────────────────────────
+
+  describe("updateServerDefaultTheme", () => {
+    const ADMIN = { id: 1, username: "admin", role: "ADMIN" };
+
+    async function putDefault(body: unknown) {
+      const req = reqFor(updateServerDefaultTheme, {
+        body: malformed(body),
+        user: ADMIN,
+      });
+      const res = resFor(updateServerDefaultTheme);
+      await updateServerDefaultTheme(req, res);
+      return res;
+    }
+
+    it.each([{ theme: "nope" }, { theme: 3 }, {}, undefined])(
+      "answers 400 to %j and stores nothing",
+      async (body) => {
+        const res = await putDefault(body);
+        expect(res._getStatus()).toBe(400);
+        expect(res._getBody()).toEqual({ error: "Unknown theme" });
+        expect(mockPrisma.serverSettings.upsert).not.toHaveBeenCalled();
+      }
+    );
+
+    it("refuses a custom theme that is not the admin's own", async () => {
+      mockPrisma.customTheme.findFirst.mockResolvedValue(null);
+      const res = await putDefault({ theme: "custom-9" });
+      expect(res._getStatus()).toBe(400);
+      expect(mockPrisma.customTheme.findFirst).toHaveBeenCalledWith({
+        where: { id: 9, userId: 1 },
+        select: { id: true },
+      });
+      expect(mockPrisma.serverSettings.upsert).not.toHaveBeenCalled();
+    });
+
+    it.each(["midnight", null])("stores %j", async (theme) => {
+      mockPrisma.serverSettings.findUnique.mockResolvedValue(
+        partialRow<ServerSettings>({ defaultTheme: theme })
+      );
+      const res = await putDefault({ theme });
+      expect(mockPrisma.serverSettings.upsert).toHaveBeenCalledWith({
+        where: { id: 1 },
+        create: { id: 1, defaultTheme: theme },
+        update: { defaultTheme: theme },
+      });
+      expect(res._getOkBody()).toEqual({
+        serverDefaultTheme: { key: theme ?? "peek", custom: null },
+      });
     });
   });
 });

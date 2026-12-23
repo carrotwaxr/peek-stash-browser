@@ -9,6 +9,7 @@
 import { ENTITY_KINDS } from "../filters/criteria.js";
 import type { FilterPins, ListPins } from "../filters/pins.js";
 import type { RecommendationPreferences } from "../recommendationPreferences.js";
+import type { ServerDefaultTheme } from "../themes.js";
 
 // Dates are ISO 8601 strings: that is what JSON carries.
 
@@ -150,6 +151,8 @@ export interface GetUserSettingsResponse {
     preferredPreviewQuality: string | null;
     /** A built-in key, the user's own `custom-<id>`, or null when none is chosen */
     theme: string | null;
+    /** What applies while `theme` is null */
+    serverDefaultTheme: ServerDefaultTheme;
     carouselPreferences: CarouselPreference[];
     navPreferences: NavPreference[] | null;
     minimumPlayPercent: number;

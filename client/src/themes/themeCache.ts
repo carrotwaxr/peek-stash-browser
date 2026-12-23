@@ -23,6 +23,21 @@ export function readStoredThemeKey(): string | null {
   }
 }
 
+/**
+ * The key a browser kept from before the theme was saved to the account, or
+ * null. Such a key was the user's own choice, and has no cached variables
+ * beside it; every key written since has them, and only says what was painted.
+ */
+export function readLegacyThemeKey(): string | null {
+  try {
+    return localStorage.getItem(THEME_VARS_KEY) === null
+      ? localStorage.getItem(THEME_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 const isThemeVars = (value: unknown): value is Record<string, string> =>
   typeof value === "object" &&
   value !== null &&
@@ -62,8 +77,9 @@ export function writeCachedThemeVars(
     ? vars
     : themes[defaultTheme].properties;
   try {
-    localStorage.setItem(THEME_KEY, key);
+    // The variables first: a key without them reads as a legacy choice
     localStorage.setItem(THEME_VARS_KEY, JSON.stringify(cached));
+    localStorage.setItem(THEME_KEY, key);
   } catch {
     // Storage full or blocked: the next load paints base.css's defaults
   }

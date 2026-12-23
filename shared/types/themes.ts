@@ -15,6 +15,47 @@ export const BUILT_IN_THEME_KEYS = [
 
 export type BuiltInThemeKey = (typeof BUILT_IN_THEME_KEYS)[number];
 
+/** The theme of a user who chose none, while the server has no default */
+export const STANDARD_THEME_KEY: BuiltInThemeKey = "peek";
+
+/** A custom theme's settings */
+export interface ThemeConfig {
+  mode: "dark" | "light";
+  fonts: {
+    brand: string;
+    heading: string;
+    body: string;
+    mono: string;
+  };
+  colors: {
+    background: string;
+    backgroundSecondary: string;
+    backgroundCard: string;
+    text: string;
+    border: string;
+  };
+  accents: {
+    primary: string;
+    secondary: string;
+  };
+  status: {
+    success: string;
+    error: string;
+    info: string;
+    warning: string;
+  };
+}
+
+/**
+ * The theme an admin set for every user who chose none. A custom theme comes
+ * with its name and config, because it belongs to that admin and no other
+ * user can load it.
+ */
+export interface ServerDefaultTheme {
+  key: string;
+  custom: { name: string; config: ThemeConfig } | null;
+}
+
 const CUSTOM_THEME_PREFIX = "custom-";
 
 export function isBuiltInThemeKey(
