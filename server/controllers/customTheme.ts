@@ -379,10 +379,10 @@ export const duplicateCustomTheme = async (
  * admin's own custom themes, or null for peek
  */
 export const updateServerDefaultTheme = async (
-  req: TypedAuthRequest<UpdateServerDefaultThemeRequest | undefined>,
+  req: TypedAuthRequest<UpdateServerDefaultThemeRequest>,
   res: TypedResponse<UpdateServerDefaultThemeResponse | ApiErrorResponse>
 ) => {
-  const { theme } = (req.body ?? {}) as { theme?: unknown };
+  const theme = (req.body as { theme?: unknown } | undefined)?.theme;
 
   if (
     theme !== null &&

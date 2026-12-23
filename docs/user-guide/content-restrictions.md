@@ -103,12 +103,21 @@ Create appropriate groups/tags in Stash:
 1. Go to **Settings** > **User Management**
 2. Click **Edit** on the target user (a user account, not an admin)
 3. Click **Manage Restrictions**
-4. For each entity type you want to restrict:
+4. Open each entity type you want to restrict (a closed one shows how many items its lists hold):
    - Search and select items for **Show only** and/or **Always hide**. The lists offer everything on every enabled Stash server, including items you have hidden for yourself
    - Check or uncheck **Also hide items with no ...** (see below)
 5. Click **Save Restrictions**
 
 Saving a list with no items is rejected; clear the list instead. A save applies completely or not at all: the lists and everything they hide are stored together, so if the save fails the user keeps their previous restrictions, and nothing is half-applied.
+
+### Menu Sections
+
+The same editor sets which sections a user's menu shows, and in what order:
+
+- **Show section** off removes the section from the user's menu and sends its list page to Home. It also leaves that user's own Navigation settings. It tidies the menu and is not a restriction: links to single items still open, and the content still shows elsewhere. Use the lists above to keep content from a user.
+- **Order:** drag a section by its handle, or focus the handle and use the up and down arrow keys. The order applies until the user saves their own under **Settings → User Preferences → Navigation**.
+
+**Clear all restrictions** leaves the menu as it is. A change shows the next time the user loads Peek.
 
 ### The "Also hide items with no ..." Box
 

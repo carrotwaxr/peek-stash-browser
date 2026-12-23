@@ -476,12 +476,48 @@ export interface StoredRestriction {
   restrictEmpty: boolean;
 }
 
+export const RESTRICTABLE_SECTIONS = [
+  "groups",
+  "tags",
+  "studios",
+  "galleries",
+] as const;
+export type RestrictableSection = (typeof RESTRICTABLE_SECTIONS)[number];
+
+export function isRestrictableSection(
+  value: unknown
+): value is RestrictableSection {
+  return RESTRICTABLE_SECTIONS.some((section) => section === value);
+}
+
+export const MANAGED_SECTIONS = [
+  "scenes",
+  "recommended",
+  "performers",
+  "studios",
+  "tags",
+  "groups",
+  "galleries",
+  "images",
+  "playlists",
+  "clips",
+] as const;
+export type ManagedSection = (typeof MANAGED_SECTIONS)[number];
+
+export function isManagedSection(value: unknown): value is ManagedSection {
+  return MANAGED_SECTIONS.some((section) => section === value);
+}
+
 export interface GetUserRestrictionsResponse {
+  hiddenSections?: ManagedSection[];
+  sectionOrder?: ManagedSection[];
   restrictions: StoredRestriction[];
 }
 
 /** PUT /api/users/:userId/restrictions */
 export interface UpdateUserRestrictionsBody {
+  hiddenSections?: ManagedSection[];
+  sectionOrder?: ManagedSection[];
   restrictions: UserRestriction[];
 }
 

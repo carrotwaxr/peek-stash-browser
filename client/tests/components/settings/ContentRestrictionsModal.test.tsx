@@ -25,6 +25,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "../../../src/api";
 import ContentRestrictionsModal from "../../../src/components/settings/ContentRestrictionsModal";
+import { NAV_DEFINITIONS } from "../../../src/constants/navigation";
 import { ShortcutScopeProvider } from "../../../src/contexts/ShortcutScopeContext";
 
 const { mockApiGet, mockApiPut, mockApiDelete } = vi.hoisted(() => ({
@@ -110,6 +111,16 @@ function pick(select: HTMLSelectElement, values: string[]) {
   fireEvent.change(select);
 }
 
+/** Opens every section the editor starts collapsed */
+async function openSections() {
+  for (const name of ["Collections", "Tags", "Studios", "Galleries"]) {
+    const toggle = await screen.findByRole("button", { name });
+    if (toggle.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(toggle);
+    }
+  }
+}
+
 async function renderLoaded(
   restrictions: Array<{
     entityType: string;
@@ -127,7 +138,7 @@ async function renderLoaded(
   render(
     <ContentRestrictionsModal user={user} onClose={onClose} onSave={onSave} />
   );
-  await waitFor(() => expect(showOnly("tags")).toBeInTheDocument());
+  await openSections();
   return { onClose, onSave };
 }
 
@@ -135,6 +146,135 @@ describe("ContentRestrictionsModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockApiPut.mockResolvedValue({ success: true });
+  });
+
+  it("saves a section switch independently of the content lists", async () => {
+    await renderLoaded();
+    const galleries = screen.getByRole("switch", {
+      name: "Show Galleries section",
+    });
+    expect(galleries).toBeChecked();
+    fireEvent.click(galleries);
+    fireEvent.click(screen.getByRole("button", { name: "Save Restrictions" }));
+    await waitFor(() =>
+      expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+        hiddenSections: ["galleries"],
+        restrictions: [],
+      })
+    );
+  });
+
+  it("lists the other navigation sections and collapses filters while reordering", async () => {
+    await renderLoaded();
+    expect(
+      screen.getByRole("switch", { name: "Show Images section" })
+    ).toBeChecked();
+    const handle = screen.getByRole("button", { name: "Reorder Recommended" });
+    const target = screen
+      .getByRole("button", { name: "Reorder Collections" })
+      .closest("[data-section-panel]");
+    if (!target) throw new Error("Missing Collections panel");
+    const setDragImage = vi.fn();
+    const dataTransfer = { setData: vi.fn(), setDragImage };
+    fireEvent.dragStart(handle, { dataTransfer });
+    expect(setDragImage).toHaveBeenCalledWith(
+      handle.closest("[data-section-panel]"),
+      expect.any(Number),
+      expect.any(Number)
+    );
+    expect(
+      screen.queryByRole("listbox", { name: "Show only these tags..." })
+    ).toBeNull();
+    const hoverBelow = new Event("dragover", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.assign(hoverBelow, { clientY: 1, dataTransfer });
+    fireEvent(target, hoverBelow);
+    expect(target.nextElementSibling).toHaveAttribute("data-section-drop-gap");
+
+    fireEvent.dragOver(target, { dataTransfer });
+    const insertionGap = target.previousElementSibling;
+    if (!insertionGap) throw new Error("Missing drop gap");
+    expect(insertionGap).toHaveAttribute("data-section-drop-gap");
+    fireEvent.drop(insertionGap, { dataTransfer });
+    expect(target.previousElementSibling).not.toHaveAttribute(
+      "data-section-drop-gap"
+    );
+    expect(screen.getByRole("button", { name: "Tags" })).toHaveAttribute(
+      "aria-expanded",
+      "false"
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save Restrictions" }));
+    await waitFor(() =>
+      expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+        hiddenSections: [],
+        restrictions: [],
+        sectionOrder: [
+          "scenes",
+          "performers",
+          "studios",
+          "tags",
+          "recommended",
+          "groups",
+          "galleries",
+          "images",
+          "playlists",
+          "clips",
+        ],
+      })
+    );
+  });
+
+  it("starts in the menu's order, collapsed, with each type's lists counted", async () => {
+    mockApiGet.mockResolvedValue({
+      restrictions: [
+        {
+          entityType: "tags",
+          mode: "INCLUDE",
+          entityIds: ["1:A", "2:A"],
+          unreadable: false,
+          restrictEmpty: true,
+        },
+        {
+          entityType: "tags",
+          mode: "EXCLUDE",
+          entityIds: ["3:A"],
+          unreadable: false,
+          restrictEmpty: true,
+        },
+      ],
+    });
+    render(<ContentRestrictionsModal user={user} onClose={vi.fn()} />);
+
+    const handles = await screen.findAllByRole("button", { name: /^Reorder / });
+    expect(handles.map((h) => h.getAttribute("aria-label"))).toEqual(
+      NAV_DEFINITIONS.map(({ name }) => `Reorder ${name}`)
+    );
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Show only: 2, Always hide: 1")
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("No restrictions")).toHaveLength(3);
+  });
+
+  it("opens a type whose emptied Show-only list keeps Save off", async () => {
+    mockApiGet.mockResolvedValue({
+      restrictions: [
+        {
+          entityType: "studios",
+          mode: "INCLUDE",
+          entityIds: [],
+          unreadable: false,
+          restrictEmpty: true,
+        },
+      ],
+    });
+    render(<ContentRestrictionsModal user={user} onClose={vi.fn()} />);
+    const studios = await screen.findByRole("button", { name: "Studios" });
+    expect(studios).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(studios);
+    expect(screen.getByText(/Open this section to fix it/)).toBeInTheDocument();
   });
 
   it("loads INCLUDE and EXCLUDE rows of one type into the two lists", async () => {
@@ -202,6 +342,7 @@ describe("ContentRestrictionsModal", () => {
 
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "tags",
@@ -235,6 +376,7 @@ describe("ContentRestrictionsModal", () => {
 
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "studios",
@@ -307,6 +449,7 @@ describe("ContentRestrictionsModal", () => {
     // Only the known row is saved back
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "groups",
@@ -322,7 +465,7 @@ describe("ContentRestrictionsModal", () => {
     mockApiGet.mockResolvedValue({});
     render(<ContentRestrictionsModal user={user} onClose={vi.fn()} />);
 
-    await waitFor(() => expect(showOnly("tags")).toBeInTheDocument());
+    await openSections();
     for (const label of ["collections", "tags", "studios", "galleries"]) {
       expect(selected(showOnly(label))).toEqual([]);
       expect(noItemsBox(label).disabled).toBe(true);
@@ -360,7 +503,8 @@ describe("ContentRestrictionsModal", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
-    await waitFor(() => expect(selected(showOnly("tags"))).toEqual(["1:A"]));
+    await openSections();
+    expect(selected(showOnly("tags"))).toEqual(["1:A"]);
     expect(mockApiGet).toHaveBeenCalledTimes(2);
     expect(screen.queryByText("Database busy")).not.toBeInTheDocument();
     expect(
@@ -439,7 +583,8 @@ describe("ContentRestrictionsModal", () => {
       expect(mockApiDelete).toHaveBeenCalledWith("/user/1/restrictions")
     );
     // The editor reloads, now empty and editable
-    await waitFor(() => expect(selected(showOnly("tags"))).toEqual([]));
+    await openSections();
+    expect(selected(showOnly("tags"))).toEqual([]);
     expect(mockApiGet).toHaveBeenCalledTimes(2);
     expect(
       screen.getByRole("button", { name: "Save Restrictions" })
@@ -531,6 +676,7 @@ describe("ContentRestrictionsModal", () => {
     fireEvent.click(save);
     await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [
         {
           entityType: "tags",
@@ -589,12 +735,13 @@ describe("ContentRestrictionsModal", () => {
     mockApiGet.mockResolvedValue({ restrictions: [] });
     const onClose = vi.fn();
     render(<ContentRestrictionsModal user={user} onClose={onClose} />);
-    await waitFor(() => expect(showOnly("tags")).toBeInTheDocument());
+    await openSections();
 
     fireEvent.click(screen.getByRole("button", { name: "Save Restrictions" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(mockApiPut).toHaveBeenCalledWith("/user/1/restrictions", {
+      hiddenSections: [],
       restrictions: [],
     });
   });
@@ -640,7 +787,7 @@ describe("ContentRestrictionsModal", () => {
           />
         </ShortcutScopeProvider>
       );
-      await waitFor(() => expect(showOnly("tags")).toBeInTheDocument());
+      await openSections();
       return onClose;
     };
 

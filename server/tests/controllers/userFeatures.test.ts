@@ -1067,14 +1067,18 @@ describe("User Controller — Features", () => {
       expect(res._getOkBody().success).toBe(true);
       expect(
         mockExclusionService.saveRestrictions
-      ).toHaveBeenCalledExactlyOnceWith(2, [
-        {
-          entityType: "tags",
-          mode: "EXCLUDE",
-          entityIds: ["1:inst-1", "2:inst-1"],
-          restrictEmpty: false,
-        },
-      ]);
+      ).toHaveBeenCalledExactlyOnceWith(
+        2,
+        [
+          {
+            entityType: "tags",
+            mode: "EXCLUDE",
+            entityIds: ["1:inst-1", "2:inst-1"],
+            restrictEmpty: false,
+          },
+        ],
+        undefined
+      );
       expect(res._getOkBody().restrictions).toHaveLength(1);
     });
 
@@ -1131,14 +1135,18 @@ describe("User Controller — Features", () => {
       expect(res._getOkBody().success).toBe(true);
       expect(
         mockExclusionService.saveRestrictions
-      ).toHaveBeenCalledExactlyOnceWith(2, [
-        {
-          entityType: "tags",
-          mode: "EXCLUDE",
-          entityIds: ["7", "8:inst-1"],
-          restrictEmpty: false,
-        },
-      ]);
+      ).toHaveBeenCalledExactlyOnceWith(
+        2,
+        [
+          {
+            entityType: "tags",
+            mode: "EXCLUDE",
+            entityIds: ["7", "8:inst-1"],
+            restrictEmpty: false,
+          },
+        ],
+        undefined
+      );
     });
   });
 

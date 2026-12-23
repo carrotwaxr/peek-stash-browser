@@ -1,4 +1,4 @@
-import type { LandingPagePreference } from "@peek/shared-types";
+import type { LandingPagePreference, ManagedSection } from "@peek/shared-types";
 import { ENTITY_ICON_NAMES } from "./entityIcons";
 
 /**
@@ -176,13 +176,17 @@ interface NavPreference {
   order: number;
 }
 
-export const migrateNavPreferences = (savedPreferences: NavPreference[]) => {
+export const migrateNavPreferences = (
+  savedPreferences: NavPreference[] | null | undefined,
+  sectionOrder: readonly ManagedSection[] = []
+) => {
   let prefs = savedPreferences;
 
   // If no preferences exist, create defaults (all enabled, in order)
   if (!prefs || prefs.length === 0) {
-    return NAV_DEFINITIONS.map((def, idx) => ({
-      id: def.key,
+    const keys = NAV_DEFINITIONS.map((def) => def.key);
+    return [...new Set([...sectionOrder, ...keys])].map((id, idx) => ({
+      id,
       enabled: true,
       order: idx,
     }));
@@ -240,19 +244,19 @@ export const getNavDefinition = (key: string) => {
  * @param {Array} preferences - User's nav preferences
  * @returns {Array} Ordered array of enabled nav items
  */
-export const getOrderedNavItems = (preferences: NavPreference[]) => {
-  if (!preferences || preferences.length === 0) {
-    return NAV_DEFINITIONS;
-  }
+export const getOrderedNavItems = (
+  preferences: NavPreference[],
+  hiddenSections: readonly ManagedSection[] = []
+) => {
+  const hidden = new Set<string>(hiddenSections);
+  const visible = NAV_DEFINITIONS.filter((item) => !hidden.has(item.key));
+  if (!preferences.length) return visible;
 
-  // Sort by order
-  const sortedPrefs = [...preferences].sort((a, b) => a.order - b.order);
-
-  // Map to definitions and filter by enabled
-  return sortedPrefs
+  const byKey = new Map(visible.map((item) => [item.key, item]));
+  return [...preferences]
+    .sort((a, b) => a.order - b.order)
     .filter((pref) => pref.enabled)
-    .map((pref) => getNavDefinition(pref.id))
-    .filter(Boolean); // Remove any undefined (in case of deleted nav items)
+    .flatMap((pref) => byKey.get(pref.id) ?? []);
 };
 
 /** The sidebar's and menus' items, by the name they show. */
@@ -302,6 +306,14 @@ export const getNavKeyForPath = (pathname: string): NavKey | null => {
   if (pathname === "/") return "Home";
   const segment = pathname.split("/")[1] ?? "";
   return NAV_KEY_BY_SEGMENT[segment] ?? null;
+};
+
+export const isHiddenSectionPath = (
+  pathname: string,
+  hiddenSections: readonly ManagedSection[] = []
+): boolean => {
+  const path = pathname.toLowerCase().replace(/\/+$/, "");
+  return hiddenSections.some((key) => getNavDefinition(key)?.path === path);
 };
 
 /** The page whose shortcuts Help shows. */

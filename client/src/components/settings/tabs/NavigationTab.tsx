@@ -6,6 +6,7 @@ import {
 } from "../../../api/hooks/useUserSettings";
 import { migrateCarouselPreferences } from "../../../constants/carousels";
 import { migrateNavPreferences } from "../../../constants/navigation";
+import { useAuth } from "../../../hooks/useAuth";
 import { showError, showSuccess } from "../../../utils/toast";
 import { StatusMessage } from "../../ui/index";
 import CarouselSettings from "../CarouselSettings";
@@ -46,10 +47,12 @@ const NavigationTab = () => {
       migrateCarouselPreferences(storedCarousels ?? []) as CarouselPreference[],
     [storedCarousels]
   );
+  const { user } = useAuth();
+  const sectionOrder = user?.sectionOrder;
   const storedNav = settings?.navPreferences;
   const navPreferences = useMemo(
-    () => migrateNavPreferences(storedNav ?? []) as NavPreference[],
-    [storedNav]
+    () => migrateNavPreferences(storedNav, sectionOrder),
+    [storedNav, sectionOrder]
   );
   const landingPagePreference = settings?.landingPagePreference ?? null;
 
@@ -124,6 +127,7 @@ const NavigationTab = () => {
       >
         <LandingPageSettings
           landingPagePreference={landingPagePreference}
+          hiddenSections={user?.hiddenSections}
           onSave={saveLandingPagePreference}
         />
       </div>
@@ -138,6 +142,7 @@ const NavigationTab = () => {
       >
         <NavigationSettings
           navPreferences={navPreferences}
+          hiddenSections={user?.hiddenSections}
           onSave={saveNavPreferences}
         />
       </div>

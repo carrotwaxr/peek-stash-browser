@@ -1,9 +1,17 @@
-import { useEffect, useState } from "react";
-import type {
-  GetUserRestrictionsResponse,
-  StoredRestriction,
+import { type DragEvent, Fragment, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import {
+  type GetUserRestrictionsResponse,
+  MANAGED_SECTIONS,
+  type ManagedSection,
+  RESTRICTABLE_SECTIONS,
+  type RestrictableSection,
+  type StoredRestriction,
+  isRestrictableSection,
 } from "@peek/shared-types";
+import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
 import { apiDelete, apiGet, apiPut, getErrorMessage } from "../../api";
+import { getNavDefinition } from "../../constants/navigation";
 import {
   Button,
   ConfirmDialog,
@@ -24,9 +32,9 @@ interface Props {
 }
 
 type RestrictionMode = "INCLUDE" | "EXCLUDE";
-type EntityType = "groups" | "tags" | "studios" | "galleries";
+type EntityType = RestrictableSection;
 
-const ENTITY_TYPES: EntityType[] = ["groups", "tags", "studios", "galleries"];
+const ENTITY_TYPES = RESTRICTABLE_SECTIONS;
 
 /** One restrictable type: its two lists and its "no X" box. */
 interface TypeState {
@@ -74,7 +82,7 @@ const DESCRIPTIONS: Record<EntityType, string> = {
 };
 
 function isEntityType(value: string): value is EntityType {
-  return (ENTITY_TYPES as string[]).includes(value);
+  return isRestrictableSection(value);
 }
 
 /** Thrown for a stored list the server could not read */
@@ -107,6 +115,28 @@ function effectiveRestrictEmpty(state: TypeState): boolean {
     : state.include.length > 0;
 }
 
+/** What a collapsed type's lists hold, so its restrictions stay in sight */
+const ListSummary = ({ state }: { state: TypeState }) => {
+  if (blocksSave(state)) {
+    return (
+      <p className="mt-1 text-xs" style={{ color: "var(--status-warning)" }}>
+        Show only: nothing. Open this section to fix it before saving.
+      </p>
+    );
+  }
+  const parts = [
+    ...(state.include.length > 0 ? [`Show only: ${state.include.length}`] : []),
+    ...(state.exclude.length > 0
+      ? [`Always hide: ${state.exclude.length}`]
+      : []),
+  ];
+  return (
+    <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+      {parts.length > 0 ? parts.join(", ") : "No restrictions"}
+    </p>
+  );
+};
+
 /**
  * Content Restrictions Modal
  *
@@ -127,6 +157,20 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
   const [clearError, setClearError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [hiddenSections, setHiddenSections] = useState<ManagedSection[]>([]);
+  const [sectionOrder, setSectionOrder] = useState<ManagedSection[]>([]);
+  const [expandedTypes, setExpandedTypes] = useState<EntityType[]>([]);
+  const dragged = useRef<ManagedSection | null>(null);
+  const [dropBoundary, setDropBoundary] = useState<number | null>(null);
+  // Until the admin sets an order, the menu's own, so moving one section
+  // leaves the others where the user has them
+  const sections = [...new Set([...sectionOrder, ...MANAGED_SECTIONS])];
+
+  const moveSection = (section: ManagedSection, position: number) => {
+    const next = sections.filter((key) => key !== section);
+    next.splice(position, 0, section);
+    setSectionOrder(next);
+  };
   const [restrictions, setRestrictions] =
     useState<Record<EntityType, TypeState>>(emptyState);
 
@@ -156,7 +200,13 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
           state.restrictEmpty = state.restrictEmpty || row.restrictEmpty;
           state.restrictEmptyTouched = true;
         }
-        if (!cancelled) setRestrictions(next);
+        if (!cancelled) {
+          setRestrictions(next);
+          // Collapsed, except a list that keeps Save off until it is dealt with
+          setExpandedTypes(ENTITY_TYPES.filter((t) => blocksSave(next[t])));
+          setHiddenSections(data.hiddenSections ?? []);
+          setSectionOrder(data.sectionOrder ?? []);
+        }
       } catch (err) {
         if (cancelled) return;
         setLoadError(getErrorMessage(err));
@@ -254,6 +304,8 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
 
       await apiPut(`/user/${user.id}/restrictions`, {
         restrictions: restrictionsToSave,
+        hiddenSections,
+        ...(sectionOrder.length ? { sectionOrder } : {}),
       });
 
       onSave?.();
@@ -275,26 +327,7 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
     ).length;
 
     return (
-      <div
-        key={entityType}
-        className="p-4 rounded-lg"
-        style={{
-          backgroundColor: "var(--bg-secondary)",
-          border: "1px solid var(--border-color)",
-        }}
-      >
-        <div className="mb-3">
-          <h4
-            className="font-medium mb-1"
-            style={{ color: "var(--text-primary)" }}
-          >
-            {label}
-          </h4>
-          <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-            {DESCRIPTIONS[entityType]}
-          </p>
-        </div>
-
+      <div id={`section-filters-${entityType}`} className="mt-4">
         <div className="mb-3">
           <label
             htmlFor={`restrictions-${entityType}-include`}
@@ -412,6 +445,162 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
     );
   };
 
+  const clearDrag = () => {
+    dragged.current = null;
+    setDropBoundary(null);
+  };
+
+  const allowDrop = (event: DragEvent) => {
+    if (!dragged.current) return false;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    return true;
+  };
+
+  const dropSection = (event: DragEvent, boundary: number) => {
+    const source = dragged.current;
+    if (!source) return;
+    event.preventDefault();
+    const sourceIndex = sections.indexOf(source);
+    const destination = boundary > sourceIndex ? boundary - 1 : boundary;
+    if (sourceIndex !== destination) moveSection(source, destination);
+    clearDrag();
+  };
+
+  const boundaryAt = (event: DragEvent<HTMLElement>, index: number) => {
+    const { top, height } = event.currentTarget.getBoundingClientRect();
+    return event.clientY > top + height / 2 ? index + 1 : index;
+  };
+
+  const renderDropGap = (boundary: number) => (
+    <div
+      aria-hidden="true"
+      data-section-drop-gap
+      className="h-12 rounded-lg border border-dashed border-[var(--accent-primary)] bg-[var(--bg-secondary)]"
+      onDragOver={allowDrop}
+      onDrop={(event) => dropSection(event, boundary)}
+    />
+  );
+
+  const renderSection = (section: ManagedSection, index: number) => {
+    const nav = getNavDefinition(section);
+    if (!nav) return null;
+    const label = nav.name;
+    const entityType = isRestrictableSection(section) ? section : null;
+    const expanded = entityType !== null && expandedTypes.includes(entityType);
+    return (
+      <div
+        key={section}
+        className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-secondary)] p-4"
+        data-section-panel
+        onDragOver={(event) => {
+          if (allowDrop(event)) setDropBoundary(boundaryAt(event, index));
+        }}
+        onDrop={(event) =>
+          dropSection(event, dropBoundary ?? boundaryAt(event, index))
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <button
+              type="button"
+              draggable
+              aria-label={`Reorder ${label}`}
+              title={`Drag to reorder ${label}, or use the up and down arrow keys`}
+              className="shrink-0 cursor-grab rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-2 active:cursor-grabbing"
+              onDragStart={(event) => {
+                const panel = event.currentTarget.closest<HTMLElement>(
+                  "[data-section-panel]"
+                );
+                if (!panel) return;
+                dragged.current = section;
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", section);
+                // The browser captures the drag image before the event ends.
+                flushSync(() => setExpandedTypes([]));
+                event.dataTransfer.setDragImage(
+                  panel,
+                  25,
+                  panel.offsetHeight / 2
+                );
+              }}
+              onDragEnd={clearDrag}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowUp" && event.key !== "ArrowDown")
+                  return;
+                event.preventDefault();
+                const target = index + (event.key === "ArrowUp" ? -1 : 1);
+                if (target < 0 || target >= sections.length) return;
+                setExpandedTypes([]);
+                moveSection(section, target);
+              }}
+            >
+              <GripVertical size={18} aria-hidden="true" />
+            </button>
+            {entityType ? (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={`section-filters-${entityType}`}
+                className="flex items-center gap-2 font-medium"
+                onClick={() =>
+                  setExpandedTypes((previous) =>
+                    expanded
+                      ? previous.filter((key) => key !== entityType)
+                      : [...previous, entityType]
+                  )
+                }
+              >
+                {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                {label}
+              </button>
+            ) : (
+              <h4 className="font-medium">{label}</h4>
+            )}
+            {entityType === "groups" && (
+              <span className="rounded px-2 py-0.5 text-xs font-medium text-[var(--status-success)]">
+                RECOMMENDED
+              </span>
+            )}
+          </div>
+          <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-sm">
+            <span>Show section</span>
+            <input
+              type="checkbox"
+              role="switch"
+              aria-label={`Show ${label} section`}
+              checked={!hiddenSections.includes(section)}
+              onChange={(event) => {
+                const visible = event.target.checked;
+                setHiddenSections((previous) =>
+                  visible
+                    ? previous.filter((key) => key !== section)
+                    : [...previous, section]
+                );
+              }}
+              className="peer sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className="relative h-6 w-11 rounded-full bg-gray-600 after:absolute after:start-1 after:top-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-[var(--accent-primary)] peer-checked:after:translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+            />
+          </label>
+        </div>
+        {entityType && !expanded && (
+          <ListSummary state={restrictions[entityType]} />
+        )}
+        {entityType && expanded && (
+          <>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {DESCRIPTIONS[entityType]}
+            </p>
+            {renderEntitySection(entityType)}
+          </>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       <Modal
@@ -464,6 +653,11 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
                 <strong>Also hide items with no X:</strong> hides content with
                 none of that type. It starts ticked with a Show-only list and
                 unticked with only an Always-hide list.
+              </li>
+              <li>
+                <strong>Show section:</strong> controls the menu entry and list
+                page. Links to individual items still work. Drag sections to set
+                the default order until the user saves their own.
               </li>
               <li>
                 <strong>Reach:</strong> restrictions apply to scenes, galleries,
@@ -550,35 +744,16 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
           )}
 
           {loaded && (
-            <div className="space-y-4">
-              <div
-                className="p-3 rounded-lg"
-                style={{
-                  backgroundColor: "var(--status-success-bg)",
-                  border: "2px solid var(--status-success-border)",
-                }}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <span
-                    className="text-xs font-medium px-2 py-0.5 rounded"
-                    style={{
-                      backgroundColor: "var(--status-success-bg)",
-                      color: "var(--status-success)",
-                    }}
-                  >
-                    RECOMMENDED
-                  </span>
-                  <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-                    Collections are the most reliable organizational unit for
-                    content restrictions
-                  </p>
-                </div>
-                {renderEntitySection("groups")}
-              </div>
-
-              {renderEntitySection("tags")}
-              {renderEntitySection("studios")}
-              {renderEntitySection("galleries")}
+            <div className="space-y-3">
+              <h3 className="font-medium">Menu sections</h3>
+              {sections.map((section, index) => (
+                <Fragment key={section}>
+                  {dropBoundary === index && renderDropGap(index)}
+                  {renderSection(section, index)}
+                </Fragment>
+              ))}
+              {dropBoundary === sections.length &&
+                renderDropGap(sections.length)}
             </div>
           )}
 

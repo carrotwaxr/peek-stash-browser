@@ -2625,7 +2625,8 @@ describe("User Controller", () => {
             entityIds: ["1", "2"],
             restrictEmpty: false,
           },
-        ]
+        ],
+        undefined
       );
     });
 
@@ -2658,7 +2659,8 @@ describe("User Controller", () => {
             entityIds: ["7:A"],
             restrictEmpty: false,
           },
-        ]
+        ],
+        undefined
       );
     });
 

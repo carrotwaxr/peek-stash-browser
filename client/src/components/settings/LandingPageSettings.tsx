@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { LANDING_PAGE_OPTIONS } from "../../constants/navigation";
+import type { ManagedSection } from "@peek/shared-types";
+import {
+  LANDING_PAGE_OPTIONS,
+  isHiddenSectionPath,
+} from "../../constants/navigation";
 import { Button, Switch } from "../ui/index";
 
 interface LandingPagePreference {
@@ -9,6 +13,8 @@ interface LandingPagePreference {
 
 interface Props {
   landingPagePreference: LandingPagePreference | null;
+  /** Sections an admin hid from this user */
+  hiddenSections?: readonly ManagedSection[] | undefined;
   /** Rejects when the save failed, after reporting it. */
   onSave: (preference: LandingPagePreference) => Promise<void>;
 }
@@ -17,7 +23,15 @@ interface Props {
  * Landing page preference settings component
  * Allows users to configure which page to land on after login
  */
-const LandingPageSettings = ({ landingPagePreference, onSave }: Props) => {
+const LandingPageSettings = ({
+  landingPagePreference,
+  hiddenSections = [],
+  onSave,
+}: Props) => {
+  // A stored choice of a hidden page stays stored until the user picks another
+  const options = LANDING_PAGE_OPTIONS.filter(
+    ({ path }) => !isHiddenSectionPath(path, hiddenSections)
+  );
   const [randomize, setRandomize] = useState(
     landingPagePreference?.randomize || false
   );
@@ -45,8 +59,11 @@ const LandingPageSettings = ({ landingPagePreference, onSave }: Props) => {
     setHasChanges(true);
     setValidationError("");
 
-    // If turning off randomize and multiple pages selected, keep only first
-    const firstPage = selectedPages[0];
+    // If turning off randomize and multiple pages selected, keep only the
+    // first one listed
+    const firstPage =
+      selectedPages.find((page) => options.some(({ key }) => key === page)) ??
+      selectedPages[0];
     if (!checked && selectedPages.length > 1 && firstPage !== undefined) {
       setSelectedPages([firstPage]);
     }
@@ -128,7 +145,7 @@ const LandingPageSettings = ({ landingPagePreference, onSave }: Props) => {
 
       {/* Page options */}
       <div className="space-y-2">
-        {LANDING_PAGE_OPTIONS.map((option) => {
+        {options.map((option) => {
           const isSelected = selectedPages.includes(option.key);
           return (
             <label

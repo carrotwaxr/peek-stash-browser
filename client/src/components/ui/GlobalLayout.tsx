@@ -2,6 +2,7 @@ import { type ReactNode, Suspense, useMemo } from "react";
 import { useLocation } from "react-router-dom";
 import { useUserSettings } from "../../api/hooks/useUserSettings";
 import { migrateNavPreferences } from "../../constants/navigation";
+import { useAuth } from "../../hooks/useAuth";
 import { useGlobalNavigation } from "../../hooks/useGlobalNavigation";
 import useScrollRestoration from "../../hooks/useScrollRestoration";
 import { useTVMode } from "../../hooks/useTVMode";
@@ -31,18 +32,14 @@ const GlobalLayout = ({ children }: Props) => {
   const location = useLocation();
   const { isTVMode } = useTVMode();
 
-  // The sidebar's order and visibility come from the settings query, so a
-  // save in Settings reaches it at once. Until the settings answer the
-  // sidebar is empty; after a failed load it shows the defaults.
-  const { data, isError } = useUserSettings();
-  const navPreferences = useMemo<NavPreference[]>(() => {
-    if (data) {
-      return migrateNavPreferences(
-        data.settings.navPreferences as NavPreference[]
-      );
-    }
-    return isError ? migrateNavPreferences([]) : [];
-  }, [data, isError]);
+  const { user } = useAuth();
+  const { data } = useUserSettings();
+  const storedNav = data?.settings.navPreferences;
+  const sectionOrder = user?.sectionOrder;
+  const navPreferences = useMemo<NavPreference[]>(
+    () => migrateNavPreferences(storedNav, sectionOrder),
+    [storedNav, sectionOrder]
+  );
 
   useGlobalNavigation();
   useScrollRestoration();
@@ -52,13 +49,7 @@ const GlobalLayout = ({ children }: Props) => {
       {isTVMode && <TVNavigator />}
 
       {/* Sidebar navigation - hidden on mobile, visible lg+ */}
-      <Sidebar
-        navPreferences={
-          navPreferences as unknown as Parameters<
-            typeof Sidebar
-          >[0]["navPreferences"]
-        }
-      />
+      <Sidebar navPreferences={navPreferences} />
 
       {/* Top bar - mobile only (logo, hamburger menu) */}
       <TopBar navPreferences={navPreferences} />

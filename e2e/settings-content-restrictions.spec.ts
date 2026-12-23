@@ -79,7 +79,13 @@ test.describe("Content Restrictions editor", () => {
     ).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText("How Content Restrictions Work")).toBeVisible();
 
-    // Collections, Tags, Studios, Galleries: two lists and a disabled box each
+    // Collections, Tags, Studios, Galleries start collapsed; opened, each has
+    // two lists and a disabled box
+    const modal = restrictionsModal(page, userName);
+    await expect(modal.getByText("No restrictions")).toHaveCount(4);
+    for (const name of ["Collections", "Tags", "Studios", "Galleries"]) {
+      await modal.getByRole("button", { name, exact: true }).click();
+    }
     await expect(page.getByText("Show only", { exact: true })).toHaveCount(4);
     await expect(page.getByText("Always hide", { exact: true })).toHaveCount(4);
     for (const label of ["collections", "tags", "studios", "galleries"]) {
@@ -136,11 +142,14 @@ test.describe("Content Restrictions editor", () => {
       page.getByText(`Content restrictions updated for ${userName}`)
     ).toBeVisible({ timeout: 10_000 });
 
-    // Reopen: both chips are back and the box is still ticked
+    // Reopen: the collapsed section counts both, and opened it has both chips
+    // and the box still ticked
     await page.getByRole("button", { name: "Manage Restrictions" }).click();
     await expect(
       page.getByText(`Configure content visibility for ${userName}`)
     ).toBeVisible({ timeout: 10_000 });
+    await expect(modal.getByText("Show only: 1, Always hide: 1")).toBeVisible();
+    await modal.getByRole("button", { name: "Tags", exact: true }).click();
     await expect(
       page.getByRole("button", { name: `Remove ${firstName}` })
     ).toBeVisible({ timeout: 10_000 });

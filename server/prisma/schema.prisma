@@ -59,6 +59,8 @@ model User {
 
   // Content restrictions
   contentRestrictions UserContentRestriction[]
+  hiddenSections      Json?
+  sectionOrder        Json?
 
   // Hidden entities (user-level hiding)
   hiddenEntities           UserHiddenEntity[]
