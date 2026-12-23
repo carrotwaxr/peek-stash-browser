@@ -1425,6 +1425,9 @@ model ServerSettings {
   id           Int     @id @default(1) // Singleton; no row until an admin saves one
   defaultTheme String? // Theme of users who chose none: a built-in key or an admin's "custom-<id>"; null is peek
 
+  displayName String?
+  logo        String?
+
   updatedAt DateTime @updatedAt
 }
 

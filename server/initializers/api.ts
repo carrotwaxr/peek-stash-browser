@@ -22,6 +22,7 @@ import {
   signedMediaCors,
 } from "../middleware/signedMediaCors.js";
 import authRoutes from "../routes/auth.js";
+import brandingRoutes from "../routes/branding.js";
 import carouselRoutes from "../routes/carousel.js";
 import clipsRoutes from "../routes/clips.js";
 import customThemeRoutes from "../routes/customTheme.js";
@@ -176,6 +177,7 @@ export const setupAPI = () => {
 
   // Server default theme (admin)
   app.use("/api/themes/default", serverThemeRoutes);
+  app.use("/api/branding", brandingRoutes);
 
   // Timeline routes (date distribution)
   app.use("/api/timeline", timelineRoutes);

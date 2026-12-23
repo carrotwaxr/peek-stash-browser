@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import packageJson from "../../../../package.json";
+import BrandingSection from "../BrandingSection";
 import DefaultThemeSection from "../DefaultThemeSection";
 import ServerStatsSection from "../ServerStatsSection";
 import StashInstanceSection from "../StashInstanceSection";
@@ -22,6 +23,8 @@ const ServerConfigTab = () => {
 
       {/* Default Theme Section */}
       <DefaultThemeSection />
+
+      <BrandingSection />
 
       {/* Server Statistics Section */}
       <ServerStatsSection onSyncStarted={onSyncStarted} />
