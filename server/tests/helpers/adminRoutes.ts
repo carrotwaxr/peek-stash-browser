@@ -55,6 +55,8 @@ export const ADMIN_ROUTES = [
   "GET /api/user/:userId/restrictions",
   "PUT /api/user/:userId/restrictions",
   "DELETE /api/user/:userId/restrictions",
+  // routes/serverTheme.ts
+  "PUT /api/themes/default",
   // routes/groups.ts (GET /api/groups/user/mine is every user's)
   "GET /api/groups",
   "GET /api/groups/:id",

@@ -1,4 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   customThemeKey,
   isBuiltInThemeKey,
@@ -17,7 +23,12 @@ import {
   ThemeContext,
   type ThemeDefinition,
 } from "./ThemeContext";
-import { readStoredThemeKey, writeCachedThemeVars } from "./themeCache";
+import {
+  clearLegacyThemeKey,
+  readLegacyThemeKey,
+  readStoredThemeKey,
+  writeCachedThemeVars,
+} from "./themeCache";
 import {
   themes as builtInThemes,
   defaultTheme,
@@ -44,15 +55,16 @@ const mergeThemes = (
 };
 
 /**
- * The theme follows the account: the stored theme from the user's settings,
- * else the key this browser last painted, else peek. A key that names no
- * theme paints peek, except a custom key while the custom themes are still
- * loading, which keeps what is painted (the cached variables `main.tsx`
- * applied, or base.css's peek defaults), so the page is never unstyled.
+ * The theme follows the account: the theme the user chose, else the server
+ * default an admin set. Until the settings load, and signed out, it is the key
+ * this browser last painted, else peek. A key that names no theme paints
+ * peek, except a custom key while the custom themes are still loading, which
+ * keeps what is painted (the cached variables `main.tsx` applied, or
+ * base.css's peek defaults), so the page is never unstyled.
  */
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { data: settingsData } = useUserSettings();
+  const { data: settingsData, isPending: settingsPending } = useUserSettings();
   const { mutate: saveSettings } = useUpdateUserSettings();
   const [customThemes, setCustomThemes] = useState<CustomTheme[]>([]);
   const [customThemesLoaded, setCustomThemesLoaded] = useState(false);
@@ -70,21 +82,46 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   // The key this browser painted last; the provider keeps it current, so
   // after sign-out the last theme stays on the login page
   const [localKey, setLocalKey] = useState(readStoredThemeKey);
-  // The key the browser held at load, the one uploaded once below
-  const [initialKey] = useState(localKey);
+  // A choice this browser kept from before the account held it, uploaded once
+  // below
+  const [legacyKey] = useState(readLegacyThemeKey);
   const uploadSettledRef = useRef(false);
 
-  const storedTheme = isAuthenticated ? settingsData?.settings.theme : null;
-  const requestedKey = storedTheme ?? localKey ?? defaultTheme;
+  const settings = isAuthenticated ? settingsData?.settings : undefined;
+  const chosenTheme = settings?.theme;
+  const serverDefaultKey = settings?.serverDefaultTheme.key ?? defaultTheme;
+  const serverDefaultCustom = settings?.serverDefaultTheme.custom ?? null;
+  // The admin's custom theme, which other users' own list does not hold
+  const serverDefaultTheme = useMemo<ThemeDefinition>(
+    () =>
+      serverDefaultCustom
+        ? {
+            name: serverDefaultCustom.name,
+            properties: generateThemeCSSVars(serverDefaultCustom.config),
+            isCustom: true,
+          }
+        : (builtIns[serverDefaultKey] ?? fallbackTheme),
+    [serverDefaultCustom, serverDefaultKey]
+  );
+  const findTheme = (key: string): ThemeDefinition | undefined =>
+    allThemes[key] ??
+    (settings && key === serverDefaultKey ? serverDefaultTheme : undefined);
+
+  const requestedKey = settings
+    ? (settings.theme ?? serverDefaultKey)
+    : (localKey ?? defaultTheme);
+  // A custom key is the user's own or the server default's: both have to load
   const customThemesPending =
-    authLoading || (isAuthenticated && !customThemesLoaded);
+    authLoading ||
+    (isAuthenticated && (!customThemesLoaded || settingsPending));
   // null: a custom theme still loading, so what is painted stays
-  const resolvedKey = allThemes[requestedKey]
+  const resolvedKey = findTheme(requestedKey)
     ? requestedKey
     : customThemesPending && parseCustomThemeKey(requestedKey) !== null
       ? null
       : defaultTheme;
   const currentTheme = resolvedKey ?? requestedKey;
+  const currentDefinition = findTheme(currentTheme);
 
   // Load custom themes once auth has resolved, and only for a signed-in user:
   // a signed-out request answers 401, and apiFetch then reloads the page at
@@ -126,20 +163,30 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Before the account held a theme it lived in each browser: upload this
   // browser's key once, when it is a theme of this user's (built-in or their
-  // own custom theme). Another user's custom key is never saved.
+  // own custom theme). Another user's custom key is never saved, nor is peek,
+  // which those browsers also held when nobody had chosen a theme.
   useEffect(() => {
     if (uploadSettledRef.current || !isAuthenticated || !settingsData) return;
-    if (settingsData.settings.theme !== null || initialKey === null) {
+    if (
+      settingsData.settings.theme !== null ||
+      legacyKey === null ||
+      legacyKey === defaultTheme
+    ) {
       uploadSettledRef.current = true;
+      clearLegacyThemeKey();
       return;
     }
-    if (!isBuiltInThemeKey(initialKey) && !customThemesLoaded) return;
+    if (!isBuiltInThemeKey(legacyKey) && !customThemesLoaded) return;
     uploadSettledRef.current = true;
-    if (allThemes[initialKey]) saveSettings({ theme: initialKey });
+    if (allThemes[legacyKey]) {
+      saveSettings({ theme: legacyKey }, { onSuccess: clearLegacyThemeKey });
+    } else {
+      clearLegacyThemeKey();
+    }
   }, [
     isAuthenticated,
     settingsData,
-    initialKey,
+    legacyKey,
     customThemesLoaded,
     allThemes,
     saveSettings,
@@ -148,18 +195,20 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   // Paint before the browser does, and remember what was painted
   useLayoutEffect(() => {
     if (resolvedKey === null) return;
-    const theme = allThemes[resolvedKey] ?? fallbackTheme;
+    const theme = currentDefinition ?? fallbackTheme;
     const root = document.documentElement;
     Object.entries(theme.properties).forEach(([property, value]) => {
       root.style.setProperty(property, value);
     });
     writeCachedThemeVars(resolvedKey, theme.properties);
     setLocalKey(resolvedKey);
-  }, [resolvedKey, allThemes]);
+  }, [resolvedKey, currentDefinition]);
 
-  const changeTheme = (themeKey: string) => {
-    if (!allThemesRef.current[themeKey]) return;
-    setLocalKey(themeKey);
+  const changeTheme = (themeKey: string | null) => {
+    if (themeKey !== null) {
+      if (!allThemesRef.current[themeKey]) return;
+      setLocalKey(themeKey);
+    }
     // The settings cache takes the key at once; a refused save refetches it,
     // so the stored theme applies again
     saveSettings(
@@ -187,8 +236,14 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
   const value = {
     currentTheme,
+    chosenTheme,
+    serverDefault: {
+      key: serverDefaultKey,
+      // The admin's own list has a rename they just made
+      name: (allThemes[serverDefaultKey] ?? serverDefaultTheme).name,
+    },
     changeTheme,
-    theme: allThemes[currentTheme],
+    theme: currentDefinition,
     availableThemes: Object.entries(allThemes).map(([key, theme]) => ({
       key,
       name: theme.name,

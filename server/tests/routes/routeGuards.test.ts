@@ -155,6 +155,7 @@ const MOUNTS: Record<string, string> = {
   "mergeReconciliation.ts": "/api/admin",
   "playlist.ts": "/api/playlists",
   "ratings.ts": "/api/ratings",
+  "serverTheme.ts": "/api/themes/default",
   "setup.ts": "/api/setup",
   "sync.ts": "/api/sync",
   "timeline.ts": "/api/timeline",

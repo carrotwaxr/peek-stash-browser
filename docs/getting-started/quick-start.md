@@ -115,6 +115,8 @@ Organize your favorite scenes into custom playlists:
 2. Choose Peek, Light, Midnight Blue, Deep Purple or The Hub, or create a custom theme
 3. The theme is saved to your account at once and follows you to every browser
 
+Admins can also pick the theme everyone starts with: **Settings → Server Settings → Server Configuration → Default Theme**.
+
 ## Video Playback Tips
 
 - **Direct stream**: When your browser can decode the file, Peek plays Stash's Direct stream, the file as it is

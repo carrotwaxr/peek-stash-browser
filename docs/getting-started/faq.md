@@ -92,7 +92,9 @@ See [Upgrading - Backup Procedure](../getting-started/upgrading.md#backup-proced
 
 Yes! Peek includes built-in themes (Peek, Light, Midnight Blue, Deep Purple, The Hub) and a custom theme editor where you can create your own color schemes. Pick one under **Settings → User Preferences → Theme**.
 
-Your theme follows your account: it is saved with your settings, so every browser you sign in on shows it. If a saved theme is missing (a custom theme that was deleted, or another user's custom theme on a shared browser), Peek shows the default Peek theme instead.
+Your theme follows your account: it is saved with your settings, so every browser you sign in on shows it. **Use server default** at the top of that tab goes back to the theme your admin set for the server, which is Peek unless they changed it. If your saved theme is gone (a custom theme you deleted), you get the server default too.
+
+Admins set the server default under **Settings → Server Settings → Server Configuration → Default Theme**: see [Default Theme](../user-guide/user-management.md#default-theme).
 
 ## Features
 

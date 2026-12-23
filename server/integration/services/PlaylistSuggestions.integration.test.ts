@@ -10,7 +10,7 @@
  * lifting the candidates that carry it. Every user, group and playlist here is deleted before
  * the file ends (playlists and hides go with their user).
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import prisma from "../../prisma/singleton.js";
 import {
   TAG_ROW_BUDGET,
@@ -26,11 +26,14 @@ import type {
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { createApiUser, hideFor } from "../helpers/accessFixture.js";
 import { expectRefused } from "../helpers/refused.js";
+import { requireData } from "../helpers/requireData.js";
 import { adminClient, findTestInstanceId } from "../helpers/testClient.js";
 
 const PREFIX = "plsugg_it_";
 const PASSWORD = "plsugg_it_pass_1";
 const GROUP_NAME = "plsugg-it-group";
+/** The performer's scenes the playlists, the hides and the suggestions use */
+const SCENES_NEEDED = 9;
 
 type ApiUser = Awaited<ReturnType<typeof createApiUser>>;
 
@@ -110,7 +113,7 @@ describe("Playlist suggestions (integration)", () => {
       .map((r) => r.sceneId)
       .sort((a, b) => Number(a) - Number(b));
     // Five in the playlist, two to hide, and some left to suggest
-    expect(performerScenes.length).toBeGreaterThanOrEqual(9);
+    if (performerScenes.length < SCENES_NEEDED) return;
     items = performerScenes.slice(0, 5);
     ownerHid = performerScenes[5] ?? "";
     recipientHid = performerScenes[6] ?? "";
@@ -156,6 +159,14 @@ describe("Playlist suggestions (integration)", () => {
       data: { playlistId, groupId: group.id },
     });
   }, 60000);
+
+  beforeEach((ctx) => {
+    requireData(
+      ctx,
+      performerScenes.length >= SCENES_NEEDED,
+      `a performer with ${SCENES_NEEDED} scenes`
+    );
+  });
 
   afterAll(async () => {
     await removeRows();

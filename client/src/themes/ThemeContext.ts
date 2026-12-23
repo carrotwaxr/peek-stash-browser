@@ -21,8 +21,17 @@ export interface AvailableTheme {
 }
 
 export interface ThemeContextValue {
+  /** The key of the theme shown */
   currentTheme: string;
-  changeTheme: (themeKey: string) => void;
+  /**
+   * The key the user chose, null while they use the server default, undefined
+   * until their settings load
+   */
+  chosenTheme: string | null | undefined;
+  /** What applies to users who chose none */
+  serverDefault: { key: string; name: string };
+  /** Choose a theme; null goes back to the server default */
+  changeTheme: (themeKey: string | null) => void;
   theme: ThemeDefinition | undefined;
   availableThemes: AvailableTheme[];
   customThemes: CustomTheme[];

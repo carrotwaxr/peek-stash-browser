@@ -43,6 +43,7 @@ import libraryTagsRoutes from "../routes/library/tags.js";
 import mergeReconciliationRoutes from "../routes/mergeReconciliation.js";
 import playlistRoutes from "../routes/playlist.js";
 import ratingsRoutes from "../routes/ratings.js";
+import serverThemeRoutes from "../routes/serverTheme.js";
 import setupRoutes from "../routes/setup.js";
 import syncRoutes from "../routes/sync.js";
 import timelineRoutes from "../routes/timeline.js";
@@ -172,6 +173,9 @@ export const setupAPI = () => {
 
   // Custom theme routes (protected)
   app.use("/api/themes/custom", customThemeRoutes);
+
+  // Server default theme (admin)
+  app.use("/api/themes/default", serverThemeRoutes);
 
   // Timeline routes (date distribution)
   app.use("/api/timeline", timelineRoutes);

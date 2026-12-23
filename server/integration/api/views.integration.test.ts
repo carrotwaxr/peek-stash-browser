@@ -8,6 +8,7 @@
  * another user never sees them (invariant 6).
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import prisma from "../../prisma/singleton.js";
 import { must } from "../../tests/helpers/must.js";
 import { TEST_ADMIN, TEST_ENTITIES } from "../fixtures/testEntities.js";
 import { createApiUser } from "../helpers/accessFixture.js";
@@ -39,12 +40,18 @@ describe("Views (integration)", () => {
   let user: { id: number; client: TestClient };
   let other: { id: number; client: TestClient };
   let tagRef = "";
+  /** A bare id as a save stores it: tied to its instance when there is one */
+  let storedBareTag = "";
   /** The throwaway users still to delete */
   const toDelete = new Set<number>();
 
   beforeAll(async () => {
     await adminClient.login(TEST_ADMIN.username, TEST_ADMIN.password);
     tagRef = `${TEST_ENTITIES.tagWithEntities}:${await findTestInstanceId()}`;
+    storedBareTag =
+      (await prisma.stashInstance.count({ where: { enabled: true } })) > 1
+        ? TEST_ENTITIES.tagWithEntities
+        : tagRef;
     user = await createApiUser("views_it_user", "views_it_pass_1");
     toDelete.add(user.id);
     other = await createApiUser("views_it_other", "views_it_pass_2");
@@ -87,7 +94,7 @@ describe("Views (integration)", () => {
     const view = saved.data.preset;
     expect(view.filters).toEqual({
       tagIds: [tagRef],
-      "2.tagIds": [TEST_ENTITIES.tagWithEntities],
+      "2.tagIds": [storedBareTag],
       g1: "any",
       "g1.favorite": "true",
       "g1.rating": { min: "3" },

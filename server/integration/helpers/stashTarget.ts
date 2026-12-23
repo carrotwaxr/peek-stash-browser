@@ -131,3 +131,49 @@ export function findDisallowedInstances(
     )
     .map(({ id, url }) => ({ id, url }));
 }
+
+/**
+ * The stored instances whose API key is not the one this run was given, with
+ * the key to store: test.db outlives a key change in the root .env, and every
+ * request with the old key answers 401.
+ */
+export function findStaleKeys(
+  rows: Array<{ id: string; url: string; apiKey: string }>,
+  endpoints: StashEndpoint[]
+): Array<{ id: string; url: string; apiKey: string }> {
+  return rows.flatMap(({ id, url, apiKey }) => {
+    const endpoint = endpoints.find((e) => sameStash(e.url, url));
+    return endpoint && endpoint.apiKey !== apiKey
+      ? [{ id, url, apiKey: endpoint.apiKey }]
+      : [];
+  });
+}
+
+/**
+ * What the startup sync left unsynced, one line per type: its error, or that
+ * it never completed. Empty when every type of every instance synced.
+ */
+export function describeSyncFailures(
+  instances: Array<{ id: string; url: string }>,
+  states: Array<{
+    stashInstanceId: string;
+    entityType: string;
+    lastError: string | null;
+    lastFullSyncActual: Date | null;
+  }>,
+  entityTypes: readonly string[]
+): string[] {
+  return instances.flatMap(({ id, url }) =>
+    entityTypes.flatMap((type) => {
+      const state = states.find(
+        (row) => row.stashInstanceId === id && row.entityType === type
+      );
+      if (state?.lastError) {
+        return [`${stashHost(url)} ${type}: ${state.lastError}`];
+      }
+      return state?.lastFullSyncActual
+        ? []
+        : [`${stashHost(url)} ${type}: never synced`];
+    })
+  );
+}

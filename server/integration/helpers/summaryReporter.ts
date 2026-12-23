@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import type { RunnerTask, RunnerTestFile } from "vitest";
+import type { RunnerTask, RunnerTestFile, RunnerTestSuite } from "vitest";
 import type { Reporter } from "vitest/reporters";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -23,6 +23,27 @@ interface TestSummary {
   skipped: number;
   success: boolean;
   failures: FailureDetail[];
+  /** What each skipped test lacked (requireData), with how many it cost */
+  skipReasons: Record<string, number>;
+}
+
+/** The errors of a suite's or file's own hooks; its tests then never ran. */
+function hookFailures(
+  suite: RunnerTestSuite | RunnerTestFile
+): FailureDetail[] {
+  return (suite.result?.errors ?? []).map((error) => ({
+    file: suite.file.name,
+    test: `${suite.name} (setup or teardown)`,
+    error: error.message.slice(0, 500),
+  }));
+}
+
+/** The notes of the tests skipped with one, one entry per test. */
+function collectSkipNotes(task: RunnerTask): string[] {
+  if (task.type === "suite") return task.tasks.flatMap(collectSkipNotes);
+  // Vitest stores the note but leaves it out of the type
+  const note = (task.result as { note?: string } | undefined)?.note;
+  return note ? [note] : [];
 }
 
 function collectTests(task: RunnerTask): {
@@ -39,6 +60,8 @@ function collectTests(task: RunnerTask): {
   };
 
   if (task.type === "suite") {
+    // A failed hook fails the suite and leaves its tests skipped
+    result.failures.push(...hookFailures(task));
     for (const child of task.tasks) {
       const childResult = collectTests(child);
       result.passed += childResult.passed;
@@ -73,7 +96,7 @@ export default class SummaryReporter implements Reporter {
     this.startTime = Date.now();
   }
 
-  onFinished(files?: RunnerTestFile[]) {
+  onFinished(files?: RunnerTestFile[], errors: unknown[] = []) {
     const duration_ms = Date.now() - this.startTime;
     let passed = 0;
     let failed = 0;
@@ -81,6 +104,7 @@ export default class SummaryReporter implements Reporter {
     const failures: FailureDetail[] = [];
 
     for (const file of files ?? []) {
+      failures.push(...hookFailures(file));
       for (const task of file.tasks) {
         const result = collectTests(task);
         passed += result.passed;
@@ -88,6 +112,23 @@ export default class SummaryReporter implements Reporter {
         skipped += result.skipped;
         failures.push(...result.failures);
       }
+    }
+
+    const skipReasons: Record<string, number> = {};
+    for (const file of files ?? []) {
+      for (const note of file.tasks.flatMap(collectSkipNotes)) {
+        skipReasons[note] = (skipReasons[note] ?? 0) + 1;
+      }
+    }
+
+    // Errors outside any test, such as a run global setup refused
+    for (const error of errors) {
+      const message = (error as { message?: unknown } | null)?.message;
+      failures.push({
+        file: "(run)",
+        test: "(outside any test)",
+        error: String(message ?? error).slice(0, 500),
+      });
     }
 
     const total = passed + failed + skipped;
@@ -99,8 +140,9 @@ export default class SummaryReporter implements Reporter {
       passed,
       failed,
       skipped,
-      success: failed === 0,
+      success: failures.length === 0 && total > 0,
       failures,
+      skipReasons,
     };
 
     fs.mkdirSync(RESULTS_DIR, { recursive: true });
@@ -117,8 +159,11 @@ export default class SummaryReporter implements Reporter {
     // Print one-line summary to console for background task output
     const status = summary.success ? "PASS" : "FAIL";
     console.log(
-      `\n[Integration Tests] ${status}: ${passed}/${total} passed, ${failed} failed, ${skipped} skipped (${(duration_ms / 1000).toFixed(1)}s)`
+      `\n[Integration Tests] ${status}: ${passed}/${total} passed, ${failed} failed, ${skipped} skipped${failures.length > failed ? `, ${failures.length - failed} errors outside tests` : ""} (${(duration_ms / 1000).toFixed(1)}s)`
     );
+    for (const [note, tests] of Object.entries(skipReasons)) {
+      console.log(`[Integration Tests] Skipped ${tests}: ${note}`);
+    }
     console.log(`[Integration Tests] Summary written to ${summaryPath}`);
   }
 }

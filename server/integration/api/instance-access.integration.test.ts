@@ -17,6 +17,7 @@ import type {
 } from "../../types/api/index.js";
 import { TEST_ADMIN } from "../fixtures/testEntities.js";
 import { createApiUser } from "../helpers/accessFixture.js";
+import { requireData } from "../helpers/requireData.js";
 import {
   type TestClient,
   adminClient,
@@ -158,19 +159,13 @@ describe("Per-user Stash server access (integration)", () => {
     expect(notList.data.issues?.map((i) => i.path)).toEqual(["instanceIds"]);
   });
 
-  it("a limited user's scene list holds only the allowed server's scenes, and both again after the limit is lifted", async () => {
-    if (!secondInstanceId) {
-      throw new Error(
-        "this run has no second instance: the limit has nothing to hide"
-      );
-    }
+  it("a limited user's scene list holds only the allowed server's scenes, and both again after the limit is lifted", async (ctx) => {
+    const secondId = requireData(ctx, secondInstanceId, "a second instance");
 
     // Before: the user sees both servers
     const all = await scenesListedTo(user.client);
     expect(all.status).toBe(200);
-    expect(instancesOf(all.scenes)).toEqual(
-      [testInstanceId, secondInstanceId].sort()
-    );
+    expect(instancesOf(all.scenes)).toEqual([testInstanceId, secondId].sort());
 
     // Limited to the test instance
     const put = await adminClient.put<UpdateUserInstanceAccessResponse>(
@@ -196,7 +191,7 @@ describe("Per-user Stash server access (integration)", () => {
     // second server is refused
     const refused = await user.client.put<{ error?: string }>(
       "/api/user/stash-instances",
-      { instanceIds: [secondInstanceId] }
+      { instanceIds: [secondId] }
     );
     expect(refused.status).toBe(400);
     expect(refused.data.error).toBe("Invalid instance IDs");
@@ -204,7 +199,7 @@ describe("Per-user Stash server access (integration)", () => {
     // A selection saved before the limit (seeded directly: the endpoint no
     // longer takes it) falls back to the allowed server, never past it
     await prisma.userStashInstance.create({
-      data: { userId: user.id, instanceId: secondInstanceId },
+      data: { userId: user.id, instanceId: secondId },
     });
     try {
       const selected = await scenesListedTo(user.client);
@@ -235,9 +230,7 @@ describe("Per-user Stash server access (integration)", () => {
     });
     const back = await scenesListedTo(user.client);
     expect(back.count).toBe(all.count);
-    expect(instancesOf(back.scenes)).toEqual(
-      [testInstanceId, secondInstanceId].sort()
-    );
+    expect(instancesOf(back.scenes)).toEqual([testInstanceId, secondId].sort());
   }, 120000);
 
   it("a limited user with no server sees nothing", async () => {

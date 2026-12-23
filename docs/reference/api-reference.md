@@ -1,7 +1,7 @@
 # API Reference
 
 > Generated from the server's source by `cd server && npm run generate-api-docs`; do not edit it by hand.
-> Last updated: 2026-11-20
+> Last updated: 2026-12-23
 
 **Authentication** names who may call a route: **None** (anyone), **Session** (a signed-in Peek user), **Admin** (a signed-in admin), **Session or signed link** (a session, or the personal link the external player gets), or **None until setup starts, then Admin** (open to the setup wizard while Peek has no user and no Stash server).
 
@@ -28,6 +28,7 @@
 - [Sync](#sync)
 - [Exclusions](#exclusions)
 - [Admin](#admin)
+- [Themes](#themes)
 
 ## Server
 
@@ -503,6 +504,8 @@ interface GetUserSettingsResponse {
     preferredPreviewQuality: string | null;
     /** A built-in key, the user's own `custom-<id>`, or null when none is chosen */
     theme: string | null;
+    /** What applies while `theme` is null */
+    serverDefaultTheme: ServerDefaultTheme;
     carouselPreferences: CarouselPreference[];
     navPreferences: NavPreference[] | null;
     minimumPlayPercent: number;
@@ -5108,5 +5111,34 @@ interface DeleteDatabaseBackupResponse {
 ```
 
 **Handler:** inline in `server/routes/databaseBackup.ts`
+
+---
+
+## Themes
+
+### PUT /api/themes/default
+
+Set the theme of every user who has not chosen one (admin only)
+
+**Authentication:** Admin
+
+**Request Body:**
+
+```typescript
+interface UpdateServerDefaultThemeRequest {
+  /** A built-in key or the admin's own `custom-<id>`; null is peek */
+  theme: string | null;
+}
+```
+
+**Response:**
+
+```typescript
+interface UpdateServerDefaultThemeResponse {
+  serverDefaultTheme: ServerDefaultTheme;
+}
+```
+
+**Handler:** `updateServerDefaultTheme` in `server/controllers/customTheme.ts`
 
 ---

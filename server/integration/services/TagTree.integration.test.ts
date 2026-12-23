@@ -41,6 +41,7 @@ import { must } from "../../tests/helpers/must.js";
 import type { FindTagTreeResponse } from "../../types/api/index.js";
 import { TEST_ADMIN } from "../fixtures/testEntities.js";
 import { createApiUser } from "../helpers/accessFixture.js";
+import { requireData } from "../helpers/requireData.js";
 import { recordStatements } from "../helpers/statementRecorder.js";
 import { type TestClient, adminClient } from "../helpers/testClient.js";
 
@@ -650,7 +651,7 @@ describeWithDb("Tag tree (integration)", () => {
       };
     }
 
-    it("each is its Untagged list's total, and an excluded item leaves both (invariant 3)", async () => {
+    it("each is its Untagged list's total, and an excluded item leaves both (invariant 3)", async (ctx) => {
       const plain = await user.client.post<FindTagTreeResponse>(
         "/api/library/tags/tree",
         {}
@@ -681,8 +682,14 @@ describeWithDb("Tag tree (integration)", () => {
         ...INSTANCES
       );
       const excluded = [
-        { entityType: "scene", row: must(scene, "an untagged scene") },
-        { entityType: "image", row: must(image, "an untagged image") },
+        {
+          entityType: "scene",
+          row: requireData(ctx, scene, "an untagged scene"),
+        },
+        {
+          entityType: "image",
+          row: requireData(ctx, image, "an untagged image"),
+        },
       ];
       const rows = await Promise.all(
         excluded.map(({ entityType, row }) =>

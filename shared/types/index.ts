@@ -54,8 +54,13 @@ export {
   isBuiltInThemeKey,
   customThemeKey,
   parseCustomThemeKey,
+  STANDARD_THEME_KEY,
 } from "./themes.js";
-export type { BuiltInThemeKey } from "./themes.js";
+export type {
+  BuiltInThemeKey,
+  ServerDefaultTheme,
+  ThemeConfig,
+} from "./themes.js";
 
 // Filter preset contexts
 export {
