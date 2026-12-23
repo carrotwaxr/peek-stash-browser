@@ -12,6 +12,7 @@ export const userSettingsResponse = (
   settings: {
     preferredPreviewQuality: null,
     theme: null,
+    serverDefaultTheme: { key: "peek", custom: null },
     carouselPreferences: [],
     navPreferences: null,
     minimumPlayPercent: 20,

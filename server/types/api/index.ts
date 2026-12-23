@@ -459,4 +459,6 @@ export type {
   DeleteCustomThemeResponse,
   DuplicateCustomThemeParams,
   DuplicateCustomThemeResponse,
+  UpdateServerDefaultThemeRequest,
+  UpdateServerDefaultThemeResponse,
 } from "./customTheme.js";

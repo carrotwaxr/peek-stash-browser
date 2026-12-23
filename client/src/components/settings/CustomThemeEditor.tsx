@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fontOptions } from "../../themes/themes";
+import { fontOptions } from "../../themes/fontOptions";
 import { Button, Paper } from "../ui/index";
 
 interface ColorInputProps {

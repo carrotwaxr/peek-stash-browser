@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import { describe, expect, it } from "vitest";
-import { fontOptions, themes } from "../../src/themes/themes";
+import { fontOptions } from "../../src/themes/fontOptions";
+import { themes } from "../../src/themes/themes";
 
 /**
  * Peek serves its own fonts (item 84, CS-32): the page loads nothing from

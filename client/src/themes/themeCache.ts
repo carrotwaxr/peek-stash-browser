@@ -13,6 +13,7 @@ import { defaultTheme, themes } from "./themes";
 
 const THEME_KEY = "app-theme";
 const THEME_VARS_KEY = "app-theme-vars";
+const LEGACY_KEY = "app-theme-legacy";
 
 /** The key of the theme this browser last painted, or null */
 export function readStoredThemeKey(): string | null {
@@ -20,6 +21,35 @@ export function readStoredThemeKey(): string | null {
     return localStorage.getItem(THEME_KEY);
   } catch {
     return null;
+  }
+}
+
+/**
+ * The key a browser kept from before the theme was saved to the account, or
+ * null. Such a key was the user's own choice, and has no cached variables
+ * beside it; every key written since has them, and only says what was painted.
+ * The first paint writes the variables, so the key is set aside here first: it
+ * has to outlive the page load that signing in makes.
+ */
+export function readLegacyThemeKey(): string | null {
+  try {
+    const setAside = localStorage.getItem(LEGACY_KEY);
+    if (setAside !== null) return setAside;
+    if (localStorage.getItem(THEME_VARS_KEY) !== null) return null;
+    const key = localStorage.getItem(THEME_KEY);
+    if (key !== null) localStorage.setItem(LEGACY_KEY, key);
+    return key;
+  } catch {
+    return null;
+  }
+}
+
+/** The legacy key has reached the account, or is not needed */
+export function clearLegacyThemeKey(): void {
+  try {
+    localStorage.removeItem(LEGACY_KEY);
+  } catch {
+    // Storage blocked: there was no key to read either
   }
 }
 
@@ -62,8 +92,9 @@ export function writeCachedThemeVars(
     ? vars
     : themes[defaultTheme].properties;
   try {
-    localStorage.setItem(THEME_KEY, key);
+    // The variables first: a key without them reads as a legacy choice
     localStorage.setItem(THEME_VARS_KEY, JSON.stringify(cached));
+    localStorage.setItem(THEME_KEY, key);
   } catch {
     // Storage full or blocked: the next load paints base.css's defaults
   }

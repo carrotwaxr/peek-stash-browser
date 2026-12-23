@@ -5,7 +5,8 @@ import { Button } from "../../ui/index";
 import CustomThemeManager from "../CustomThemeManager";
 
 const ThemeTab = () => {
-  const { changeTheme, availableThemes, currentTheme } = useTheme();
+  const { changeTheme, availableThemes, chosenTheme, serverDefault } =
+    useTheme();
   const [uiExamplesExpanded, setUiExamplesExpanded] = useState(false);
 
   return (
@@ -24,6 +25,20 @@ const ThemeTab = () => {
         >
           Built-in Themes
         </h3>
+        <Button
+          type="button"
+          onClick={() => changeTheme(null)}
+          variant={chosenTheme === null ? "primary" : "secondary"}
+          fullWidth
+          className="text-left px-4 py-3 text-sm flex items-center justify-between"
+        >
+          <span>Use server default</span>
+          {chosenTheme === null && <span className="text-sm">✓</span>}
+        </Button>
+        <p className="text-sm mt-2 mb-4" style={{ color: "var(--text-muted)" }}>
+          The theme your admin set for this server, currently{" "}
+          {serverDefault.name}
+        </p>
         <div className="space-y-2">
           {availableThemes
             .filter((theme) => !theme.isCustom)
@@ -32,12 +47,12 @@ const ThemeTab = () => {
                 key={theme.key}
                 type="button"
                 onClick={() => changeTheme(theme.key)}
-                variant={currentTheme === theme.key ? "primary" : "secondary"}
+                variant={chosenTheme === theme.key ? "primary" : "secondary"}
                 fullWidth
                 className="text-left px-4 py-3 text-sm flex items-center justify-between"
               >
                 <span>{theme.name}</span>
-                {currentTheme === theme.key && (
+                {chosenTheme === theme.key && (
                   <span className="text-sm">✓</span>
                 )}
               </Button>

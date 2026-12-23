@@ -4,41 +4,17 @@
  *
  * Request and response types for /api/custom-themes/* endpoints.
  */
+import type {
+  ServerDefaultTheme,
+  ThemeConfig,
+} from "@peek/shared-types/themes.js";
 import type { JsonValue } from "@prisma/client/runtime/library";
 
 // =============================================================================
 // COMMON TYPES
 // =============================================================================
 
-/**
- * Theme configuration structure
- */
-export interface ThemeConfig {
-  mode: "dark" | "light";
-  fonts: {
-    brand: string;
-    heading: string;
-    body: string;
-    mono: string;
-  };
-  colors: {
-    background: string;
-    backgroundSecondary: string;
-    backgroundCard: string;
-    text: string;
-    border: string;
-  };
-  accents: {
-    primary: string;
-    secondary: string;
-  };
-  status: {
-    success: string;
-    error: string;
-    info: string;
-    warning: string;
-  };
-}
+export type { ThemeConfig };
 
 /**
  * Custom theme data structure
@@ -147,4 +123,21 @@ export interface DuplicateCustomThemeParams extends Record<string, string> {
 
 export interface DuplicateCustomThemeResponse {
   theme: CustomThemeData & { userId: number };
+}
+
+// =============================================================================
+// SERVER DEFAULT THEME
+// =============================================================================
+
+/**
+ * PUT /api/themes/default
+ * Set the theme of every user who chose none (admin only)
+ */
+export interface UpdateServerDefaultThemeRequest {
+  /** A built-in key or the admin's own `custom-<id>`; null is peek */
+  theme: string | null;
+}
+
+export interface UpdateServerDefaultThemeResponse {
+  serverDefaultTheme: ServerDefaultTheme;
 }

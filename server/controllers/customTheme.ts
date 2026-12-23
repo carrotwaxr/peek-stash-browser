@@ -1,5 +1,10 @@
 import { customThemeKey } from "@peek/shared-types/themes.js";
 import prisma from "../prisma/singleton.js";
+import {
+  getServerDefaultTheme,
+  resolveStoredTheme,
+  setServerDefaultTheme,
+} from "../services/ThemeService.js";
 import type {
   ApiErrorResponse,
   CreateCustomThemeRequest,
@@ -17,6 +22,8 @@ import type {
   UpdateCustomThemeParams,
   UpdateCustomThemeRequest,
   UpdateCustomThemeResponse,
+  UpdateServerDefaultThemeRequest,
+  UpdateServerDefaultThemeResponse,
 } from "../types/api/index.js";
 import { dbWriteBatch } from "../utils/dbWrite.js";
 
@@ -298,12 +305,16 @@ export const deleteCustomTheme = async (
   }
 
   // Delete the theme and, in the same unit, clear it from the user's stored
-  // choice so it never points at a theme that is gone
+  // choice and the server default, so neither points at a theme that is gone
   await dbWriteBatch("theme.delete", [
     prisma.customTheme.delete({ where: { id: themeId } }),
     prisma.user.updateMany({
       where: { id: userId, theme: customThemeKey(themeId) },
       data: { theme: null },
+    }),
+    prisma.serverSettings.updateMany({
+      where: { defaultTheme: customThemeKey(themeId) },
+      data: { defaultTheme: null },
     }),
   ]);
 
@@ -361,4 +372,27 @@ export const duplicateCustomTheme = async (
   });
 
   res.status(201).json({ theme });
+};
+
+/**
+ * Set the server default theme (admin only): a built-in key, one of the
+ * admin's own custom themes, or null for peek
+ */
+export const updateServerDefaultTheme = async (
+  req: TypedAuthRequest<UpdateServerDefaultThemeRequest | undefined>,
+  res: TypedResponse<UpdateServerDefaultThemeResponse | ApiErrorResponse>
+) => {
+  const { theme } = (req.body ?? {}) as { theme?: unknown };
+
+  if (
+    theme !== null &&
+    (typeof theme !== "string" ||
+      (await resolveStoredTheme(theme, req.user.id)) === null)
+  ) {
+    res.status(400).json({ error: "Unknown theme" });
+    return;
+  }
+
+  await setServerDefaultTheme(theme);
+  res.json({ serverDefaultTheme: await getServerDefaultTheme() });
 };
