@@ -24,6 +24,7 @@ import {
   type ThemeDefinition,
 } from "./ThemeContext";
 import {
+  clearLegacyThemeKey,
   readLegacyThemeKey,
   readStoredThemeKey,
   writeCachedThemeVars,
@@ -63,7 +64,7 @@ const mergeThemes = (
  */
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { data: settingsData } = useUserSettings();
+  const { data: settingsData, isPending: settingsPending } = useUserSettings();
   const { mutate: saveSettings } = useUpdateUserSettings();
   const [customThemes, setCustomThemes] = useState<CustomTheme[]>([]);
   const [customThemesLoaded, setCustomThemesLoaded] = useState(false);
@@ -109,8 +110,10 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const requestedKey = settings
     ? (settings.theme ?? serverDefaultKey)
     : (localKey ?? defaultTheme);
+  // A custom key is the user's own or the server default's: both have to load
   const customThemesPending =
-    authLoading || (isAuthenticated && !customThemesLoaded);
+    authLoading ||
+    (isAuthenticated && (!customThemesLoaded || settingsPending));
   // null: a custom theme still loading, so what is painted stays
   const resolvedKey = findTheme(requestedKey)
     ? requestedKey
@@ -170,11 +173,16 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       legacyKey === defaultTheme
     ) {
       uploadSettledRef.current = true;
+      clearLegacyThemeKey();
       return;
     }
     if (!isBuiltInThemeKey(legacyKey) && !customThemesLoaded) return;
     uploadSettledRef.current = true;
-    if (allThemes[legacyKey]) saveSettings({ theme: legacyKey });
+    if (allThemes[legacyKey]) {
+      saveSettings({ theme: legacyKey }, { onSuccess: clearLegacyThemeKey });
+    } else {
+      clearLegacyThemeKey();
+    }
   }, [
     isAuthenticated,
     settingsData,

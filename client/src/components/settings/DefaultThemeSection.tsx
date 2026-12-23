@@ -66,7 +66,7 @@ const DefaultThemeSection = () => {
         >
           {!listed && (
             <option value={serverDefault.key}>
-              {serverDefault.name} (another admin&apos;s theme)
+              {serverDefault.name} (custom)
             </option>
           )}
           {availableThemes.map(({ key, name, isCustom }) => (

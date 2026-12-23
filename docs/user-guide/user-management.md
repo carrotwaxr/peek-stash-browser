@@ -261,7 +261,7 @@ Admins also see **Server Settings** (Server Configuration, User Management, Merg
 Under **Settings → Server Settings → Server Configuration → Default Theme**, an admin picks the theme for new accounts and for everyone who has not chosen one. It can be a built-in theme or one of your own custom themes.
 
 - A user who picks a theme keeps it. **Use server default** in their Theme tab goes back to yours.
-- A change shows the next time a user loads Peek. The sign-in page keeps the theme the browser last showed.
+- A change shows the next time a user loads Peek. The sign-in page keeps the built-in theme the browser last showed, or Peek after a custom one.
 - With a custom theme, your later edits reach everyone who uses the default. If you delete it, or your account stops being an admin, the default goes back to Peek.
 
 ### Accessing Settings

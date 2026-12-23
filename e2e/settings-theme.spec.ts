@@ -247,8 +247,15 @@ test.describe("Theme follows the account", () => {
 
 test.describe("Server default theme", () => {
   let viewer: TestUser;
+  /** The default before this test, put back after it (a dev-stack run) */
+  let storedDefault = "peek";
 
   test.beforeAll(async ({ request, browser, baseURL }) => {
+    const current = await request.get("/api/user/settings");
+    const { settings } = (await current.json()) as {
+      settings: { serverDefaultTheme: { key: string } };
+    };
+    storedDefault = settings.serverDefaultTheme.key;
     viewer = await createUser(request, "default-theme");
     const context = await signIn(browser, baseURL, viewer);
     try {
@@ -259,7 +266,9 @@ test.describe("Server default theme", () => {
   });
 
   test.afterAll(async ({ request }) => {
-    await request.put("/api/themes/default", { data: { theme: null } });
+    await request.put("/api/themes/default", {
+      data: { theme: storedDefault },
+    });
     await deleteUser(request, viewer.id);
   });
 

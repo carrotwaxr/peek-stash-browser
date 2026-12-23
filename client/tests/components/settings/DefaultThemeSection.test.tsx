@@ -120,7 +120,7 @@ describe("DefaultThemeSection", () => {
     const select = await renderSection();
     expect(select.value).toBe("custom-9");
     expect(
-      screen.getByRole("option", { name: "House (another admin's theme)" })
+      screen.getByRole("option", { name: "House (custom)" })
     ).toBeInTheDocument();
   });
 });

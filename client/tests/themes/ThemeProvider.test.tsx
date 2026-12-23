@@ -242,6 +242,51 @@ describe("ThemeProvider", () => {
     expect(themeSaves()).toEqual([["/user/settings", { theme: null }]]);
   });
 
+  it("a legacy key survives the signed-out first paint and the page load of signing in", async () => {
+    localStorage.setItem("app-theme", "light");
+    const loginPage = renderTheme(signedOut());
+    expect(localStorage.getItem("app-theme-vars")).not.toBeNull();
+    loginPage.unmount();
+
+    const { result } = renderTheme(signedIn());
+
+    await waitFor(() => {
+      expect(themeSaves()).toEqual([["/user/settings", { theme: "light" }]]);
+    });
+    expect(result.current.currentTheme).toBe("light");
+    await waitFor(() => {
+      expect(localStorage.getItem("app-theme-legacy")).toBeNull();
+    });
+  });
+
+  it("the server default's custom key stays remembered when the user's own themes load before the settings", async () => {
+    writeCachedThemeVars("custom-7", {});
+    customThemesAnswer = () => ({ themes: [] });
+    const settingsLoad = deferred<unknown>();
+    settingsAnswer = () => settingsLoad.promise;
+    renderTheme(signedIn());
+    await waitFor(() => {
+      expect(calls("/themes/custom")).toBe(1);
+    });
+    await actAsync(() => {});
+    expect(localStorage.getItem("app-theme")).toBe("custom-7");
+
+    await act(async () => {
+      settingsLoad.resolve(
+        userSettingsResponse({
+          serverDefaultTheme: {
+            key: "custom-7",
+            custom: { name: "Night Owl", config: customTheme.config },
+          },
+        })
+      );
+      await settingsLoad.promise;
+    });
+    await waitFor(() => {
+      expect(rootBackground()).toBe("#101010");
+    });
+  });
+
   it("a legacy peek key is not saved as a choice", async () => {
     localStorage.setItem("app-theme", "peek");
     settingsAnswer = () =>
@@ -306,7 +351,8 @@ describe("ThemeProvider", () => {
 
     const themesLoad = deferred<unknown>();
     customThemesAnswer = () => themesLoad.promise;
-    settingsAnswer = () => new Promise(() => {});
+    const settingsLoad = deferred<unknown>();
+    settingsAnswer = () => settingsLoad.promise;
     renderTheme(signedIn());
 
     // The settings and custom themes are still loading: what is painted stays
@@ -318,7 +364,8 @@ describe("ThemeProvider", () => {
 
     await act(async () => {
       themesLoad.resolve({ themes: [customTheme] });
-      await themesLoad.promise;
+      settingsLoad.resolve(userSettingsResponse());
+      await Promise.all([themesLoad.promise, settingsLoad.promise]);
     });
     await waitFor(() => {
       expect(rootBackground()).toBe(
