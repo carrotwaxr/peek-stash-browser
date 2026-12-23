@@ -5,6 +5,7 @@
  * and no editor, so nothing is saved over settings that never loaded.
  */
 import { MemoryRouter } from "react-router-dom";
+import type { ManagedSection } from "@peek/shared-types";
 import {
   fireEvent,
   render,
@@ -71,10 +72,10 @@ vi.mock("../../../../src/components/ui/Sidebar", () => ({
   ),
 }));
 
-const renderTab = () =>
+const renderTab = (hiddenSections: ManagedSection[] = []) =>
   render(
     <MemoryRouter>
-      <SignedInWithQuery>
+      <SignedInWithQuery hiddenSections={hiddenSections}>
         <NavigationTab />
       </SignedInWithQuery>
     </MemoryRouter>
@@ -216,6 +217,66 @@ describe("NavigationTab", () => {
       expect(showError).toHaveBeenCalledTimes(1);
       expect(showSuccess).not.toHaveBeenCalled();
       expect(save).toBeEnabled();
+    });
+  });
+
+  describe("sections an admin hid", () => {
+    it("are not listed, and a save keeps them where they were", async () => {
+      mockApiPut.mockResolvedValue({ success: true });
+      const keys = NAV_DEFINITIONS.map((def) => def.key);
+      renderTab(["recommended"]);
+      const nav = await section("Navigation Menu");
+      const downs = await within(nav).findAllByRole("button", {
+        name: "Move down",
+      });
+      expect(downs).toHaveLength(keys.length - 1);
+      expect(within(nav).queryByText("Recommended")).not.toBeInTheDocument();
+
+      // Scenes moves past Performers, the next one listed
+      fireEvent.click(must(downs[0]));
+      fireEvent.click(
+        within(nav).getByRole("button", { name: "Save Changes" })
+      );
+
+      await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
+      expect(mockApiPut).toHaveBeenCalledWith("/user/settings", {
+        navPreferences: [
+          "performers",
+          "recommended",
+          "scenes",
+          ...keys.slice(3),
+        ].map((id, order) => ({ id, enabled: true, order })),
+      });
+    });
+
+    it("are not offered as landing pages, and a stored one stays in a random choice", async () => {
+      mockApiPut.mockResolvedValue({ success: true });
+      mockApiGet.mockResolvedValue(
+        userSettingsResponse({
+          landingPagePreference: {
+            pages: ["collections", "tags"],
+            randomize: true,
+          },
+        })
+      );
+      renderTab(["groups"]);
+      const landing = await section("Landing Page After Login");
+      expect(
+        within(landing).queryByRole("checkbox", { name: "Collections" })
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(
+        within(landing).getByRole("checkbox", { name: "Images" })
+      );
+      fireEvent.click(within(landing).getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(mockApiPut).toHaveBeenCalledTimes(1));
+      expect(mockApiPut).toHaveBeenCalledWith("/user/settings", {
+        landingPagePreference: {
+          pages: ["collections", "tags", "images"],
+          randomize: true,
+        },
+      });
     });
   });
 

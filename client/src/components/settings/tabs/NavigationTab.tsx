@@ -127,6 +127,7 @@ const NavigationTab = () => {
       >
         <LandingPageSettings
           landingPagePreference={landingPagePreference}
+          hiddenSections={user?.hiddenSections}
           onSave={saveLandingPagePreference}
         />
       </div>
@@ -141,6 +142,7 @@ const NavigationTab = () => {
       >
         <NavigationSettings
           navPreferences={navPreferences}
+          hiddenSections={user?.hiddenSections}
           onSave={saveNavPreferences}
         />
       </div>

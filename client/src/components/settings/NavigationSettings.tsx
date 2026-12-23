@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ManagedSection } from "@peek/shared-types";
 import { ChevronDown, ChevronUp, Eye, EyeOff } from "lucide-react";
 import { NAV_DEFINITIONS, getNavDefinition } from "../../constants/navigation";
 import { ThemedIcon } from "../icons/index";
@@ -12,6 +13,8 @@ interface NavPreference {
 
 interface Props {
   navPreferences: NavPreference[] | null;
+  /** Sections an admin hid from this user */
+  hiddenSections?: readonly ManagedSection[] | undefined;
   /** Rejects when the save failed, after reporting it. */
   onSave: (preferences: NavPreference[]) => Promise<void>;
 }
@@ -20,7 +23,11 @@ interface Props {
  * NavigationSettings component
  * Allows users to toggle visibility and reorder navigation menu items
  */
-const NavigationSettings = ({ navPreferences, onSave }: Props) => {
+const NavigationSettings = ({
+  navPreferences,
+  hiddenSections = [],
+  onSave,
+}: Props) => {
   const [preferences, setPreferences] = useState<NavPreference[]>([]);
   const [hasChanges, setHasChanges] = useState(false);
 
@@ -38,41 +45,24 @@ const NavigationSettings = ({ navPreferences, onSave }: Props) => {
     setHasChanges(false);
   }, [navPreferences]);
 
-  const moveUp = (index: number) => {
-    if (index === 0) return;
+  // A section an admin hid is not listed, but stays in the saved preferences
+  // so it comes back where it was when the admin shows it again
+  const hidden = new Set<string>(hiddenSections);
+  const listed = preferences.filter(
+    ({ id }) => !hidden.has(id) && getNavDefinition(id)
+  );
 
-    const newPreferences = [...preferences];
-    const current = newPreferences[index];
-    const previous = newPreferences[index - 1];
-    if (!current || !previous) return;
-    newPreferences[index - 1] = current;
-    newPreferences[index] = previous;
+  /** Swap a listed item with the listed one before (-1) or after it (1) */
+  const move = (index: number, by: -1 | 1) => {
+    const current = listed[index];
+    const neighbour = listed[index + by];
+    if (!current || !neighbour) return;
 
-    // Re-normalize order values
-    const reordered = newPreferences.map((pref, idx) => ({
-      ...pref,
-      order: idx,
-    }));
-
-    setPreferences(reordered);
-    setHasChanges(true);
-  };
-
-  const moveDown = (index: number) => {
-    if (index === preferences.length - 1) return;
-
-    const newPreferences = [...preferences];
-    const current = newPreferences[index];
-    const next = newPreferences[index + 1];
-    if (!current || !next) return;
-    newPreferences[index] = next;
-    newPreferences[index + 1] = current;
-
-    // Re-normalize order values
-    const reordered = newPreferences.map((pref, idx) => ({
-      ...pref,
-      order: idx,
-    }));
+    const reordered = preferences
+      .map((pref) =>
+        pref === current ? neighbour : pref === neighbour ? current : pref
+      )
+      .map((pref, idx) => ({ ...pref, order: idx }));
 
     setPreferences(reordered);
     setHasChanges(true);
@@ -119,7 +109,7 @@ const NavigationSettings = ({ navPreferences, onSave }: Props) => {
       </div>
 
       <div className="space-y-2">
-        {preferences.map((pref, index) => {
+        {listed.map((pref, index) => {
           const definition = getNavDefinition(pref.id);
           if (!definition) return null;
 
@@ -164,7 +154,7 @@ const NavigationSettings = ({ navPreferences, onSave }: Props) => {
                 {/* Reorder buttons */}
                 <div className="flex gap-2">
                   <Button
-                    onClick={() => moveUp(index)}
+                    onClick={() => move(index, -1)}
                     disabled={index === 0}
                     variant="secondary"
                     className="p-1.5"
@@ -172,8 +162,8 @@ const NavigationSettings = ({ navPreferences, onSave }: Props) => {
                     title="Move up"
                   />
                   <Button
-                    onClick={() => moveDown(index)}
-                    disabled={index === preferences.length - 1}
+                    onClick={() => move(index, 1)}
+                    disabled={index === listed.length - 1}
                     variant="secondary"
                     className="p-1.5"
                     icon={<ChevronDown className="w-4 h-4" />}

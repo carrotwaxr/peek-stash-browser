@@ -1432,6 +1432,8 @@ interface GetUserRestrictionsParams extends Record<string, string> {
 
 ```typescript
 interface GetUserRestrictionsResponse {
+  hiddenSections?: ManagedSection[];
+  sectionOrder?: ManagedSection[];
   restrictions: StoredRestriction[];
 }
 ```
@@ -1450,6 +1452,8 @@ Update user's content restrictions
 
 ```typescript
 interface UpdateUserRestrictionsBody {
+  hiddenSections?: ManagedSection[];
+  sectionOrder?: ManagedSection[];
   restrictions: UserRestriction[];
 }
 ```

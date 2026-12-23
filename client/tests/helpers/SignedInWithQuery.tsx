@@ -13,10 +13,12 @@ export function SignedInWithQuery({
   children,
   signedIn = true,
   sectionOrder = [],
+  hiddenSections = [],
 }: {
   children: ReactNode;
   signedIn?: boolean;
   sectionOrder?: ManagedSection[];
+  hiddenSections?: ManagedSection[];
 }) {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -33,6 +35,7 @@ export function SignedInWithQuery({
                 role: "USER",
                 setupCompleted: true,
                 sectionOrder,
+                hiddenSections,
               }
             : null,
         })}

@@ -77,6 +77,8 @@ Reorder or hide items in the main navigation sidebar to prioritize the pages you
 4. Toggle the eye icon to show/hide items
 5. Click **Save Changes** to apply them (**Cancel** drops your edits)
 
+An admin can [hide sections or set a starting order](content-restrictions.md#menu-sections) for you. A section they hid is not listed here.
+
 ### Available Navigation Items
 
 - Scenes

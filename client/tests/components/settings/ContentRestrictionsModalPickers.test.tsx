@@ -42,6 +42,13 @@ vi.mock("../../../src/api", async (importOriginal) => ({
 
 const restrictedUser = { id: 1, username: "restricted" };
 
+/** The sections start collapsed: opens the ones a test picks from */
+async function openSections(...names: string[]) {
+  for (const name of names) {
+    fireEvent.click(await screen.findByRole("button", { name }));
+  }
+}
+
 describe("ContentRestrictionsModal pickers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -72,6 +79,8 @@ describe("ContentRestrictionsModal pickers", () => {
       <ContentRestrictionsModal user={restrictedUser} onClose={vi.fn()} />
     );
 
+    await openSections("Tags", "Studios");
+
     // The stored id on another server resolves to its name
     expect(await screen.findByText("Other Tag")).toBeInTheDocument();
     expect(finders.findTagsMinimal).toHaveBeenCalledTimes(1);
@@ -100,6 +109,7 @@ describe("ContentRestrictionsModal pickers", () => {
       <ContentRestrictionsModal user={restrictedUser} onClose={onClose} />
     );
 
+    await openSections("Tags");
     const picker = await screen.findByRole("button", {
       name: /^Show only tags/,
     });
@@ -128,6 +138,7 @@ describe("ContentRestrictionsModal pickers", () => {
       <ContentRestrictionsModal user={restrictedUser} onClose={onClose} />
     );
 
+    await openSections("Tags");
     const picker = await screen.findByRole("button", {
       name: /^Show only tags/,
     });
@@ -163,6 +174,7 @@ describe("ContentRestrictionsModal pickers", () => {
       <ContentRestrictionsModal user={restrictedUser} onClose={vi.fn()} />
     );
 
+    await openSections("Tags");
     expect(await screen.findByText("Hidden Tag")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Remove Hidden Tag" })

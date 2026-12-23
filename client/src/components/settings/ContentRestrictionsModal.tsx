@@ -35,10 +35,6 @@ type RestrictionMode = "INCLUDE" | "EXCLUDE";
 type EntityType = RestrictableSection;
 
 const ENTITY_TYPES = RESTRICTABLE_SECTIONS;
-const DEFAULT_ORDER = [
-  ...ENTITY_TYPES,
-  ...MANAGED_SECTIONS.filter((section) => !isRestrictableSection(section)),
-];
 
 /** One restrictable type: its two lists and its "no X" box. */
 interface TypeState {
@@ -119,6 +115,28 @@ function effectiveRestrictEmpty(state: TypeState): boolean {
     : state.include.length > 0;
 }
 
+/** What a collapsed type's lists hold, so its restrictions stay in sight */
+const ListSummary = ({ state }: { state: TypeState }) => {
+  if (blocksSave(state)) {
+    return (
+      <p className="mt-1 text-xs" style={{ color: "var(--status-warning)" }}>
+        Show only: nothing. Open this section to fix it before saving.
+      </p>
+    );
+  }
+  const parts = [
+    ...(state.include.length > 0 ? [`Show only: ${state.include.length}`] : []),
+    ...(state.exclude.length > 0
+      ? [`Always hide: ${state.exclude.length}`]
+      : []),
+  ];
+  return (
+    <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
+      {parts.length > 0 ? parts.join(", ") : "No restrictions"}
+    </p>
+  );
+};
+
 /**
  * Content Restrictions Modal
  *
@@ -141,10 +159,12 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [hiddenSections, setHiddenSections] = useState<ManagedSection[]>([]);
   const [sectionOrder, setSectionOrder] = useState<ManagedSection[]>([]);
-  const [collapsed, setCollapsed] = useState<EntityType[]>([]);
+  const [expandedTypes, setExpandedTypes] = useState<EntityType[]>([]);
   const dragged = useRef<ManagedSection | null>(null);
   const [dropBoundary, setDropBoundary] = useState<number | null>(null);
-  const sections = [...new Set([...sectionOrder, ...DEFAULT_ORDER])];
+  // Until the admin sets an order, the menu's own, so moving one section
+  // leaves the others where the user has them
+  const sections = [...new Set([...sectionOrder, ...MANAGED_SECTIONS])];
 
   const moveSection = (section: ManagedSection, position: number) => {
     const next = sections.filter((key) => key !== section);
@@ -182,6 +202,8 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
         }
         if (!cancelled) {
           setRestrictions(next);
+          // Collapsed, except a list that keeps Save off until it is dealt with
+          setExpandedTypes(ENTITY_TYPES.filter((t) => blocksSave(next[t])));
           setHiddenSections(data.hiddenSections ?? []);
           setSectionOrder(data.sectionOrder ?? []);
         }
@@ -465,7 +487,7 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
     if (!nav) return null;
     const label = nav.name;
     const entityType = isRestrictableSection(section) ? section : null;
-    const expanded = entityType !== null && !collapsed.includes(entityType);
+    const expanded = entityType !== null && expandedTypes.includes(entityType);
     return (
       <div
         key={section}
@@ -495,7 +517,7 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
                 event.dataTransfer.effectAllowed = "move";
                 event.dataTransfer.setData("text/plain", section);
                 // The browser captures the drag image before the event ends.
-                flushSync(() => setCollapsed([...ENTITY_TYPES]));
+                flushSync(() => setExpandedTypes([]));
                 event.dataTransfer.setDragImage(
                   panel,
                   25,
@@ -509,7 +531,7 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
                 event.preventDefault();
                 const target = index + (event.key === "ArrowUp" ? -1 : 1);
                 if (target < 0 || target >= sections.length) return;
-                setCollapsed([...ENTITY_TYPES]);
+                setExpandedTypes([]);
                 moveSection(section, target);
               }}
             >
@@ -522,10 +544,10 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
                 aria-controls={`section-filters-${entityType}`}
                 className="flex items-center gap-2 font-medium"
                 onClick={() =>
-                  setCollapsed((previous) =>
+                  setExpandedTypes((previous) =>
                     expanded
-                      ? [...previous, entityType]
-                      : previous.filter((key) => key !== entityType)
+                      ? previous.filter((key) => key !== entityType)
+                      : [...previous, entityType]
                   )
                 }
               >
@@ -564,6 +586,9 @@ const ContentRestrictionsModal = ({ user, onClose, onSave }: Props) => {
             />
           </label>
         </div>
+        {entityType && !expanded && (
+          <ListSummary state={restrictions[entityType]} />
+        )}
         {entityType && expanded && (
           <>
             <p className="mt-1 text-xs text-[var(--text-muted)]">
