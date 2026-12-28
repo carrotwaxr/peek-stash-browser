@@ -61,6 +61,7 @@ A scene appears when it matches at least one of the four. Add rules at the top l
 | O Count | Your O count for the scene |
 | Favorite Scenes | Your favorited scenes, or the ones that are not |
 | Favorite Performers | Scenes with your favorite performers, or with none |
+| In a Favorite Collection, In a Favorite Gallery | Scenes in a collection or gallery you favorited, or in none |
 | Favorite Studios | Scenes from your favorite studios and their sub-studios, or not |
 | Favorite Tags | Scenes with your favorite tags, their sub-tags, or a favorite tag inherited from a performer, studio or collection; or with none |
 | Organized, Has Markers, Duplicated | Yes or No |

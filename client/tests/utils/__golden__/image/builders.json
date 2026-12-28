@@ -1,6 +1,32 @@
 {
   "samples": [
     {
+      "label": "title: INCLUDES text",
+      "state": {
+        "title": "contract",
+        "titleModifier": "INCLUDES"
+      },
+      "request": {
+        "title": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "title: EXCLUDES text",
+      "state": {
+        "title": "contract",
+        "titleModifier": "EXCLUDES"
+      },
+      "request": {
+        "title": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "title: text",
       "state": {
         "title": "contract"
@@ -1354,12 +1380,21 @@
       }
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "state": {
-        "favorite": true
+        "favorite": "true"
       },
       "request": {
         "favorite": true
+      }
+    },
+    {
+      "label": "favorite: false",
+      "state": {
+        "favorite": "false"
+      },
+      "request": {
+        "favorite": false
       }
     },
     {
@@ -2859,6 +2894,56 @@
       }
     },
     {
+      "label": "details: INCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: IS_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "IS_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "NOT_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "details: text",
       "state": {
         "details": "contract"
@@ -2871,6 +2956,56 @@
       }
     },
     {
+      "label": "code: INCLUDES text",
+      "state": {
+        "code": "contract",
+        "codeModifier": "INCLUDES"
+      },
+      "request": {
+        "code": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "code: EXCLUDES text",
+      "state": {
+        "code": "contract",
+        "codeModifier": "EXCLUDES"
+      },
+      "request": {
+        "code": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "code: IS_NULL text",
+      "state": {
+        "code": "contract",
+        "codeModifier": "IS_NULL"
+      },
+      "request": {
+        "code": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "code: NOT_NULL text",
+      "state": {
+        "code": "contract",
+        "codeModifier": "NOT_NULL"
+      },
+      "request": {
+        "code": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "code: text",
       "state": {
         "code": "contract"
@@ -2879,6 +3014,56 @@
         "code": {
           "value": "contract",
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "photographer: INCLUDES text",
+      "state": {
+        "photographer": "contract",
+        "photographerModifier": "INCLUDES"
+      },
+      "request": {
+        "photographer": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "photographer: EXCLUDES text",
+      "state": {
+        "photographer": "contract",
+        "photographerModifier": "EXCLUDES"
+      },
+      "request": {
+        "photographer": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "photographer: IS_NULL text",
+      "state": {
+        "photographer": "contract",
+        "photographerModifier": "IS_NULL"
+      },
+      "request": {
+        "photographer": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "photographer: NOT_NULL text",
+      "state": {
+        "photographer": "contract",
+        "photographerModifier": "NOT_NULL"
+      },
+      "request": {
+        "photographer": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -2972,6 +3157,56 @@
       }
     },
     {
+      "label": "url: INCLUDES text",
+      "state": {
+        "url": "contract",
+        "urlModifier": "INCLUDES"
+      },
+      "request": {
+        "url": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "url: EXCLUDES text",
+      "state": {
+        "url": "contract",
+        "urlModifier": "EXCLUDES"
+      },
+      "request": {
+        "url": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "url: IS_NULL text",
+      "state": {
+        "url": "contract",
+        "urlModifier": "IS_NULL"
+      },
+      "request": {
+        "url": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "url: NOT_NULL text",
+      "state": {
+        "url": "contract",
+        "urlModifier": "NOT_NULL"
+      },
+      "request": {
+        "url": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "url: text",
       "state": {
         "url": "contract"
@@ -3035,6 +3270,24 @@
       },
       "request": {
         "tag_favorite": false
+      }
+    },
+    {
+      "label": "galleryFavorite: true",
+      "state": {
+        "galleryFavorite": "true"
+      },
+      "request": {
+        "gallery_favorite": true
+      }
+    },
+    {
+      "label": "galleryFavorite: false",
+      "state": {
+        "galleryFavorite": "false"
+      },
+      "request": {
+        "gallery_favorite": false
       }
     },
     {

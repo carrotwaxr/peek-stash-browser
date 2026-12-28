@@ -231,7 +231,9 @@ describe("defaultPinsOf", () => {
 
     const performer = defaultPinsOf("performer");
     expect(performer.fields).toEqual(["tagIds", "gender", "rating"]);
-    expect(performer.filters.map((f) => f.state)).toEqual([{ favorite: true }]);
+    expect(performer.filters.map((f) => f.state)).toEqual([
+      { favorite: "true" },
+    ]);
 
     const clip = defaultPinsOf("clip");
     expect(clip.fields).toEqual(["tagIds"]);

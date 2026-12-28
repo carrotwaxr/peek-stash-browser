@@ -38,6 +38,8 @@ export const PERFORMER_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search name...",
+    modifierKey: "nameModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "tagIds",
@@ -122,8 +124,9 @@ export const PERFORMER_PANEL = [
     field: "favorite",
     label: "Favorite Performers",
     group: "common",
-    editor: "toggle",
-    placeholder: "Favorites Only",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
 
   // Entities: the performers' scenes
@@ -256,6 +259,9 @@ export const PERFORMER_PANEL = [
       { value: "VARIOUS", label: "Various" },
       { value: "OTHER", label: "Other" },
     ],
+    modifierKey: "hairColorModifier",
+    modifiers: ["EQUALS", "NOT_EQUALS"],
+    defaultModifier: "EQUALS",
   },
   {
     key: "eyeColor",
@@ -272,6 +278,9 @@ export const PERFORMER_PANEL = [
       { value: "HAZEL", label: "Hazel" },
       { value: "OTHER", label: "Other" },
     ],
+    modifierKey: "eyeColorModifier",
+    modifiers: ["EQUALS", "NOT_EQUALS"],
+    defaultModifier: "EQUALS",
   },
   {
     key: "ethnicity",
@@ -290,6 +299,9 @@ export const PERFORMER_PANEL = [
       { value: "MIXED", label: "Mixed" },
       { value: "OTHER", label: "Other" },
     ],
+    modifierKey: "ethnicityModifier",
+    modifiers: ["EQUALS", "NOT_EQUALS"],
+    defaultModifier: "EQUALS",
   },
   {
     key: "fakeTits",
@@ -302,6 +314,9 @@ export const PERFORMER_PANEL = [
       { value: "Fake", label: "Fake/Augmented" },
       { value: "Natural", label: "Natural" },
     ],
+    modifierKey: "fakeTitsModifier",
+    modifiers: ["EQUALS", "NOT_EQUALS"],
+    defaultModifier: "EQUALS",
   },
   {
     key: "country",
@@ -310,6 +325,8 @@ export const PERFORMER_PANEL = [
     group: "attributes",
     editor: "text",
     placeholder: "e.g. US",
+    modifierKey: "countryModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "circumcised",
@@ -330,6 +347,8 @@ export const PERFORMER_PANEL = [
     group: "attributes",
     editor: "text",
     placeholder: "e.g. 34-24-34",
+    modifierKey: "measurementsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "tattoos",
@@ -338,6 +357,8 @@ export const PERFORMER_PANEL = [
     group: "attributes",
     editor: "text",
     placeholder: "Search tattoos...",
+    modifierKey: "tattoosModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "piercings",
@@ -346,6 +367,8 @@ export const PERFORMER_PANEL = [
     group: "attributes",
     editor: "text",
     placeholder: "Search piercings...",
+    modifierKey: "piercingsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "height",
@@ -426,6 +449,8 @@ export const PERFORMER_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search disambiguation...",
+    modifierKey: "disambiguationModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "aliases",
@@ -464,6 +489,8 @@ export const PERFORMER_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search details...",
+    modifierKey: "detailsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
 ] as const satisfies readonly PanelField<
   Extract<keyof typeof PERFORMER_FIELDS, string>

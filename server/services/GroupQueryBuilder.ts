@@ -31,6 +31,7 @@ import { expandRefs, expandRefsEach } from "../utils/hierarchyUtils.js";
 import { toProxyUrl } from "../utils/proxyUrl.js";
 import {
   type ColumnTarget,
+  type FavoriteMemberSpec,
   type FilterClause,
   type JunctionTarget,
   type ParentKey,
@@ -43,6 +44,7 @@ import {
   buildInstantFilter,
   buildNumericFilter,
   buildTextFilter,
+  favoriteMemberClause,
   noClause,
   refSetMatch,
   searchAll,
@@ -205,6 +207,18 @@ const GROUP_TAGS: JunctionTarget = {
   refInstanceCol: "tagInstanceId",
 };
 
+/** A group's scenes the viewer favourited */
+const GROUP_FAVORITE_SCENES: FavoriteMemberSpec = {
+  alias: "g",
+  junction: "SceneGroup",
+  parentKey: ["groupId", "groupInstanceId"],
+  memberKey: ["sceneId", "sceneInstanceId"],
+  table: "StashScene",
+  entityType: "scene",
+  ratingTable: "SceneRating",
+  ratingIdCol: "sceneId",
+};
+
 /** Groups holding one of the scenes (a scene's Collections tab) */
 const GROUPS_BY_SCENE: ViaSceneSpec = {
   alias: "g",
@@ -321,6 +335,15 @@ class GroupQueryBuilder extends EntityQueryBuilder<
     // The viewer's own data
     favorite: (favorite) => buildFavoriteFilter(favorite),
     performer_favorite: (on, ctx) => this.performerFavoriteClause(on, ctx),
+    scene_favorite: (on, ctx) =>
+      favoriteMemberClause(
+        GROUP_FAVORITE_SCENES,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
+    studio_favorite: (on, ctx) => this.favoriteClause("studio", on, ctx),
+    tag_favorite: (on, ctx) => this.favoriteClause("tag", on, ctx),
     o_counter: (c, ctx) => buildCountFilter(c, historySum("oCount", ctx)),
     play_count: (c, ctx) => buildCountFilter(c, historySum("playCount", ctx)),
 
@@ -459,6 +482,32 @@ class GroupQueryBuilder extends EntityQueryBuilder<
     return criterion.modifier === "INCLUDES"
       ? any
       : { ...any, sql: `NOT ${any.sql}` };
+  }
+
+  /**
+   * `tag_favorite` and `studio_favorite`: the collection has (`true`) or
+   * lacks (`false`) one of the viewer's favourites, through the tag and
+   * studio filters, every descendant counted (depth -1). A favourite the
+   * viewer hid is dropped (`favoriteRefs`). With no favourites `true`
+   * matches nothing and `false` is no filter.
+   */
+  private async favoriteClause(
+    kind: "tag" | "studio",
+    on: boolean,
+    ctx: LeafContext
+  ): Promise<FilterClause> {
+    const refs = await favoriteRefs(kind, ctx);
+    if (refs.length === 0) {
+      return on ? { sql: "1 = 0", params: [] } : noClause();
+    }
+    const criterion: RefCriterion = {
+      refs,
+      modifier: on ? "INCLUDES" : "EXCLUDES",
+      depth: -1,
+    };
+    return kind === "tag"
+      ? this.tagClause(criterion, ctx)
+      : this.studioClause(criterion, ctx);
   }
 
   /**

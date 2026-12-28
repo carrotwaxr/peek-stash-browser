@@ -76,6 +76,7 @@ const IMAGE_CLAUSES: Record<
   performer_favorite: "FROM ImagePerformer ip WHERE ip.imageId = i.id",
   studio_favorite: "(i.stashInstanceId = ? AND i.studioId IN (?, ?))",
   tag_favorite: "FROM ImageTag it WHERE it.imageId = i.id",
+  gallery_favorite: "FROM GalleryRating fav_r CROSS JOIN ImageGallery fav_j",
   performer_tags: "FROM ImagePerformer ip CROSS JOIN PerformerTag pt",
   performer_count: "(SELECT COUNT(*) FROM ImagePerformer",
   performer_age: "p.deletedAt IS NULL AND p.birthdate IS NOT NULL",

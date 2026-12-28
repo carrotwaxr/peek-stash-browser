@@ -1679,6 +1679,8 @@ const SCENE_CLAUSES: Record<
   performer_favorite: "FROM ScenePerformer sp WHERE sp.sceneId = s.id",
   studio_favorite: "(s.stashInstanceId = ? AND s.studioId IN (?, ?))",
   tag_favorite: "FROM SceneInheritedTag sit",
+  group_favorite: "FROM GroupRating fav_r CROSS JOIN SceneGroup fav_j",
+  gallery_favorite: "FROM GalleryRating fav_r CROSS JOIN SceneGallery fav_j",
   organized: "s.organized = ?",
 };
 

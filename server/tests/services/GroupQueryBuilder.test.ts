@@ -675,6 +675,9 @@ const GROUP_CLAUSES: Record<
   containing_groups: "FROM GroupRelation gcr JOIN StashGroup gcp",
   sub_groups: "FROM GroupRelation gsr JOIN StashGroup gsc",
   performer_favorite: "FROM SceneGroup gfg JOIN StashScene gfs",
+  scene_favorite: "FROM SceneRating fav_r CROSS JOIN SceneGroup fav_j",
+  studio_favorite: "g.studioId IN (?, ?)",
+  tag_favorite: "FROM GroupTag gt WHERE gt.groupId = g.id",
   rating100: "r.rating > ?",
   o_counter: "SUM(gw.oCount)",
   play_count: "SUM(gw.playCount)",
@@ -706,6 +709,8 @@ describe("every group field clause", () => {
 
   const BOUND = {
     performer_favorite: ["8", "inst-a"],
+    studio_favorite: ["inst-a", "8"],
+    tag_favorite: ["inst-a", "8"],
   };
 
   const SAMPLES = new Map(samplesOf(GROUP_FIELDS, BOUND));

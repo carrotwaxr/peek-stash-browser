@@ -68,6 +68,14 @@ const HAS_ONE_OR_PRESENCE = [
 /** Has ALL, ANY or NONE of these, or has none or any at all */
 const HAS_OR_PRESENCE = [...HAS_MODIFIERS, "IS_NULL", "NOT_NULL"] as const;
 
+/** A text box's condition select: contains or not, or has none or any */
+const TEXT_OR_PRESENCE = [
+  "INCLUDES",
+  "EXCLUDES",
+  "IS_NULL",
+  "NOT_NULL",
+] as const;
+
 export const SCENE_PANEL = [
   // Common
   {
@@ -77,6 +85,8 @@ export const SCENE_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search title...",
+    modifierKey: "titleModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "details",
@@ -85,6 +95,8 @@ export const SCENE_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search details...",
+    modifierKey: "detailsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "performerIds",
@@ -235,6 +247,24 @@ export const SCENE_PANEL = [
     choices: THREE_STATE,
     defaultValue: "any",
   },
+  {
+    key: "groupFavorite",
+    field: "group_favorite",
+    label: "In a Favorite Collection",
+    group: "common",
+    editor: "choice",
+    choices: THREE_STATE,
+    defaultValue: "any",
+  },
+  {
+    key: "galleryFavorite",
+    field: "gallery_favorite",
+    label: "In a Favorite Gallery",
+    group: "common",
+    editor: "choice",
+    choices: THREE_STATE,
+    defaultValue: "any",
+  },
 
   // Entities
   {
@@ -361,6 +391,8 @@ export const SCENE_PANEL = [
     group: "video",
     editor: "text",
     placeholder: "e.g. h264, hevc",
+    modifierKey: "videoCodecModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "audioCodec",
@@ -369,6 +401,8 @@ export const SCENE_PANEL = [
     group: "video",
     editor: "text",
     placeholder: "e.g. aac, mp3",
+    modifierKey: "audioCodecModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
 
   // Other
@@ -379,6 +413,8 @@ export const SCENE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search director...",
+    modifierKey: "directorModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "path",
@@ -397,6 +433,8 @@ export const SCENE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search URLs...",
+    modifierKey: "urlModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "code",
@@ -405,6 +443,8 @@ export const SCENE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search code...",
+    modifierKey: "codeModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "captions",

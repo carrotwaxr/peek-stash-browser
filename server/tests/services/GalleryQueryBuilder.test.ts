@@ -365,38 +365,22 @@ describe("GalleryQueryBuilder", () => {
       expect(params.join("|")).toContain(["1", "3", "inst-a"].join("|"));
     });
 
-    it("hasFavoriteImage asks for an image the viewer favorited; false is no filter", async () => {
+    it("hasFavoriteImage reads the viewer's live, visible favorites once; false is its negation", async () => {
+      const set =
+        "(SELECT fav_j.galleryId, fav_j.galleryInstanceId FROM ImageRating fav_r CROSS JOIN ImageGallery fav_j ON fav_j.imageId = fav_r.imageId AND fav_j.imageInstanceId = fav_r.instanceId CROSS JOIN StashImage fav_m ON fav_m.id = fav_j.imageId AND fav_m.stashInstanceId = fav_j.imageInstanceId LEFT JOIN UserExcludedEntity fav_m_x ON fav_m_x.userId = ? AND fav_m_x.entityType = 'image' AND fav_m_x.entityId = fav_m.id AND (fav_m_x.instanceId = '' OR fav_m_x.instanceId = fav_m.stashInstanceId) WHERE fav_r.userId = ? AND fav_r.favorite = 1 AND fav_m.deletedAt IS NULL AND fav_m_x.id IS NULL)";
       await run({ filter: { hasFavoriteImage: true } });
-      const withFilter = pageStatement();
+      const holding = pageStatement();
       mockPrisma.$queryRawUnsafe.mockClear();
       await run({ filter: { hasFavoriteImage: false } });
       const without = pageStatement();
 
-      expect(withFilter.sql).toContain(
-        "JOIN ImageRating ir ON ir.imageId = si.id AND ir.instanceId = si.stashInstanceId AND ir.userId = ?"
-      );
-      expect(withFilter.sql).toContain(
-        "WHERE ig.galleryId = g.id AND ig.galleryInstanceId = g.stashInstanceId"
-      );
-      // The image is live and not excluded for the viewer
-      expect(withFilter.sql).toContain(
-        "LEFT JOIN UserExcludedEntity ie ON ie.userId = ? AND ie.entityType = 'image' AND ie.entityId = si.id AND (ie.instanceId = '' OR ie.instanceId = si.stashInstanceId)"
-      );
-      expect(withFilter.sql).toContain(
-        "AND ir.favorite = 1 AND si.deletedAt IS NULL AND ie.id IS NULL"
-      );
-      // Rating, exclusion and count user ids, the instances, the
-      // favorite's and the image exclusion's user
-      expect(withFilter.params.slice(0, 7)).toEqual([
-        1,
-        1,
-        1,
-        "inst-a",
-        "inst-b",
-        1,
-        1,
-      ]);
-      expect(without.sql).not.toContain("ImageRating");
+      expect(holding.sql).toContain(`(g.id, g.stashInstanceId) IN ${set}`);
+      expect(without.sql).toContain(`(g.id, g.stashInstanceId) NOT IN ${set}`);
+      // Rating, exclusion and count user ids, the instances, the image
+      // exclusion's and the favorite's user
+      for (const { params } of [holding, without]) {
+        expect(params.slice(0, 7)).toEqual([1, 1, 1, "inst-a", "inst-b", 1, 1]);
+      }
     });
 
     it("hasFavoriteImage without exclusions still asks for a live image", async () => {
@@ -406,8 +390,8 @@ describe("GalleryQueryBuilder", () => {
       );
 
       const { sql, params } = pageStatement();
-      expect(sql).toContain("AND ir.favorite = 1 AND si.deletedAt IS NULL\n");
-      expect(sql).not.toContain("UserExcludedEntity ie");
+      expect(sql).toContain("fav_r.favorite = 1 AND fav_m.deletedAt IS NULL)");
+      expect(sql).not.toContain("fav_m_x");
       expect(params.slice(0, 4)).toEqual([1, "inst-a", "inst-b", 1]);
     });
 
@@ -722,7 +706,10 @@ const GALLERY_CLAUSES: Record<
   created_at: "g.stashCreatedAt >= ?",
   updated_at: "g.stashUpdatedAt >= ?",
   favorite: "r.favorite = 1",
-  hasFavoriteImage: "FROM ImageGallery ig",
+  hasFavoriteImage:
+    "(g.id, g.stashInstanceId) IN (SELECT fav_j.galleryId, fav_j.galleryInstanceId FROM ImageRating fav_r CROSS JOIN ImageGallery fav_j",
+  scene_favorite:
+    "(g.id, g.stashInstanceId) IN (SELECT fav_j.galleryId, fav_j.galleryInstanceId FROM SceneRating fav_r CROSS JOIN SceneGallery fav_j",
   performer_favorite: "FROM GalleryPerformer gp WHERE gp.galleryId = g.id",
   studio_favorite: "(g.stashInstanceId = ? AND g.studioId IN (?, ?))",
   tag_favorite: "FROM GalleryTag gt WHERE gt.galleryId = g.id",
@@ -788,12 +775,7 @@ describe("every gallery field clause", () => {
     }
   );
 
-  it.each(
-    // `hasFavoriteImage: false` is no filter, which the next test pins
-    alternatesOf(GALLERY_FIELDS, BOUND).filter(
-      ([label]) => label !== "hasFavoriteImage false"
-    )
-  )(
+  it.each(alternatesOf(GALLERY_FIELDS, BOUND))(
     "%s builds a clause of its own and binds its values in order",
     async (_label, sample) => {
       const baseline = whereOf((await statementFor({})).sql);
@@ -804,14 +786,6 @@ describe("every gallery field clause", () => {
       expect(firstMissingBound(params, sample.bound)).toBeNull();
     }
   );
-
-  it("hasFavoriteImage false adds no clause", async () => {
-    const baseline = whereOf((await statementFor({})).sql);
-
-    const { sql } = await statementFor({ hasFavoriteImage: false });
-
-    expect(whereOf(sql)).toBe(baseline);
-  });
 
   it.each(Object.keys(GALLERY_CLAUSES))(
     "%s takes no exclusion join when the viewer's exclusions do not apply",

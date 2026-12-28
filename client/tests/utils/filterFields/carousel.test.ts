@@ -41,11 +41,11 @@ const ROUND_TRIPS: Record<
 > = {
   title: {
     rules: { title: { value: "beach", modifier: "INCLUDES" } },
-    state: { title: "beach" },
+    state: { title: "beach", titleModifier: "INCLUDES" },
   },
   details: {
     rules: { details: { value: "sunset", modifier: "INCLUDES" } },
-    state: { details: "sunset" },
+    state: { details: "sunset", detailsModifier: "INCLUDES" },
   },
   performerIds: {
     rules: {
@@ -105,6 +105,14 @@ const ROUND_TRIPS: Record<
     rules: { tag_favorite: true },
     state: { tagFavorite: "true" },
   },
+  groupFavorite: {
+    rules: { group_favorite: false },
+    state: { groupFavorite: "false" },
+  },
+  galleryFavorite: {
+    rules: { gallery_favorite: true },
+    state: { galleryFavorite: "true" },
+  },
   date: {
     rules: {
       date: { modifier: "BETWEEN", value: "2020-01-01", value2: "2020-12-31" },
@@ -149,15 +157,15 @@ const ROUND_TRIPS: Record<
   },
   videoCodec: {
     rules: { video_codec: { value: "hevc", modifier: "INCLUDES" } },
-    state: { videoCodec: "hevc" },
+    state: { videoCodec: "hevc", videoCodecModifier: "INCLUDES" },
   },
   audioCodec: {
     rules: { audio_codec: { value: "aac", modifier: "INCLUDES" } },
-    state: { audioCodec: "aac" },
+    state: { audioCodec: "aac", audioCodecModifier: "INCLUDES" },
   },
   director: {
     rules: { director: { value: "Smith", modifier: "INCLUDES" } },
-    state: { director: "Smith" },
+    state: { director: "Smith", directorModifier: "INCLUDES" },
   },
   playDuration: {
     rules: { play_duration: { modifier: "BETWEEN", value: 300 } },
@@ -209,11 +217,11 @@ const ROUND_TRIPS: Record<
   },
   url: {
     rules: { url: { value: "example.com", modifier: "INCLUDES" } },
-    state: { url: "example.com" },
+    state: { url: "example.com", urlModifier: "INCLUDES" },
   },
   code: {
     rules: { code: { value: "ABC-123", modifier: "INCLUDES" } },
-    state: { code: "ABC-123" },
+    state: { code: "ABC-123", codeModifier: "INCLUDES" },
   },
   captions: {
     rules: { captions: { value: "en", modifier: "NOT_EQUALS" } },

@@ -1,6 +1,32 @@
 {
   "samples": [
     {
+      "label": "name: INCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "name: text",
       "state": {
         "name": "contract"
@@ -1094,12 +1120,21 @@
       }
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "state": {
-        "favorite": true
+        "favorite": "true"
       },
       "request": {
         "favorite": true
+      }
+    },
+    {
+      "label": "favorite: false",
+      "state": {
+        "favorite": "false"
+      },
+      "request": {
+        "favorite": false
       }
     },
     {
@@ -2172,6 +2207,240 @@
       }
     },
     {
+      "label": "hairColor: EQUALS BLONDE",
+      "state": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BLONDE",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS BRUNETTE",
+      "state": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BRUNETTE",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS BLACK",
+      "state": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BLACK",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS RED",
+      "state": {
+        "hairColor": "RED",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "RED",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS AUBURN",
+      "state": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "AUBURN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS GREY",
+      "state": {
+        "hairColor": "GREY",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "GREY",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS BALD",
+      "state": {
+        "hairColor": "BALD",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BALD",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS VARIOUS",
+      "state": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "VARIOUS",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: EQUALS OTHER",
+      "state": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "OTHER",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLONDE",
+      "state": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BLONDE",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BRUNETTE",
+      "state": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BRUNETTE",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLACK",
+      "state": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BLACK",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS RED",
+      "state": {
+        "hairColor": "RED",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "RED",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS AUBURN",
+      "state": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "AUBURN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS GREY",
+      "state": {
+        "hairColor": "GREY",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "GREY",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BALD",
+      "state": {
+        "hairColor": "BALD",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "BALD",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS VARIOUS",
+      "state": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "VARIOUS",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "hairColor: NOT_EQUALS OTHER",
+      "state": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "hair_color": {
+          "value": "OTHER",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
       "label": "hairColor: BLONDE",
       "state": {
         "hairColor": "BLONDE"
@@ -2280,6 +2549,162 @@
       }
     },
     {
+      "label": "eyeColor: EQUALS BROWN",
+      "state": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "BROWN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: EQUALS BLUE",
+      "state": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "BLUE",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: EQUALS GREEN",
+      "state": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "GREEN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: EQUALS GREY",
+      "state": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "GREY",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: EQUALS HAZEL",
+      "state": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "HAZEL",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: EQUALS OTHER",
+      "state": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "OTHER",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BROWN",
+      "state": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "BROWN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BLUE",
+      "state": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "BLUE",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREEN",
+      "state": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "GREEN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREY",
+      "state": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "GREY",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS HAZEL",
+      "state": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "HAZEL",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS OTHER",
+      "state": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "eye_color": {
+          "value": "OTHER",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
       "label": "eyeColor: BROWN",
       "state": {
         "eyeColor": "BROWN"
@@ -2348,6 +2773,214 @@
         "eye_color": {
           "value": "OTHER",
           "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS CAUCASIAN",
+      "state": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "CAUCASIAN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS BLACK",
+      "state": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "BLACK",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS ASIAN",
+      "state": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "ASIAN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS INDIAN",
+      "state": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "INDIAN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS LATIN",
+      "state": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "LATIN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS MIDDLE_EASTERN",
+      "state": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "MIDDLE_EASTERN",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS MIXED",
+      "state": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "MIXED",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: EQUALS OTHER",
+      "state": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "OTHER",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS CAUCASIAN",
+      "state": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "CAUCASIAN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS BLACK",
+      "state": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "BLACK",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS ASIAN",
+      "state": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "ASIAN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS INDIAN",
+      "state": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "INDIAN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS LATIN",
+      "state": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "LATIN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIDDLE_EASTERN",
+      "state": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "MIDDLE_EASTERN",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIXED",
+      "state": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "MIXED",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS OTHER",
+      "state": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "ethnicity": {
+          "value": "OTHER",
+          "modifier": "NOT_EQUALS"
         }
       }
     },
@@ -2448,6 +3081,58 @@
       }
     },
     {
+      "label": "fakeTits: EQUALS Fake",
+      "state": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "request": {
+        "fake_tits": {
+          "value": "Fake",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "fakeTits: EQUALS Natural",
+      "state": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "request": {
+        "fake_tits": {
+          "value": "Natural",
+          "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Fake",
+      "state": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "fake_tits": {
+          "value": "Fake",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Natural",
+      "state": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "request": {
+        "fake_tits": {
+          "value": "Natural",
+          "modifier": "NOT_EQUALS"
+        }
+      }
+    },
+    {
       "label": "fakeTits: Fake",
       "state": {
         "fakeTits": "Fake"
@@ -2468,6 +3153,56 @@
         "fake_tits": {
           "value": "Natural",
           "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "country: INCLUDES text",
+      "state": {
+        "country": "contract",
+        "countryModifier": "INCLUDES"
+      },
+      "request": {
+        "country": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "country: EXCLUDES text",
+      "state": {
+        "country": "contract",
+        "countryModifier": "EXCLUDES"
+      },
+      "request": {
+        "country": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "country: IS_NULL text",
+      "state": {
+        "country": "contract",
+        "countryModifier": "IS_NULL"
+      },
+      "request": {
+        "country": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "country: NOT_NULL text",
+      "state": {
+        "country": "contract",
+        "countryModifier": "NOT_NULL"
+      },
+      "request": {
+        "country": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -2510,6 +3245,56 @@
       }
     },
     {
+      "label": "measurements: INCLUDES text",
+      "state": {
+        "measurements": "contract",
+        "measurementsModifier": "INCLUDES"
+      },
+      "request": {
+        "measurements": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "measurements: EXCLUDES text",
+      "state": {
+        "measurements": "contract",
+        "measurementsModifier": "EXCLUDES"
+      },
+      "request": {
+        "measurements": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "measurements: IS_NULL text",
+      "state": {
+        "measurements": "contract",
+        "measurementsModifier": "IS_NULL"
+      },
+      "request": {
+        "measurements": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "measurements: NOT_NULL text",
+      "state": {
+        "measurements": "contract",
+        "measurementsModifier": "NOT_NULL"
+      },
+      "request": {
+        "measurements": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "measurements: text",
       "state": {
         "measurements": "contract"
@@ -2522,6 +3307,56 @@
       }
     },
     {
+      "label": "tattoos: INCLUDES text",
+      "state": {
+        "tattoos": "contract",
+        "tattoosModifier": "INCLUDES"
+      },
+      "request": {
+        "tattoos": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "tattoos: EXCLUDES text",
+      "state": {
+        "tattoos": "contract",
+        "tattoosModifier": "EXCLUDES"
+      },
+      "request": {
+        "tattoos": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "tattoos: IS_NULL text",
+      "state": {
+        "tattoos": "contract",
+        "tattoosModifier": "IS_NULL"
+      },
+      "request": {
+        "tattoos": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "tattoos: NOT_NULL text",
+      "state": {
+        "tattoos": "contract",
+        "tattoosModifier": "NOT_NULL"
+      },
+      "request": {
+        "tattoos": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "tattoos: text",
       "state": {
         "tattoos": "contract"
@@ -2530,6 +3365,56 @@
         "tattoos": {
           "value": "contract",
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "piercings: INCLUDES text",
+      "state": {
+        "piercings": "contract",
+        "piercingsModifier": "INCLUDES"
+      },
+      "request": {
+        "piercings": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "piercings: EXCLUDES text",
+      "state": {
+        "piercings": "contract",
+        "piercingsModifier": "EXCLUDES"
+      },
+      "request": {
+        "piercings": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "piercings: IS_NULL text",
+      "state": {
+        "piercings": "contract",
+        "piercingsModifier": "IS_NULL"
+      },
+      "request": {
+        "piercings": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "piercings: NOT_NULL text",
+      "state": {
+        "piercings": "contract",
+        "piercingsModifier": "NOT_NULL"
+      },
+      "request": {
+        "piercings": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -3297,6 +4182,56 @@
       }
     },
     {
+      "label": "disambiguation: INCLUDES text",
+      "state": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "INCLUDES"
+      },
+      "request": {
+        "disambiguation": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "disambiguation: EXCLUDES text",
+      "state": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "EXCLUDES"
+      },
+      "request": {
+        "disambiguation": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "disambiguation: IS_NULL text",
+      "state": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "IS_NULL"
+      },
+      "request": {
+        "disambiguation": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "disambiguation: NOT_NULL text",
+      "state": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "NOT_NULL"
+      },
+      "request": {
+        "disambiguation": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "disambiguation: text",
       "state": {
         "disambiguation": "contract"
@@ -3478,6 +4413,56 @@
         "stash_id": {
           "value": "contract",
           "modifier": "EQUALS"
+        }
+      }
+    },
+    {
+      "label": "details: INCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: IS_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "IS_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "NOT_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "NOT_NULL"
         }
       }
     },

@@ -1,11 +1,13 @@
 {
   "ownedKeys": [
     "title",
+    "titleModifier",
     "title_min",
     "title_max",
     "title_start",
     "title_end",
     "details",
+    "detailsModifier",
     "details_min",
     "details_max",
     "details_start",
@@ -88,6 +90,16 @@
     "tagFavorite_max",
     "tagFavorite_start",
     "tagFavorite_end",
+    "groupFavorite",
+    "groupFavorite_min",
+    "groupFavorite_max",
+    "groupFavorite_start",
+    "groupFavorite_end",
+    "galleryFavorite",
+    "galleryFavorite_min",
+    "galleryFavorite_max",
+    "galleryFavorite_start",
+    "galleryFavorite_end",
     "galleryIds",
     "galleryId",
     "galleryIdsModifier",
@@ -149,16 +161,19 @@
     "orientation_start",
     "orientation_end",
     "videoCodec",
+    "videoCodecModifier",
     "videoCodec_min",
     "videoCodec_max",
     "videoCodec_start",
     "videoCodec_end",
     "audioCodec",
+    "audioCodecModifier",
     "audioCodec_min",
     "audioCodec_max",
     "audioCodec_start",
     "audioCodec_end",
     "director",
+    "directorModifier",
     "director_min",
     "director_max",
     "director_start",
@@ -170,11 +185,13 @@
     "path_start",
     "path_end",
     "url",
+    "urlModifier",
     "url_min",
     "url_max",
     "url_start",
     "url_end",
     "code",
+    "codeModifier",
     "code_min",
     "code_max",
     "code_start",
@@ -250,12 +267,64 @@
   ],
   "roundTrip": [
     {
+      "label": "title: INCLUDES text",
+      "params": "title=contract&titleModifier=INCLUDES",
+      "parsed": {
+        "title": "contract",
+        "titleModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "title: EXCLUDES text",
+      "params": "title=contract&titleModifier=EXCLUDES",
+      "parsed": {
+        "title": "contract",
+        "titleModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
       "label": "title: text",
       "params": "title=contract",
       "parsed": {
         "title": "contract"
       },
       "lossless": true
+    },
+    {
+      "label": "details: INCLUDES text",
+      "params": "details=contract&detailsModifier=INCLUDES",
+      "parsed": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "params": "details=contract&detailsModifier=EXCLUDES",
+      "parsed": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "details: IS_NULL text",
+      "params": "detailsModifier=IS_NULL",
+      "parsed": {
+        "detailsModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "params": "detailsModifier=NOT_NULL",
+      "parsed": {
+        "detailsModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "details: text",
@@ -1472,6 +1541,38 @@
       "lossless": true
     },
     {
+      "label": "groupFavorite: true",
+      "params": "groupFavorite=true",
+      "parsed": {
+        "groupFavorite": "true"
+      },
+      "lossless": true
+    },
+    {
+      "label": "groupFavorite: false",
+      "params": "groupFavorite=false",
+      "parsed": {
+        "groupFavorite": "false"
+      },
+      "lossless": true
+    },
+    {
+      "label": "galleryFavorite: true",
+      "params": "galleryFavorite=true",
+      "parsed": {
+        "galleryFavorite": "true"
+      },
+      "lossless": true
+    },
+    {
+      "label": "galleryFavorite: false",
+      "params": "galleryFavorite=false",
+      "parsed": {
+        "galleryFavorite": "false"
+      },
+      "lossless": true
+    },
+    {
       "label": "galleryIds: INCLUDES_ALL one id",
       "params": "galleryIds=1%3Ainst-a&galleryIdsModifier=INCLUDES_ALL",
       "parsed": {
@@ -2543,6 +2644,40 @@
       "lossless": true
     },
     {
+      "label": "videoCodec: INCLUDES text",
+      "params": "videoCodec=contract&videoCodecModifier=INCLUDES",
+      "parsed": {
+        "videoCodec": "contract",
+        "videoCodecModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "videoCodec: EXCLUDES text",
+      "params": "videoCodec=contract&videoCodecModifier=EXCLUDES",
+      "parsed": {
+        "videoCodec": "contract",
+        "videoCodecModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "videoCodec: IS_NULL text",
+      "params": "videoCodecModifier=IS_NULL",
+      "parsed": {
+        "videoCodecModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "videoCodec: NOT_NULL text",
+      "params": "videoCodecModifier=NOT_NULL",
+      "parsed": {
+        "videoCodecModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "videoCodec: text",
       "params": "videoCodec=contract",
       "parsed": {
@@ -2551,12 +2686,80 @@
       "lossless": true
     },
     {
+      "label": "audioCodec: INCLUDES text",
+      "params": "audioCodec=contract&audioCodecModifier=INCLUDES",
+      "parsed": {
+        "audioCodec": "contract",
+        "audioCodecModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "audioCodec: EXCLUDES text",
+      "params": "audioCodec=contract&audioCodecModifier=EXCLUDES",
+      "parsed": {
+        "audioCodec": "contract",
+        "audioCodecModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "audioCodec: IS_NULL text",
+      "params": "audioCodecModifier=IS_NULL",
+      "parsed": {
+        "audioCodecModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "audioCodec: NOT_NULL text",
+      "params": "audioCodecModifier=NOT_NULL",
+      "parsed": {
+        "audioCodecModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "audioCodec: text",
       "params": "audioCodec=contract",
       "parsed": {
         "audioCodec": "contract"
       },
       "lossless": true
+    },
+    {
+      "label": "director: INCLUDES text",
+      "params": "director=contract&directorModifier=INCLUDES",
+      "parsed": {
+        "director": "contract",
+        "directorModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "director: EXCLUDES text",
+      "params": "director=contract&directorModifier=EXCLUDES",
+      "parsed": {
+        "director": "contract",
+        "directorModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "director: IS_NULL text",
+      "params": "directorModifier=IS_NULL",
+      "parsed": {
+        "directorModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "director: NOT_NULL text",
+      "params": "directorModifier=NOT_NULL",
+      "parsed": {
+        "directorModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "director: text",
@@ -2611,12 +2814,80 @@
       "lossless": true
     },
     {
+      "label": "url: INCLUDES text",
+      "params": "url=contract&urlModifier=INCLUDES",
+      "parsed": {
+        "url": "contract",
+        "urlModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "url: EXCLUDES text",
+      "params": "url=contract&urlModifier=EXCLUDES",
+      "parsed": {
+        "url": "contract",
+        "urlModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "url: IS_NULL text",
+      "params": "urlModifier=IS_NULL",
+      "parsed": {
+        "urlModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "url: NOT_NULL text",
+      "params": "urlModifier=NOT_NULL",
+      "parsed": {
+        "urlModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "url: text",
       "params": "url=contract",
       "parsed": {
         "url": "contract"
       },
       "lossless": true
+    },
+    {
+      "label": "code: INCLUDES text",
+      "params": "code=contract&codeModifier=INCLUDES",
+      "parsed": {
+        "code": "contract",
+        "codeModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "code: EXCLUDES text",
+      "params": "code=contract&codeModifier=EXCLUDES",
+      "parsed": {
+        "code": "contract",
+        "codeModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "code: IS_NULL text",
+      "params": "codeModifier=IS_NULL",
+      "parsed": {
+        "codeModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "code: NOT_NULL text",
+      "params": "codeModifier=NOT_NULL",
+      "parsed": {
+        "codeModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "code: text",
@@ -3271,10 +3542,62 @@
   "imperialRoundTrip": [],
   "listParams": [
     {
+      "label": "title: INCLUDES text",
+      "written": "instance=inst-a&tab=x&title=contract&titleModifier=INCLUDES",
+      "filters": {
+        "title": "contract",
+        "titleModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "title: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&title=contract&titleModifier=EXCLUDES",
+      "filters": {
+        "title": "contract",
+        "titleModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "title: text",
       "written": "instance=inst-a&tab=x&title=contract",
       "filters": {
         "title": "contract"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: INCLUDES text",
+      "written": "instance=inst-a&tab=x&details=contract&detailsModifier=INCLUDES",
+      "filters": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&details=contract&detailsModifier=EXCLUDES",
+      "filters": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: IS_NULL text",
+      "written": "instance=inst-a&tab=x&detailsModifier=IS_NULL",
+      "filters": {
+        "detailsModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&detailsModifier=NOT_NULL",
+      "filters": {
+        "detailsModifier": "NOT_NULL"
       },
       "hasFilters": true
     },
@@ -4493,6 +4816,38 @@
       "hasFilters": true
     },
     {
+      "label": "groupFavorite: true",
+      "written": "instance=inst-a&tab=x&groupFavorite=true",
+      "filters": {
+        "groupFavorite": "true"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "groupFavorite: false",
+      "written": "instance=inst-a&tab=x&groupFavorite=false",
+      "filters": {
+        "groupFavorite": "false"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "galleryFavorite: true",
+      "written": "instance=inst-a&tab=x&galleryFavorite=true",
+      "filters": {
+        "galleryFavorite": "true"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "galleryFavorite: false",
+      "written": "instance=inst-a&tab=x&galleryFavorite=false",
+      "filters": {
+        "galleryFavorite": "false"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "galleryIds: INCLUDES_ALL one id",
       "written": "instance=inst-a&tab=x&galleryIds=1%3Ainst-a&galleryIdsModifier=INCLUDES_ALL",
       "filters": {
@@ -5564,6 +5919,40 @@
       "hasFilters": true
     },
     {
+      "label": "videoCodec: INCLUDES text",
+      "written": "instance=inst-a&tab=x&videoCodec=contract&videoCodecModifier=INCLUDES",
+      "filters": {
+        "videoCodec": "contract",
+        "videoCodecModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "videoCodec: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&videoCodec=contract&videoCodecModifier=EXCLUDES",
+      "filters": {
+        "videoCodec": "contract",
+        "videoCodecModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "videoCodec: IS_NULL text",
+      "written": "instance=inst-a&tab=x&videoCodecModifier=IS_NULL",
+      "filters": {
+        "videoCodecModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "videoCodec: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&videoCodecModifier=NOT_NULL",
+      "filters": {
+        "videoCodecModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "videoCodec: text",
       "written": "instance=inst-a&tab=x&videoCodec=contract",
       "filters": {
@@ -5572,10 +5961,78 @@
       "hasFilters": true
     },
     {
+      "label": "audioCodec: INCLUDES text",
+      "written": "instance=inst-a&tab=x&audioCodec=contract&audioCodecModifier=INCLUDES",
+      "filters": {
+        "audioCodec": "contract",
+        "audioCodecModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "audioCodec: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&audioCodec=contract&audioCodecModifier=EXCLUDES",
+      "filters": {
+        "audioCodec": "contract",
+        "audioCodecModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "audioCodec: IS_NULL text",
+      "written": "instance=inst-a&tab=x&audioCodecModifier=IS_NULL",
+      "filters": {
+        "audioCodecModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "audioCodec: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&audioCodecModifier=NOT_NULL",
+      "filters": {
+        "audioCodecModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "audioCodec: text",
       "written": "instance=inst-a&tab=x&audioCodec=contract",
       "filters": {
         "audioCodec": "contract"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "director: INCLUDES text",
+      "written": "instance=inst-a&tab=x&director=contract&directorModifier=INCLUDES",
+      "filters": {
+        "director": "contract",
+        "directorModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "director: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&director=contract&directorModifier=EXCLUDES",
+      "filters": {
+        "director": "contract",
+        "directorModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "director: IS_NULL text",
+      "written": "instance=inst-a&tab=x&directorModifier=IS_NULL",
+      "filters": {
+        "directorModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "director: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&directorModifier=NOT_NULL",
+      "filters": {
+        "directorModifier": "NOT_NULL"
       },
       "hasFilters": true
     },
@@ -5632,10 +6089,78 @@
       "hasFilters": true
     },
     {
+      "label": "url: INCLUDES text",
+      "written": "instance=inst-a&tab=x&url=contract&urlModifier=INCLUDES",
+      "filters": {
+        "url": "contract",
+        "urlModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "url: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&url=contract&urlModifier=EXCLUDES",
+      "filters": {
+        "url": "contract",
+        "urlModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "url: IS_NULL text",
+      "written": "instance=inst-a&tab=x&urlModifier=IS_NULL",
+      "filters": {
+        "urlModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "url: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&urlModifier=NOT_NULL",
+      "filters": {
+        "urlModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "url: text",
       "written": "instance=inst-a&tab=x&url=contract",
       "filters": {
         "url": "contract"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "code: INCLUDES text",
+      "written": "instance=inst-a&tab=x&code=contract&codeModifier=INCLUDES",
+      "filters": {
+        "code": "contract",
+        "codeModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "code: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&code=contract&codeModifier=EXCLUDES",
+      "filters": {
+        "code": "contract",
+        "codeModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "code: IS_NULL text",
+      "written": "instance=inst-a&tab=x&codeModifier=IS_NULL",
+      "filters": {
+        "codeModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "code: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&codeModifier=NOT_NULL",
+      "filters": {
+        "codeModifier": "NOT_NULL"
       },
       "hasFilters": true
     },

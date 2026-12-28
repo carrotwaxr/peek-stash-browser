@@ -13,7 +13,19 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search title...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        }
+      ],
+      "modifierKey": "titleModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "details",
@@ -21,7 +33,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search details...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "detailsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "performerIds",
@@ -321,6 +353,48 @@
       "noBlank": true
     },
     {
+      "key": "groupFavorite",
+      "label": "In a Favorite Collection",
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        },
+        {
+          "value": "any",
+          "label": "Any"
+        }
+      ],
+      "noBlank": true
+    },
+    {
+      "key": "galleryFavorite",
+      "label": "In a Favorite Gallery",
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        },
+        {
+          "value": "any",
+          "label": "Any"
+        }
+      ],
+      "noBlank": true
+    },
+    {
       "type": "section-header",
       "label": "Entity Filters",
       "key": "section-entities",
@@ -573,7 +647,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. h264, hevc",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "videoCodecModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "audioCodec",
@@ -581,7 +675,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. aac, mp3",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "audioCodecModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "type": "section-header",
@@ -596,7 +710,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search director...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "directorModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "path",
@@ -632,7 +766,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search URLs...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "urlModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "code",
@@ -640,7 +794,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search code...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "codeModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "captions",
@@ -889,12 +1063,13 @@
         "title"
       ],
       "removedStateKeys": [
-        "title"
+        "title",
+        "titleModifier"
       ],
       "removedOptions": [
         "text:title"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "details",
@@ -906,12 +1081,13 @@
         "scene_filter"
       ],
       "removedStateKeys": [
-        "details"
+        "details",
+        "detailsModifier"
       ],
       "removedOptions": [
         "text:details"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "performers",
@@ -929,7 +1105,7 @@
       "removedOptions": [
         "searchable-select:performerIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "studios",
@@ -948,7 +1124,7 @@
       "removedOptions": [
         "searchable-select:studioId"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "tags",
@@ -967,7 +1143,7 @@
       "removedOptions": [
         "searchable-select:tagIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "performer_tags",
@@ -986,7 +1162,7 @@
       "removedOptions": [
         "searchable-select:performerTagIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "groups",
@@ -1005,7 +1181,7 @@
       "removedOptions": [
         "searchable-select:groupIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "rating100",
@@ -1023,7 +1199,7 @@
       "removedOptions": [
         "range:rating"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "o_counter",
@@ -1040,7 +1216,7 @@
       "removedOptions": [
         "range:oCount"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "duration",
@@ -1057,7 +1233,7 @@
       "removedOptions": [
         "range:duration"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "favorite",
@@ -1074,7 +1250,7 @@
       "removedOptions": [
         "select:favorite"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "performer_favorite",
@@ -1091,7 +1267,7 @@
       "removedOptions": [
         "select:performerFavorite"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "studio_favorite",
@@ -1108,7 +1284,7 @@
       "removedOptions": [
         "select:studioFavorite"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "tag_favorite",
@@ -1125,7 +1301,41 @@
       "removedOptions": [
         "select:tagFavorite"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
+    },
+    {
+      "field": "group_favorite",
+      "lockedFieldsTop": [
+        "group_favorite"
+      ],
+      "lockedFieldsInner": [
+        "group_favorite",
+        "scene_filter"
+      ],
+      "removedStateKeys": [
+        "groupFavorite"
+      ],
+      "removedOptions": [
+        "select:groupFavorite"
+      ],
+      "optionCountAfter": 48
+    },
+    {
+      "field": "gallery_favorite",
+      "lockedFieldsTop": [
+        "gallery_favorite"
+      ],
+      "lockedFieldsInner": [
+        "gallery_favorite",
+        "scene_filter"
+      ],
+      "removedStateKeys": [
+        "galleryFavorite"
+      ],
+      "removedOptions": [
+        "select:galleryFavorite"
+      ],
+      "optionCountAfter": 48
     },
     {
       "field": "galleries",
@@ -1143,7 +1353,7 @@
       "removedOptions": [
         "searchable-select:galleryIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "playlists",
@@ -1161,7 +1371,7 @@
       "removedOptions": [
         "searchable-select:playlistIds"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "in_any_playlist",
@@ -1178,7 +1388,7 @@
       "removedOptions": [
         "select:inAnyPlaylist"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "date",
@@ -1195,7 +1405,7 @@
       "removedOptions": [
         "date-range:date"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "created_at",
@@ -1212,7 +1422,7 @@
       "removedOptions": [
         "date-range:createdAt"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "updated_at",
@@ -1229,7 +1439,7 @@
       "removedOptions": [
         "date-range:updatedAt"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "last_played_at",
@@ -1246,7 +1456,7 @@
       "removedOptions": [
         "date-range:lastPlayedAt"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "resolution",
@@ -1264,7 +1474,7 @@
       "removedOptions": [
         "select:resolution"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "bitrate",
@@ -1281,7 +1491,7 @@
       "removedOptions": [
         "range:bitrate"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "framerate",
@@ -1298,7 +1508,7 @@
       "removedOptions": [
         "range:framerate"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "orientation",
@@ -1315,7 +1525,7 @@
       "removedOptions": [
         "select:orientation"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "video_codec",
@@ -1327,12 +1537,13 @@
         "video_codec"
       ],
       "removedStateKeys": [
-        "videoCodec"
+        "videoCodec",
+        "videoCodecModifier"
       ],
       "removedOptions": [
         "text:videoCodec"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "audio_codec",
@@ -1344,12 +1555,13 @@
         "scene_filter"
       ],
       "removedStateKeys": [
-        "audioCodec"
+        "audioCodec",
+        "audioCodecModifier"
       ],
       "removedOptions": [
         "text:audioCodec"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "director",
@@ -1361,12 +1573,13 @@
         "scene_filter"
       ],
       "removedStateKeys": [
-        "director"
+        "director",
+        "directorModifier"
       ],
       "removedOptions": [
         "text:director"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "path",
@@ -1384,7 +1597,7 @@
       "removedOptions": [
         "text:path"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "url",
@@ -1396,12 +1609,13 @@
         "url"
       ],
       "removedStateKeys": [
-        "url"
+        "url",
+        "urlModifier"
       ],
       "removedOptions": [
         "text:url"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "code",
@@ -1413,12 +1627,13 @@
         "scene_filter"
       ],
       "removedStateKeys": [
-        "code"
+        "code",
+        "codeModifier"
       ],
       "removedOptions": [
         "text:code"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "captions",
@@ -1436,7 +1651,7 @@
       "removedOptions": [
         "select:captions"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "organized",
@@ -1453,7 +1668,7 @@
       "removedOptions": [
         "select:organized"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "has_markers",
@@ -1470,7 +1685,7 @@
       "removedOptions": [
         "select:hasMarkers"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "duplicated",
@@ -1487,7 +1702,7 @@
       "removedOptions": [
         "select:duplicated"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "watched",
@@ -1504,7 +1719,7 @@
       "removedOptions": [
         "select:watched"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "in_progress",
@@ -1521,7 +1736,7 @@
       "removedOptions": [
         "select:inProgress"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "play_duration",
@@ -1538,7 +1753,7 @@
       "removedOptions": [
         "range:playDuration"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "play_count",
@@ -1555,7 +1770,7 @@
       "removedOptions": [
         "range:playCount"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "performer_count",
@@ -1572,7 +1787,7 @@
       "removedOptions": [
         "range:performerCount"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "performer_age",
@@ -1589,7 +1804,7 @@
       "removedOptions": [
         "range:performerAge"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     },
     {
       "field": "tag_count",
@@ -1606,7 +1821,7 @@
       "removedOptions": [
         "range:tagCount"
       ],
-      "optionCountAfter": 46
+      "optionCountAfter": 48
     }
   ]
 }

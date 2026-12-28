@@ -26,6 +26,14 @@ const YES_NO_ANY = [
   { value: "any", label: "Any", sends: undefined },
 ] as const;
 
+/** A text box's condition select: contains or not, or has none or any */
+const TEXT_OR_PRESENCE = [
+  "INCLUDES",
+  "EXCLUDES",
+  "IS_NULL",
+  "NOT_NULL",
+] as const;
+
 export const IMAGE_PANEL = [
   // Common
   {
@@ -35,6 +43,8 @@ export const IMAGE_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search title...",
+    modifierKey: "titleModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "performerIds",
@@ -117,8 +127,9 @@ export const IMAGE_PANEL = [
     field: "favorite",
     label: "Favorite Images",
     group: "common",
-    editor: "toggle",
-    placeholder: "Favorites Only",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
   {
     key: "oCounter",
@@ -222,6 +233,8 @@ export const IMAGE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search details...",
+    modifierKey: "detailsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "code",
@@ -230,6 +243,8 @@ export const IMAGE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search code...",
+    modifierKey: "codeModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "photographer",
@@ -238,6 +253,8 @@ export const IMAGE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search photographer...",
+    modifierKey: "photographerModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "path",
@@ -256,6 +273,8 @@ export const IMAGE_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search URLs...",
+    modifierKey: "urlModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "performerFavorite",
@@ -284,6 +303,15 @@ export const IMAGE_PANEL = [
     group: "other",
     editor: "choice",
     placeholder: "Any",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
+  },
+  {
+    key: "galleryFavorite",
+    field: "gallery_favorite",
+    label: "In a Favorite Gallery",
+    group: "other",
+    editor: "choice",
     choices: YES_NO_ANY,
     defaultValue: "any",
   },

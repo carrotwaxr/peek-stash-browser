@@ -299,11 +299,27 @@ Every Tags, Performers and Studios picker (and Performer Tags, and a clip's tags
 
 Where a thing can be missing, the condition select above a picker also offers **Has none** and **Has any**: a scene with no performers, a gallery with no studio, an image with no tags. A collection picker says **In none** and **In any**. They list items by whether the relation is empty, not by who is in it, so the picker hides while one is chosen. Only what you can see counts: a performer you hid is not "a performer" for **Has any**, and a scene whose only performer you hid is listed under **Has none**.
 
-Scenes offer them on Performers, Tags, Studios, Collections and Galleries; images on Performers, Tags, Studios and Galleries; galleries on Performers, Tags and Studios; performers and studios on Tags; studios on Parent Studio; and collections on Studio and Tags. The text filters that can be empty (a performer's Aliases, URL and StashDB ID, a scene's Captions) offer **Has none** and **Has any** in the same way.
+Scenes offer them on Performers, Tags, Studios, Collections and Galleries; images on Performers, Tags, Studios and Galleries; galleries on Performers, Tags and Studios; performers and studios on Tags; studios on Parent Studio; and collections on Studio and Tags. The text filters that can be empty (Details, Director, Code, Photographer, Aliases, URL and the like) offer **Has none** and **Has any** in the same way.
+
+### Leaving Things Out
+
+Every text filter has a condition beside it: **Contains** or **Excludes** (items whose text does not contain it, empty ones included). Hair color, eye color, ethnicity and breast type take **Equals** or **Not equals**. The pickers take **Has NONE**, or exclude single picks beside the ones you include; on Tags, so do Performers, Studio and Collections.
 
 ### Favorites and Yes / No / Any Filters
 
-Many filters are three-state selects: **Yes**, **No** and **Any** (the default, which filters nothing). They are Favorite Scenes, Favorite Performers, Favorite Studios and Favorite Tags on Scenes; Favorite Performers, Favorite Studios and Favorite Tags on Images and Galleries; Has a Favorite Tag on Performers; Has a Favorite Performer on Collections; and, on Scenes, Organized, Has Markers, Duplicated, Watched, In Progress and In any of my playlists. A favorites checkbox such as Favorite Galleries lists favorites only. **No** lists what **Yes** leaves out: **Favorite Performers: No** lists scenes with no favorite performer, scenes with no performers at all included. A filter saved before these had a **No** keeps meaning what it did.
+Many filters are three-state selects: **Yes**, **No** and **Any** (the default, which filters nothing). They are the list's own favorites on every list (Favorite Galleries: No lists the galleries you have not favorited); Favorite Performers, Favorite Studios and Favorite Tags on Scenes, Images and Galleries; Favorite Studios, Favorite Tags and Has a Favorite Performer on Collections; Has a Favorite Tag on Performers; and, on Scenes, Organized, Has Markers, Duplicated, Watched, In Progress and In any of my playlists. A favorites filter saved when it was a checkbox keeps meaning what it did. **No** lists what **Yes** leaves out: **Favorite Performers: No** lists scenes with no favorite performer, scenes with no performers at all included.
+
+Some of them look one level down or up, at what an item holds or belongs to:
+
+| List | Filter | Yes lists | No lists |
+| ---- | ------ | --------- | -------- |
+| Galleries | **Has a Favorite Image** | galleries holding an image you favorited | galleries holding none |
+| Galleries | **Has a Favorite Scene** | galleries linked to a scene you favorited | the rest |
+| Collections | **Has a Favorite Scene** | collections holding a scene you favorited | the rest |
+| Scenes | **In a Favorite Collection**, **In a Favorite Gallery** | scenes in one you favorited | scenes in none |
+| Images | **In a Favorite Gallery** | images in a gallery you favorited | images in none |
+
+**No** includes the items with nothing in them. A favorite you hid, or one deleted from Stash, does not count.
 
 On the Scenes list, **Favorite Tags** lists the scenes that have one of your favorite tags: tagged with it, tagged with one of its sub-tags, or carrying it by inheritance from a performer, studio or collection, as the Tags filter does. **Favorite Studios** includes the scenes of a favorite studio's sub-studios. Images and galleries follow the same rules (an image's tags include its gallery's). Only your own favorites count, and a favorite you hid no longer matches.
 
@@ -355,12 +371,12 @@ Filtering performers, collections, galleries or tags by a studio, a scene or ano
 Every list's **+ Filter** menu offers these filters, grouped in sections; the ones that take a picker also take **Has none / Has any** and include or exclude where described above.
 
 - **Scenes:** Title and Details Search; Performers, Studios, Tags, Performer Tags, Collections (with sub-collections), Galleries and Playlists; Rating, O Count, Duration; the favorites above; **In any of my playlists**; Scene, Created, Updated and Last Played dates; Resolution, Bitrate, Framerate, Orientation, Video and Audio Codec; Director, Path, URL, Code, Captions; Organized, Has Markers, Duplicated, Watched and In Progress; Play Duration, Play Count, Performer Count, Performer Age and Tag Count.
-- **Images:** Title, Details, Code, Photographer, Path and URL; Performers, Studios, Tags, Performer Tags and Galleries; Rating, O Count, Tag Count, Performer Count and Performer Age; the favorites; Organized; Resolution and Orientation; Image, Created and Updated dates.
-- **Galleries:** Title, Details, Code, Photographer, Path and URL; Performers, Studios, Tags and Performer Tags; Rating, Image Count, Tag Count, Performer Count and Performer Age; the favorites and Has Favorite Image; Organized; **Zip or Folder**; Gallery, Created and Updated dates.
+- **Images:** Title, Details, Code, Photographer, Path and URL; Performers, Studios, Tags, Performer Tags and Galleries; Rating, O Count, Tag Count, Performer Count and Performer Age; the favorites and In a Favorite Gallery; Organized; Resolution and Orientation; Image, Created and Updated dates.
+- **Galleries:** Title, Details, Code, Photographer, Path and URL; Performers, Studios, Tags and Performer Tags; Rating, Image Count, Tag Count, Performer Count and Performer Age; the favorites, Has a Favorite Image and Has a Favorite Scene; Organized; **Zip or Folder**; Gallery, Created and Updated dates.
 - **Performers:** Name, Disambiguation, Aliases, URL, StashDB ID and Details; Tags (with sub-tags), Studios (with sub-studios), Collections and **Appears With** (performers who share a scene with the ones you pick); Gender, hair and eye color, ethnicity, breast type, country, circumcised, measurements, tattoos, piercings; Age, Birth and Death Year, Career Length, Height, Weight, Penis Length; Birth, Death, Created and Updated dates; Scene, Image, Gallery, Marker, Tag and Play counts; Rating, O Count and the favorites.
 - **Studios:** Name, Details, Aliases, URL and StashDB ID; Tags, **Parent Studio** (with sub-studios); counts of scenes, children, tags, images, galleries, performers and collections; Rating, O Count, Play Count, dates and Favorite Studios.
 - **Tags:** Name, Description and Aliases; StashDB ID; Performers, Studio and Collections; **Parent Tags** and **Child Tags** (with sub-tags); counts of scenes, parents, children, images, galleries, performers, studios, collections and markers; Rating, O Count, Play Count, dates and Favorite Tags.
-- **Collections:** Name, Synopsis, Director, Aliases and URL; Performers, Studio (with sub-studios and Has none / Has any), Tags (with sub-tags); **Parent collection** and **Sub-collections** (with depth); Scene, Sub-collection, Parent Collection and Tag counts; Duration, Rating, O Count, Play Count and Has a Favorite Performer; Release, Created and Updated dates.
+- **Collections:** Name, Synopsis, Director, Aliases and URL; Performers, Studio (with sub-studios and Has none / Has any), Tags (with sub-tags); **Parent collection** and **Sub-collections** (with depth); Scene, Sub-collection, Parent Collection and Tag counts; Duration, Rating, O Count, Play Count, Favorite Collections, Has a Favorite Scene, Has a Favorite Performer, Favorite Studios and Favorite Tags; Release, Created and Updated dates.
 - **Clips:** see [Clips](clips.md).
 - **Recommended:** the Scenes filters, applied within your top 500 recommendations, with its own Views and default; see [Recommendations](recommendations.md#recommended-page).
 

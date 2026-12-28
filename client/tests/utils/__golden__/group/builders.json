@@ -1,6 +1,32 @@
 {
   "samples": [
     {
+      "label": "name: INCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "name: text",
       "state": {
         "name": "contract"
@@ -13,6 +39,56 @@
       }
     },
     {
+      "label": "synopsis: INCLUDES text",
+      "state": {
+        "synopsis": "contract",
+        "synopsisModifier": "INCLUDES"
+      },
+      "request": {
+        "synopsis": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "synopsis: EXCLUDES text",
+      "state": {
+        "synopsis": "contract",
+        "synopsisModifier": "EXCLUDES"
+      },
+      "request": {
+        "synopsis": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "synopsis: IS_NULL text",
+      "state": {
+        "synopsis": "contract",
+        "synopsisModifier": "IS_NULL"
+      },
+      "request": {
+        "synopsis": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "synopsis: NOT_NULL text",
+      "state": {
+        "synopsis": "contract",
+        "synopsisModifier": "NOT_NULL"
+      },
+      "request": {
+        "synopsis": {
+          "modifier": "NOT_NULL"
+        }
+      }
+    },
+    {
       "label": "synopsis: text",
       "state": {
         "synopsis": "contract"
@@ -21,6 +97,56 @@
         "synopsis": {
           "value": "contract",
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "director: INCLUDES text",
+      "state": {
+        "director": "contract",
+        "directorModifier": "INCLUDES"
+      },
+      "request": {
+        "director": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "director: EXCLUDES text",
+      "state": {
+        "director": "contract",
+        "directorModifier": "EXCLUDES"
+      },
+      "request": {
+        "director": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "director: IS_NULL text",
+      "state": {
+        "director": "contract",
+        "directorModifier": "IS_NULL"
+      },
+      "request": {
+        "director": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "director: NOT_NULL text",
+      "state": {
+        "director": "contract",
+        "directorModifier": "NOT_NULL"
+      },
+      "request": {
+        "director": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -1141,12 +1267,39 @@
       }
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "state": {
-        "favorite": true
+        "favorite": "true"
       },
       "request": {
         "favorite": true
+      }
+    },
+    {
+      "label": "favorite: false",
+      "state": {
+        "favorite": "false"
+      },
+      "request": {
+        "favorite": false
+      }
+    },
+    {
+      "label": "sceneFavorite: true",
+      "state": {
+        "sceneFavorite": "true"
+      },
+      "request": {
+        "scene_favorite": true
+      }
+    },
+    {
+      "label": "sceneFavorite: false",
+      "state": {
+        "sceneFavorite": "false"
+      },
+      "request": {
+        "scene_favorite": false
       }
     },
     {
@@ -2117,6 +2270,42 @@
       },
       "request": {
         "performer_favorite": false
+      }
+    },
+    {
+      "label": "studioFavorite: true",
+      "state": {
+        "studioFavorite": "true"
+      },
+      "request": {
+        "studio_favorite": true
+      }
+    },
+    {
+      "label": "studioFavorite: false",
+      "state": {
+        "studioFavorite": "false"
+      },
+      "request": {
+        "studio_favorite": false
+      }
+    },
+    {
+      "label": "tagFavorite: true",
+      "state": {
+        "tagFavorite": "true"
+      },
+      "request": {
+        "tag_favorite": true
+      }
+    },
+    {
+      "label": "tagFavorite: false",
+      "state": {
+        "tagFavorite": "false"
+      },
+      "request": {
+        "tag_favorite": false
       }
     },
     {

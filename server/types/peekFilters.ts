@@ -40,6 +40,8 @@ export type PeekSceneFilter = BaseSceneFilterType & {
   studio_favorite?: boolean;
   tag_favorite?: boolean;
   performer_favorite?: boolean;
+  group_favorite?: boolean;
+  gallery_favorite?: boolean;
   instance_id?: string;
 };
 
@@ -126,6 +128,7 @@ export type PeekGalleryFilter = BaseGalleryFilterType & {
   favorite?: boolean;
   instance_id?: string;
   hasFavoriteImage?: boolean;
+  scene_favorite?: boolean;
   scenes?: EntityRefFilter;
 };
 
@@ -138,6 +141,9 @@ export type PeekGroupFilter = Omit<BaseGroupFilterType, "containing_groups"> & {
   tags?: EntityRefFilter;
   studios?: EntityRefFilter;
   favorite?: boolean;
+  scene_favorite?: boolean;
+  studio_favorite?: boolean;
+  tag_favorite?: boolean;
   instance_id?: string;
   scenes?: EntityRefFilter;
   scene_count?: { value?: number; value2?: number; modifier?: string };

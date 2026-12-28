@@ -567,8 +567,8 @@ function textCriterion(
 /**
  * The choice a state value names: its text, or a boolean stored by a
  * checkbox (`true` is "true"). An unchecked box stored as `false` filtered
- * nothing, so on a row whose default sends nothing it is that default.
- * Nothing for an unknown value.
+ * nothing, so on a row whose default sends nothing it is that default. The
+ * checkbox's old "TRUE" reads as true. Nothing for an unknown value.
  */
 function choiceOf(
   field: ChoiceField,
@@ -580,7 +580,7 @@ function choiceOf(
     const fallback = named(field.defaultValue);
     if (fallback?.sends === undefined) return fallback;
   }
-  return named(typeof value === "boolean" ? String(value) : value);
+  return named(value === true || value === "TRUE" ? "true" : value);
 }
 
 /** A multi row's lone string as a one-element list; a list as it is; a blank as nothing */

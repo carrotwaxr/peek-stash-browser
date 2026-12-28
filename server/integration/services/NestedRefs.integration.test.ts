@@ -534,22 +534,28 @@ describeWithDb(
       });
 
       it("hasFavoriteImage counts only live images the viewer can see", async () => {
-        const { items } = await galleryQueryBuilder.execute({
-          ...listOptions(viewer1),
-          request: parsedListRequest("gallery", {
-            perPage: 50,
-            filter: {
-              hasFavoriteImage: true,
-              ids: idsOf(
-                [GP_RELATIONS, GP_FAV_DELETED, GP_FAV_VISIBLE].map(
-                  (id) => [id, A] as const
-                )
-              ),
-            },
-          }),
-        });
+        const listed = async (hasFavoriteImage: boolean) => {
+          const { items } = await galleryQueryBuilder.execute({
+            ...listOptions(viewer1),
+            request: parsedListRequest("gallery", {
+              perPage: 50,
+              filter: {
+                hasFavoriteImage,
+                ids: idsOf(
+                  [GP_RELATIONS, GP_FAV_DELETED, GP_FAV_VISIBLE].map(
+                    (id) => [id, A] as const
+                  )
+                ),
+              },
+            }),
+          });
+          return ids(items).sort();
+        };
 
-        expect(ids(items)).toEqual([GP_FAV_VISIBLE]);
+        expect(await listed(true)).toEqual([GP_FAV_VISIBLE]);
+        expect(await listed(false)).toEqual(
+          [GP_RELATIONS, GP_FAV_DELETED].sort()
+        );
       });
     });
 

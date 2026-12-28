@@ -319,10 +319,10 @@ describe("chip text", () => {
     expect(minimal.findPerformersMinimal).not.toHaveBeenCalled();
   });
 
-  it("a single-pick field names its pick without a condition", async () => {
+  it("a single-pick field names its condition and its pick", async () => {
     renderBar({ studioId: "10:a" }, { kind: "tag" });
 
-    expect(await edit("Studio: Brazzers")).toBeInTheDocument();
+    expect(await edit("Studio: any of Brazzers")).toBeInTheDocument();
   });
 
   it("Scenes' Studios, once a list, names its condition; a lone string stored before reads the same", async () => {

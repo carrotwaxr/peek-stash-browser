@@ -175,6 +175,9 @@ export const SCENE_FIELDS = {
   performer_favorite: bool(),
   studio_favorite: bool(),
   tag_favorite: bool(),
+  /** Scenes in (true) or in none (false) of the viewer's favourite collections, galleries */
+  group_favorite: bool(),
+  gallery_favorite: bool(),
   organized: bool(),
 } as const satisfies Record<string, FieldSpec>;
 
@@ -361,6 +364,11 @@ export const GROUP_FIELDS = {
   sub_groups: ref("group", { hierarchical: true }),
   /** A favourite performer of the viewer's in one of its visible scenes */
   performer_favorite: bool(),
+  /** Collections holding (true) or not (false) one of the viewer's favourite scenes */
+  scene_favorite: bool(),
+  /** The collection's own studio (or a parent of it) or tag (or a parent of it) */
+  studio_favorite: bool(),
+  tag_favorite: bool(),
   rating100: nullableNum(),
   /** The viewer's O count and plays, summed over its visible scenes */
   o_counter: num(),
@@ -412,8 +420,10 @@ export const GALLERY_FIELDS = {
   created_at: date(),
   updated_at: date(),
   favorite: bool(),
-  /** Galleries with at least one image the user favorited */
+  /** Galleries holding (true) or not (false) one of the viewer's favourite images */
   hasFavoriteImage: bool(),
+  /** Galleries linked (true) or not (false) to one of the viewer's favourite scenes */
+  scene_favorite: bool(),
   /**
    * Galleries with (true) or without (false) one of the viewer's favourite
    * performers, studios (or a sub-studio of one) or tags (or a sub-tag of
@@ -477,6 +487,8 @@ export const IMAGE_FIELDS = {
   performer_favorite: bool(),
   studio_favorite: bool(),
   tag_favorite: bool(),
+  /** Images in (true) or in none (false) of the viewer's favourite galleries */
+  gallery_favorite: bool(),
   /**
    * Images with a performer holding these tags (with a depth, their
    * descendants too); only live performers and tags the viewer can see count

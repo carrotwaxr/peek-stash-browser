@@ -14,6 +14,13 @@ const TEXT_OR_PRESENCE = [
   "NOT_NULL",
 ] as const;
 
+/** Yes, No or Any: Any sends nothing */
+const YES_NO_ANY = [
+  { value: "any", label: "Any", sends: undefined },
+  { value: "true", label: "Yes", sends: true },
+  { value: "false", label: "No", sends: false },
+] as const;
+
 export const STUDIO_PANEL = [
   // Common
   {
@@ -23,6 +30,8 @@ export const STUDIO_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search name...",
+    modifierKey: "nameModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "details",
@@ -31,6 +40,8 @@ export const STUDIO_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search details...",
+    modifierKey: "detailsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "tagIds",
@@ -91,8 +102,9 @@ export const STUDIO_PANEL = [
     field: "favorite",
     label: "Favorite Studios",
     group: "common",
-    editor: "toggle",
-    placeholder: "Favorites Only",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
 
   // Entities

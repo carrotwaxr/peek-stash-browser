@@ -13,7 +13,19 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search name...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        }
+      ],
+      "modifierKey": "nameModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "tagIds",
@@ -175,9 +187,23 @@
     {
       "key": "favorite",
       "label": "Favorite Performers",
-      "type": "checkbox",
-      "defaultValue": false,
-      "placeholder": "Favorites Only"
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "any",
+          "label": "Any"
+        },
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        }
+      ],
+      "noBlank": true
     },
     {
       "type": "section-header",
@@ -395,7 +421,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any hair color"
+      "placeholder": "Any hair color",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "hairColorModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "eyeColor",
@@ -428,7 +466,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any eye color"
+      "placeholder": "Any eye color",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "eyeColorModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "ethnicity",
@@ -469,7 +519,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any ethnicity"
+      "placeholder": "Any ethnicity",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "ethnicityModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "fakeTits",
@@ -486,7 +548,19 @@
           "label": "Natural"
         }
       ],
-      "placeholder": "Any"
+      "placeholder": "Any",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "fakeTitsModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "country",
@@ -494,7 +568,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. US",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "countryModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "circumcised",
@@ -519,7 +613,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. 34-24-34",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "measurementsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "tattoos",
@@ -527,7 +641,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search tattoos...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "tattoosModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "piercings",
@@ -535,7 +669,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search piercings...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "piercingsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "height",
@@ -662,7 +816,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search disambiguation...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "disambiguationModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "aliases",
@@ -750,7 +924,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search details...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "detailsModifier",
+      "defaultModifier": "INCLUDES"
     }
   ],
   "imperialOptions": [
@@ -767,7 +961,19 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search name...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        }
+      ],
+      "modifierKey": "nameModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "tagIds",
@@ -929,9 +1135,23 @@
     {
       "key": "favorite",
       "label": "Favorite Performers",
-      "type": "checkbox",
-      "defaultValue": false,
-      "placeholder": "Favorites Only"
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "any",
+          "label": "Any"
+        },
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        }
+      ],
+      "noBlank": true
     },
     {
       "type": "section-header",
@@ -1149,7 +1369,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any hair color"
+      "placeholder": "Any hair color",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "hairColorModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "eyeColor",
@@ -1182,7 +1414,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any eye color"
+      "placeholder": "Any eye color",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "eyeColorModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "ethnicity",
@@ -1223,7 +1467,19 @@
           "label": "Other"
         }
       ],
-      "placeholder": "Any ethnicity"
+      "placeholder": "Any ethnicity",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "ethnicityModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "fakeTits",
@@ -1240,7 +1496,19 @@
           "label": "Natural"
         }
       ],
-      "placeholder": "Any"
+      "placeholder": "Any",
+      "modifierOptions": [
+        {
+          "value": "EQUALS",
+          "label": "Equals"
+        },
+        {
+          "value": "NOT_EQUALS",
+          "label": "Not Equals"
+        }
+      ],
+      "modifierKey": "fakeTitsModifier",
+      "defaultModifier": "EQUALS"
     },
     {
       "key": "country",
@@ -1248,7 +1516,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. US",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "countryModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "circumcised",
@@ -1273,7 +1561,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "e.g. 34-24-34",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "measurementsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "tattoos",
@@ -1281,7 +1589,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search tattoos...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "tattoosModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "piercings",
@@ -1289,7 +1617,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search piercings...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "piercingsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "height",
@@ -1419,7 +1767,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search disambiguation...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "disambiguationModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "aliases",
@@ -1507,7 +1875,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search details...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "detailsModifier",
+      "defaultModifier": "INCLUDES"
     }
   ],
   "locks": [
@@ -1521,7 +1909,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "name"
+        "name",
+        "nameModifier"
       ],
       "removedOptions": [
         "text:name"
@@ -1647,7 +2036,7 @@
         "favorite"
       ],
       "removedOptions": [
-        "checkbox:favorite"
+        "select:favorite"
       ],
       "optionCountAfter": 45
     },
@@ -1853,7 +2242,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "hairColor"
+        "hairColor",
+        "hairColorModifier"
       ],
       "removedOptions": [
         "select:hairColor"
@@ -1870,7 +2260,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "eyeColor"
+        "eyeColor",
+        "eyeColorModifier"
       ],
       "removedOptions": [
         "select:eyeColor"
@@ -1887,7 +2278,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "ethnicity"
+        "ethnicity",
+        "ethnicityModifier"
       ],
       "removedOptions": [
         "select:ethnicity"
@@ -1904,7 +2296,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "fakeTits"
+        "fakeTits",
+        "fakeTitsModifier"
       ],
       "removedOptions": [
         "select:fakeTits"
@@ -1921,7 +2314,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "country"
+        "country",
+        "countryModifier"
       ],
       "removedOptions": [
         "text:country"
@@ -1955,7 +2349,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "measurements"
+        "measurements",
+        "measurementsModifier"
       ],
       "removedOptions": [
         "text:measurements"
@@ -1972,7 +2367,8 @@
         "tattoos"
       ],
       "removedStateKeys": [
-        "tattoos"
+        "tattoos",
+        "tattoosModifier"
       ],
       "removedOptions": [
         "text:tattoos"
@@ -1989,7 +2385,8 @@
         "piercings"
       ],
       "removedStateKeys": [
-        "piercings"
+        "piercings",
+        "piercingsModifier"
       ],
       "removedOptions": [
         "text:piercings"
@@ -2145,7 +2542,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "disambiguation"
+        "disambiguation",
+        "disambiguationModifier"
       ],
       "removedOptions": [
         "text:disambiguation"
@@ -2216,7 +2614,8 @@
         "performer_filter"
       ],
       "removedStateKeys": [
-        "details"
+        "details",
+        "detailsModifier"
       ],
       "removedOptions": [
         "text:details"

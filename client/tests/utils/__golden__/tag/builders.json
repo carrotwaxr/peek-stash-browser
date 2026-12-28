@@ -1,6 +1,32 @@
 {
   "samples": [
     {
+      "label": "name: INCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "name: text",
       "state": {
         "name": "contract"
@@ -9,6 +35,56 @@
         "name": {
           "value": "contract",
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "description: INCLUDES text",
+      "state": {
+        "description": "contract",
+        "descriptionModifier": "INCLUDES"
+      },
+      "request": {
+        "description": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "description: EXCLUDES text",
+      "state": {
+        "description": "contract",
+        "descriptionModifier": "EXCLUDES"
+      },
+      "request": {
+        "description": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "description: IS_NULL text",
+      "state": {
+        "description": "contract",
+        "descriptionModifier": "IS_NULL"
+      },
+      "request": {
+        "description": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "description: NOT_NULL text",
+      "state": {
+        "description": "contract",
+        "descriptionModifier": "NOT_NULL"
+      },
+      "request": {
+        "description": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -334,12 +410,129 @@
       }
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "state": {
-        "favorite": true
+        "favorite": "true"
       },
       "request": {
         "favorite": true
+      }
+    },
+    {
+      "label": "favorite: false",
+      "state": {
+        "favorite": "false"
+      },
+      "request": {
+        "favorite": false
+      }
+    },
+    {
+      "label": "performerIds: INCLUDES_ALL one id",
+      "state": {
+        "performerIds": [
+          "1:inst-a"
+        ],
+        "performerIdsModifier": "INCLUDES_ALL"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a"
+          ],
+          "modifier": "INCLUDES_ALL"
+        }
+      }
+    },
+    {
+      "label": "performerIds: INCLUDES_ALL two ids",
+      "state": {
+        "performerIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "performerIdsModifier": "INCLUDES_ALL"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a",
+            "2:inst-b"
+          ],
+          "modifier": "INCLUDES_ALL"
+        }
+      }
+    },
+    {
+      "label": "performerIds: INCLUDES one id",
+      "state": {
+        "performerIds": [
+          "1:inst-a"
+        ],
+        "performerIdsModifier": "INCLUDES"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a"
+          ],
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "performerIds: INCLUDES two ids",
+      "state": {
+        "performerIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "performerIdsModifier": "INCLUDES"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a",
+            "2:inst-b"
+          ],
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "performerIds: EXCLUDES one id",
+      "state": {
+        "performerIds": [
+          "1:inst-a"
+        ],
+        "performerIdsModifier": "EXCLUDES"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a"
+          ],
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "performerIds: EXCLUDES two ids",
+      "state": {
+        "performerIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "performerIdsModifier": "EXCLUDES"
+      },
+      "request": {
+        "performers": {
+          "value": [
+            "1:inst-a",
+            "2:inst-b"
+          ],
+          "modifier": "EXCLUDES"
+        }
       }
     },
     {
@@ -377,6 +570,36 @@
       }
     },
     {
+      "label": "studioId: INCLUDES one id",
+      "state": {
+        "studioId": "1:inst-a",
+        "studioIdModifier": "INCLUDES"
+      },
+      "request": {
+        "studios": {
+          "value": [
+            "1:inst-a"
+          ],
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "studioId: EXCLUDES one id",
+      "state": {
+        "studioId": "1:inst-a",
+        "studioIdModifier": "EXCLUDES"
+      },
+      "request": {
+        "studios": {
+          "value": [
+            "1:inst-a"
+          ],
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "studioId: one id",
       "state": {
         "studioId": "1:inst-a"
@@ -387,6 +610,126 @@
             "1:inst-a"
           ],
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "groupIds: INCLUDES_ALL one id",
+      "state": {
+        "groupIds": [
+          "1:inst-a"
+        ],
+        "groupIdsModifier": "INCLUDES_ALL"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a"
+            ],
+            "modifier": "INCLUDES_ALL"
+          }
+        }
+      }
+    },
+    {
+      "label": "groupIds: INCLUDES_ALL two ids",
+      "state": {
+        "groupIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "groupIdsModifier": "INCLUDES_ALL"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a",
+              "2:inst-b"
+            ],
+            "modifier": "INCLUDES_ALL"
+          }
+        }
+      }
+    },
+    {
+      "label": "groupIds: INCLUDES one id",
+      "state": {
+        "groupIds": [
+          "1:inst-a"
+        ],
+        "groupIdsModifier": "INCLUDES"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a"
+            ],
+            "modifier": "INCLUDES"
+          }
+        }
+      }
+    },
+    {
+      "label": "groupIds: INCLUDES two ids",
+      "state": {
+        "groupIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "groupIdsModifier": "INCLUDES"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a",
+              "2:inst-b"
+            ],
+            "modifier": "INCLUDES"
+          }
+        }
+      }
+    },
+    {
+      "label": "groupIds: EXCLUDES one id",
+      "state": {
+        "groupIds": [
+          "1:inst-a"
+        ],
+        "groupIdsModifier": "EXCLUDES"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a"
+            ],
+            "modifier": "EXCLUDES"
+          }
+        }
+      }
+    },
+    {
+      "label": "groupIds: EXCLUDES two ids",
+      "state": {
+        "groupIds": [
+          "1:inst-a",
+          "2:inst-b"
+        ],
+        "groupIdsModifier": "EXCLUDES"
+      },
+      "request": {
+        "scenes_filter": {
+          "groups": {
+            "value": [
+              "1:inst-a",
+              "2:inst-b"
+            ],
+            "modifier": "EXCLUDES"
+          }
         }
       }
     },
