@@ -24,6 +24,14 @@ const YES_NO_ANY = [
   { value: "any", label: "Any", sends: undefined },
 ] as const;
 
+/** A text box's condition select: contains or not, or has none or any */
+const TEXT_OR_PRESENCE = [
+  "INCLUDES",
+  "EXCLUDES",
+  "IS_NULL",
+  "NOT_NULL",
+] as const;
+
 export const GALLERY_PANEL = [
   // Common
   {
@@ -33,6 +41,8 @@ export const GALLERY_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search title...",
+    modifierKey: "titleModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "performerIds",
@@ -117,16 +127,27 @@ export const GALLERY_PANEL = [
     field: "favorite",
     label: "Favorite Galleries",
     group: "common",
-    editor: "toggle",
-    placeholder: "Favorites Only",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
   {
     key: "hasFavoriteImage",
     field: "hasFavoriteImage",
-    label: "Has Favorite Image",
+    label: "Has a Favorite Image",
     group: "common",
-    editor: "toggle",
-    placeholder: "Has at least one favorited image",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
+  },
+  {
+    key: "sceneFavorite",
+    field: "scene_favorite",
+    label: "Has a Favorite Scene",
+    group: "common",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
   {
     key: "organized",
@@ -202,6 +223,8 @@ export const GALLERY_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search details...",
+    modifierKey: "detailsModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "code",
@@ -210,6 +233,8 @@ export const GALLERY_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search code...",
+    modifierKey: "codeModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "photographer",
@@ -218,6 +243,8 @@ export const GALLERY_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search photographer...",
+    modifierKey: "photographerModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "path",
@@ -236,6 +263,8 @@ export const GALLERY_PANEL = [
     group: "other",
     editor: "text",
     placeholder: "Search URLs...",
+    modifierKey: "urlModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "performerFavorite",

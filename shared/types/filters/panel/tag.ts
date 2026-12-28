@@ -3,7 +3,7 @@
 import type { TAG_FIELDS } from "../fields.js";
 import {
   HAS_MODIFIERS,
-  INCLUDES_ONLY,
+  HAS_ONE_MODIFIERS,
   type PanelField,
   RATING_DISPLAY,
 } from "./types.js";
@@ -16,6 +16,13 @@ const TEXT_OR_PRESENCE = [
   "NOT_NULL",
 ] as const;
 
+/** Yes, No or Any: Any sends nothing */
+const YES_NO_ANY = [
+  { value: "any", label: "Any", sends: undefined },
+  { value: "true", label: "Yes", sends: true },
+  { value: "false", label: "No", sends: false },
+] as const;
+
 export const TAG_PANEL = [
   // Common
   {
@@ -25,6 +32,8 @@ export const TAG_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search name...",
+    modifierKey: "nameModifier",
+    modifiers: ["INCLUDES", "EXCLUDES"],
   },
   {
     key: "description",
@@ -33,6 +42,8 @@ export const TAG_PANEL = [
     group: "common",
     editor: "text",
     placeholder: "Search description...",
+    modifierKey: "descriptionModifier",
+    modifiers: TEXT_OR_PRESENCE,
   },
   {
     key: "rating",
@@ -75,8 +86,9 @@ export const TAG_PANEL = [
     field: "favorite",
     label: "Favorite Tags",
     group: "common",
-    editor: "toggle",
-    placeholder: "Favorites Only",
+    editor: "choice",
+    choices: YES_NO_ANY,
+    defaultValue: "any",
   },
 
   // Entities
@@ -88,7 +100,10 @@ export const TAG_PANEL = [
     editor: "ref",
     multi: true,
     placeholder: "Select performers...",
-    modifiers: INCLUDES_ONLY,
+    modifiers: HAS_MODIFIERS,
+    modifierKey: "performerIdsModifier",
+    defaultModifier: "INCLUDES",
+    modifierLabels: "has",
     excludeKey: "performerIdsExclude",
   },
   {
@@ -99,7 +114,10 @@ export const TAG_PANEL = [
     editor: "ref",
     multi: false,
     placeholder: "Select studio...",
-    modifiers: INCLUDES_ONLY,
+    modifiers: HAS_ONE_MODIFIERS,
+    modifierKey: "studioIdModifier",
+    defaultModifier: "INCLUDES",
+    modifierLabels: "has",
   },
   {
     key: "groupIds",
@@ -109,7 +127,10 @@ export const TAG_PANEL = [
     editor: "ref",
     multi: true,
     placeholder: "Select collections...",
-    modifiers: INCLUDES_ONLY,
+    modifiers: HAS_MODIFIERS,
+    modifierKey: "groupIdsModifier",
+    defaultModifier: "INCLUDES",
+    modifierLabels: "has",
   },
   {
     // The tags directly under these, or at any depth

@@ -26,6 +26,7 @@ import { type EntityRef, entityKey } from "../utils/entityRef.js";
 import { toProxyUrl } from "../utils/proxyUrl.js";
 import {
   type ColumnTarget,
+  type FavoriteMemberSpec,
   type FilterClause,
   type JunctionTarget,
   type PerformerAgeSource,
@@ -34,6 +35,7 @@ import {
   buildInstantFilter,
   buildNumericFilter,
   buildTextFilter,
+  favoriteMemberClause,
   imageNameSql,
   noClause,
   orientationClause,
@@ -161,6 +163,18 @@ const IMAGE_PERFORMER_AGE: PerformerAgeSource = {
   item: { id: "i.id", instance: "i.stashInstanceId", date: "+i.date" },
 };
 
+/** An image's galleries the viewer favourited */
+const IMAGE_FAVORITE_GALLERIES: FavoriteMemberSpec = {
+  alias: "i",
+  junction: "ImageGallery",
+  parentKey: ["imageId", "imageInstanceId"],
+  memberKey: ["galleryId", "galleryInstanceId"],
+  table: "StashGallery",
+  entityType: "gallery",
+  ratingTable: "GalleryRating",
+  ratingIdCol: "galleryId",
+};
+
 /**
  * The sorts a page walks an index for (StashImage_browse_idx and
  * StashImage_browse_titleSort_idx), stopping at the page
@@ -269,6 +283,13 @@ class ImageQueryBuilder extends EntityQueryBuilder<
     performer_favorite: (on, ctx) => this.favoriteClause("performer", on, ctx),
     studio_favorite: (on, ctx) => this.favoriteClause("studio", on, ctx),
     tag_favorite: (on, ctx) => this.favoriteClause("tag", on, ctx),
+    gallery_favorite: (on, ctx) =>
+      favoriteMemberClause(
+        IMAGE_FAVORITE_GALLERIES,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
 
     // Text; the URL is matched one element of the list at a time
     title: (c) => buildTextFilter(c, imageNameSql("i")),

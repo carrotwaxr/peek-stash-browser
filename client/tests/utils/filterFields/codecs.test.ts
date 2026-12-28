@@ -56,7 +56,7 @@ describe("codecs", () => {
     ).toEqual(["resolution", "resolutionModifier"]);
     expect(
       codecOf(field("scene", "title")).keys(field("scene", "title"))
-    ).toEqual(["title"]);
+    ).toEqual(["title", "titleModifier"]);
   });
 
   it("every row's keys are the panel's UI key and companions", () => {

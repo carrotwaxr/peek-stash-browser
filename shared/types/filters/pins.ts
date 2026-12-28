@@ -30,7 +30,7 @@ export type FilterPins = Readonly<Record<ListKind, ListPins>>;
 const FAVORITES: PinnedFilter = {
   id: "default-favorites",
   key: "favorite",
-  state: { favorite: true },
+  state: { favorite: "true" },
   label: "Favorites",
 };
 
@@ -45,13 +45,7 @@ export const DEFAULT_PINNED_FILTERS: Readonly<
       state: { watched: "false" },
       label: "Unwatched",
     },
-    {
-      id: "default-favorites",
-      key: "favorite",
-      // a scene's favorite row is a three-state choice
-      state: { favorite: "true" },
-      label: "Favorites",
-    },
+    FAVORITES,
   ],
   performer: [FAVORITES],
   studio: [FAVORITES],

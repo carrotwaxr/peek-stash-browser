@@ -1,6 +1,7 @@
 {
   "ownedKeys": [
     "name",
+    "nameModifier",
     "name_min",
     "name_max",
     "name_start",
@@ -112,26 +113,31 @@
     "updatedAt_start",
     "updatedAt_end",
     "hairColor",
+    "hairColorModifier",
     "hairColor_min",
     "hairColor_max",
     "hairColor_start",
     "hairColor_end",
     "eyeColor",
+    "eyeColorModifier",
     "eyeColor_min",
     "eyeColor_max",
     "eyeColor_start",
     "eyeColor_end",
     "ethnicity",
+    "ethnicityModifier",
     "ethnicity_min",
     "ethnicity_max",
     "ethnicity_start",
     "ethnicity_end",
     "fakeTits",
+    "fakeTitsModifier",
     "fakeTits_min",
     "fakeTits_max",
     "fakeTits_start",
     "fakeTits_end",
     "country",
+    "countryModifier",
     "country_min",
     "country_max",
     "country_start",
@@ -142,16 +148,19 @@
     "circumcised_start",
     "circumcised_end",
     "measurements",
+    "measurementsModifier",
     "measurements_min",
     "measurements_max",
     "measurements_start",
     "measurements_end",
     "tattoos",
+    "tattoosModifier",
     "tattoos_min",
     "tattoos_max",
     "tattoos_start",
     "tattoos_end",
     "piercings",
+    "piercingsModifier",
     "piercings_min",
     "piercings_max",
     "piercings_start",
@@ -200,6 +209,7 @@
     "markerCount_start",
     "markerCount_end",
     "disambiguation",
+    "disambiguationModifier",
     "disambiguation_min",
     "disambiguation_max",
     "disambiguation_start",
@@ -223,6 +233,7 @@
     "stashId_start",
     "stashId_end",
     "details",
+    "detailsModifier",
     "details_min",
     "details_max",
     "details_start",
@@ -241,6 +252,24 @@
     "savedView"
   ],
   "roundTrip": [
+    {
+      "label": "name: INCLUDES text",
+      "params": "name=contract&nameModifier=INCLUDES",
+      "parsed": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "params": "name=contract&nameModifier=EXCLUDES",
+      "parsed": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
     {
       "label": "name: text",
       "params": "name=contract",
@@ -933,10 +962,18 @@
       "lossless": true
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "params": "favorite=true",
       "parsed": {
-        "favorite": true
+        "favorite": "true"
+      },
+      "lossless": true
+    },
+    {
+      "label": "favorite: false",
+      "params": "favorite=false",
+      "parsed": {
+        "favorite": "false"
       },
       "lossless": true
     },
@@ -1636,6 +1673,168 @@
       "lossless": true
     },
     {
+      "label": "hairColor: EQUALS BLONDE",
+      "params": "hairColor=BLONDE&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS BRUNETTE",
+      "params": "hairColor=BRUNETTE&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS BLACK",
+      "params": "hairColor=BLACK&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS RED",
+      "params": "hairColor=RED&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "RED",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS AUBURN",
+      "params": "hairColor=AUBURN&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS GREY",
+      "params": "hairColor=GREY&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "GREY",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS BALD",
+      "params": "hairColor=BALD&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "BALD",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS VARIOUS",
+      "params": "hairColor=VARIOUS&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: EQUALS OTHER",
+      "params": "hairColor=OTHER&hairColorModifier=EQUALS",
+      "parsed": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLONDE",
+      "params": "hairColor=BLONDE&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BRUNETTE",
+      "params": "hairColor=BRUNETTE&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLACK",
+      "params": "hairColor=BLACK&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS RED",
+      "params": "hairColor=RED&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "RED",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS AUBURN",
+      "params": "hairColor=AUBURN&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS GREY",
+      "params": "hairColor=GREY&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "GREY",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BALD",
+      "params": "hairColor=BALD&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "BALD",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS VARIOUS",
+      "params": "hairColor=VARIOUS&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS OTHER",
+      "params": "hairColor=OTHER&hairColorModifier=NOT_EQUALS",
+      "parsed": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
       "label": "hairColor: BLONDE",
       "params": "hairColor=BLONDE",
       "parsed": {
@@ -1708,6 +1907,114 @@
       "lossless": true
     },
     {
+      "label": "eyeColor: EQUALS BROWN",
+      "params": "eyeColor=BROWN&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: EQUALS BLUE",
+      "params": "eyeColor=BLUE&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: EQUALS GREEN",
+      "params": "eyeColor=GREEN&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: EQUALS GREY",
+      "params": "eyeColor=GREY&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: EQUALS HAZEL",
+      "params": "eyeColor=HAZEL&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: EQUALS OTHER",
+      "params": "eyeColor=OTHER&eyeColorModifier=EQUALS",
+      "parsed": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BROWN",
+      "params": "eyeColor=BROWN&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BLUE",
+      "params": "eyeColor=BLUE&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREEN",
+      "params": "eyeColor=GREEN&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREY",
+      "params": "eyeColor=GREY&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS HAZEL",
+      "params": "eyeColor=HAZEL&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS OTHER",
+      "params": "eyeColor=OTHER&eyeColorModifier=NOT_EQUALS",
+      "parsed": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
       "label": "eyeColor: BROWN",
       "params": "eyeColor=BROWN",
       "parsed": {
@@ -1752,6 +2059,150 @@
       "params": "eyeColor=OTHER",
       "parsed": {
         "eyeColor": "OTHER"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS CAUCASIAN",
+      "params": "ethnicity=CAUCASIAN&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS BLACK",
+      "params": "ethnicity=BLACK&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS ASIAN",
+      "params": "ethnicity=ASIAN&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS INDIAN",
+      "params": "ethnicity=INDIAN&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS LATIN",
+      "params": "ethnicity=LATIN&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS MIDDLE_EASTERN",
+      "params": "ethnicity=MIDDLE_EASTERN&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS MIXED",
+      "params": "ethnicity=MIXED&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: EQUALS OTHER",
+      "params": "ethnicity=OTHER&ethnicityModifier=EQUALS",
+      "parsed": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS CAUCASIAN",
+      "params": "ethnicity=CAUCASIAN&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS BLACK",
+      "params": "ethnicity=BLACK&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS ASIAN",
+      "params": "ethnicity=ASIAN&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS INDIAN",
+      "params": "ethnicity=INDIAN&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS LATIN",
+      "params": "ethnicity=LATIN&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIDDLE_EASTERN",
+      "params": "ethnicity=MIDDLE_EASTERN&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIXED",
+      "params": "ethnicity=MIXED&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS OTHER",
+      "params": "ethnicity=OTHER&ethnicityModifier=NOT_EQUALS",
+      "parsed": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "NOT_EQUALS"
       },
       "lossless": true
     },
@@ -1820,6 +2271,42 @@
       "lossless": true
     },
     {
+      "label": "fakeTits: EQUALS Fake",
+      "params": "fakeTits=Fake&fakeTitsModifier=EQUALS",
+      "parsed": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "fakeTits: EQUALS Natural",
+      "params": "fakeTits=Natural&fakeTitsModifier=EQUALS",
+      "parsed": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Fake",
+      "params": "fakeTits=Fake&fakeTitsModifier=NOT_EQUALS",
+      "parsed": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Natural",
+      "params": "fakeTits=Natural&fakeTitsModifier=NOT_EQUALS",
+      "parsed": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "lossless": true
+    },
+    {
       "label": "fakeTits: Fake",
       "params": "fakeTits=Fake",
       "parsed": {
@@ -1834,6 +2321,40 @@
         "fakeTits": "Natural"
       },
       "lossless": true
+    },
+    {
+      "label": "country: INCLUDES text",
+      "params": "country=contract&countryModifier=INCLUDES",
+      "parsed": {
+        "country": "contract",
+        "countryModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "country: EXCLUDES text",
+      "params": "country=contract&countryModifier=EXCLUDES",
+      "parsed": {
+        "country": "contract",
+        "countryModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "country: IS_NULL text",
+      "params": "countryModifier=IS_NULL",
+      "parsed": {
+        "countryModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "country: NOT_NULL text",
+      "params": "countryModifier=NOT_NULL",
+      "parsed": {
+        "countryModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "country: text",
@@ -1860,6 +2381,40 @@
       "lossless": true
     },
     {
+      "label": "measurements: INCLUDES text",
+      "params": "measurements=contract&measurementsModifier=INCLUDES",
+      "parsed": {
+        "measurements": "contract",
+        "measurementsModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "measurements: EXCLUDES text",
+      "params": "measurements=contract&measurementsModifier=EXCLUDES",
+      "parsed": {
+        "measurements": "contract",
+        "measurementsModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "measurements: IS_NULL text",
+      "params": "measurementsModifier=IS_NULL",
+      "parsed": {
+        "measurementsModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "measurements: NOT_NULL text",
+      "params": "measurementsModifier=NOT_NULL",
+      "parsed": {
+        "measurementsModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "measurements: text",
       "params": "measurements=contract",
       "parsed": {
@@ -1868,12 +2423,80 @@
       "lossless": true
     },
     {
+      "label": "tattoos: INCLUDES text",
+      "params": "tattoos=contract&tattoosModifier=INCLUDES",
+      "parsed": {
+        "tattoos": "contract",
+        "tattoosModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "tattoos: EXCLUDES text",
+      "params": "tattoos=contract&tattoosModifier=EXCLUDES",
+      "parsed": {
+        "tattoos": "contract",
+        "tattoosModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "tattoos: IS_NULL text",
+      "params": "tattoosModifier=IS_NULL",
+      "parsed": {
+        "tattoosModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "tattoos: NOT_NULL text",
+      "params": "tattoosModifier=NOT_NULL",
+      "parsed": {
+        "tattoosModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "tattoos: text",
       "params": "tattoos=contract",
       "parsed": {
         "tattoos": "contract"
       },
       "lossless": true
+    },
+    {
+      "label": "piercings: INCLUDES text",
+      "params": "piercings=contract&piercingsModifier=INCLUDES",
+      "parsed": {
+        "piercings": "contract",
+        "piercingsModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "piercings: EXCLUDES text",
+      "params": "piercings=contract&piercingsModifier=EXCLUDES",
+      "parsed": {
+        "piercings": "contract",
+        "piercingsModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "piercings: IS_NULL text",
+      "params": "piercingsModifier=IS_NULL",
+      "parsed": {
+        "piercingsModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "piercings: NOT_NULL text",
+      "params": "piercingsModifier=NOT_NULL",
+      "parsed": {
+        "piercingsModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "piercings: text",
@@ -2369,6 +2992,40 @@
       "lossless": true
     },
     {
+      "label": "disambiguation: INCLUDES text",
+      "params": "disambiguation=contract&disambiguationModifier=INCLUDES",
+      "parsed": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "disambiguation: EXCLUDES text",
+      "params": "disambiguation=contract&disambiguationModifier=EXCLUDES",
+      "parsed": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "disambiguation: IS_NULL text",
+      "params": "disambiguationModifier=IS_NULL",
+      "parsed": {
+        "disambiguationModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "disambiguation: NOT_NULL text",
+      "params": "disambiguationModifier=NOT_NULL",
+      "parsed": {
+        "disambiguationModifier": "NOT_NULL"
+      },
+      "lossless": false
+    },
+    {
       "label": "disambiguation: text",
       "params": "disambiguation=contract",
       "parsed": {
@@ -2492,6 +3149,40 @@
         "stashId": "contract"
       },
       "lossless": true
+    },
+    {
+      "label": "details: INCLUDES text",
+      "params": "details=contract&detailsModifier=INCLUDES",
+      "parsed": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "params": "details=contract&detailsModifier=EXCLUDES",
+      "parsed": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "lossless": true
+    },
+    {
+      "label": "details: IS_NULL text",
+      "params": "detailsModifier=IS_NULL",
+      "parsed": {
+        "detailsModifier": "IS_NULL"
+      },
+      "lossless": false
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "params": "detailsModifier=NOT_NULL",
+      "parsed": {
+        "detailsModifier": "NOT_NULL"
+      },
+      "lossless": false
     },
     {
       "label": "details: text",
@@ -2835,6 +3526,24 @@
     }
   ],
   "listParams": [
+    {
+      "label": "name: INCLUDES text",
+      "written": "instance=inst-a&tab=x&name=contract&nameModifier=INCLUDES",
+      "filters": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&name=contract&nameModifier=EXCLUDES",
+      "filters": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
     {
       "label": "name: text",
       "written": "instance=inst-a&tab=x&name=contract",
@@ -3527,10 +4236,18 @@
       "hasFilters": true
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "written": "instance=inst-a&tab=x&favorite=true",
       "filters": {
-        "favorite": true
+        "favorite": "true"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "favorite: false",
+      "written": "instance=inst-a&tab=x&favorite=false",
+      "filters": {
+        "favorite": "false"
       },
       "hasFilters": true
     },
@@ -4230,6 +4947,168 @@
       "hasFilters": true
     },
     {
+      "label": "hairColor: EQUALS BLONDE",
+      "written": "instance=inst-a&tab=x&hairColor=BLONDE&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS BRUNETTE",
+      "written": "instance=inst-a&tab=x&hairColor=BRUNETTE&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS BLACK",
+      "written": "instance=inst-a&tab=x&hairColor=BLACK&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS RED",
+      "written": "instance=inst-a&tab=x&hairColor=RED&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "RED",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS AUBURN",
+      "written": "instance=inst-a&tab=x&hairColor=AUBURN&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS GREY",
+      "written": "instance=inst-a&tab=x&hairColor=GREY&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "GREY",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS BALD",
+      "written": "instance=inst-a&tab=x&hairColor=BALD&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "BALD",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS VARIOUS",
+      "written": "instance=inst-a&tab=x&hairColor=VARIOUS&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&hairColor=OTHER&hairColorModifier=EQUALS",
+      "filters": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLONDE",
+      "written": "instance=inst-a&tab=x&hairColor=BLONDE&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "BLONDE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BRUNETTE",
+      "written": "instance=inst-a&tab=x&hairColor=BRUNETTE&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "BRUNETTE",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BLACK",
+      "written": "instance=inst-a&tab=x&hairColor=BLACK&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "BLACK",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS RED",
+      "written": "instance=inst-a&tab=x&hairColor=RED&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "RED",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS AUBURN",
+      "written": "instance=inst-a&tab=x&hairColor=AUBURN&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "AUBURN",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS GREY",
+      "written": "instance=inst-a&tab=x&hairColor=GREY&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "GREY",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS BALD",
+      "written": "instance=inst-a&tab=x&hairColor=BALD&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "BALD",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS VARIOUS",
+      "written": "instance=inst-a&tab=x&hairColor=VARIOUS&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "VARIOUS",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "hairColor: NOT_EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&hairColor=OTHER&hairColorModifier=NOT_EQUALS",
+      "filters": {
+        "hairColor": "OTHER",
+        "hairColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "hairColor: BLONDE",
       "written": "instance=inst-a&tab=x&hairColor=BLONDE",
       "filters": {
@@ -4302,6 +5181,114 @@
       "hasFilters": true
     },
     {
+      "label": "eyeColor: EQUALS BROWN",
+      "written": "instance=inst-a&tab=x&eyeColor=BROWN&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: EQUALS BLUE",
+      "written": "instance=inst-a&tab=x&eyeColor=BLUE&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: EQUALS GREEN",
+      "written": "instance=inst-a&tab=x&eyeColor=GREEN&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: EQUALS GREY",
+      "written": "instance=inst-a&tab=x&eyeColor=GREY&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: EQUALS HAZEL",
+      "written": "instance=inst-a&tab=x&eyeColor=HAZEL&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&eyeColor=OTHER&eyeColorModifier=EQUALS",
+      "filters": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BROWN",
+      "written": "instance=inst-a&tab=x&eyeColor=BROWN&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "BROWN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS BLUE",
+      "written": "instance=inst-a&tab=x&eyeColor=BLUE&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "BLUE",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREEN",
+      "written": "instance=inst-a&tab=x&eyeColor=GREEN&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "GREEN",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS GREY",
+      "written": "instance=inst-a&tab=x&eyeColor=GREY&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "GREY",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS HAZEL",
+      "written": "instance=inst-a&tab=x&eyeColor=HAZEL&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "HAZEL",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "eyeColor: NOT_EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&eyeColor=OTHER&eyeColorModifier=NOT_EQUALS",
+      "filters": {
+        "eyeColor": "OTHER",
+        "eyeColorModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "eyeColor: BROWN",
       "written": "instance=inst-a&tab=x&eyeColor=BROWN",
       "filters": {
@@ -4346,6 +5333,150 @@
       "written": "instance=inst-a&tab=x&eyeColor=OTHER",
       "filters": {
         "eyeColor": "OTHER"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS CAUCASIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=CAUCASIAN&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS BLACK",
+      "written": "instance=inst-a&tab=x&ethnicity=BLACK&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS ASIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=ASIAN&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS INDIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=INDIAN&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS LATIN",
+      "written": "instance=inst-a&tab=x&ethnicity=LATIN&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS MIDDLE_EASTERN",
+      "written": "instance=inst-a&tab=x&ethnicity=MIDDLE_EASTERN&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS MIXED",
+      "written": "instance=inst-a&tab=x&ethnicity=MIXED&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&ethnicity=OTHER&ethnicityModifier=EQUALS",
+      "filters": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS CAUCASIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=CAUCASIAN&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "CAUCASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS BLACK",
+      "written": "instance=inst-a&tab=x&ethnicity=BLACK&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "BLACK",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS ASIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=ASIAN&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "ASIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS INDIAN",
+      "written": "instance=inst-a&tab=x&ethnicity=INDIAN&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "INDIAN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS LATIN",
+      "written": "instance=inst-a&tab=x&ethnicity=LATIN&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "LATIN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIDDLE_EASTERN",
+      "written": "instance=inst-a&tab=x&ethnicity=MIDDLE_EASTERN&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "MIDDLE_EASTERN",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS MIXED",
+      "written": "instance=inst-a&tab=x&ethnicity=MIXED&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "MIXED",
+        "ethnicityModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "ethnicity: NOT_EQUALS OTHER",
+      "written": "instance=inst-a&tab=x&ethnicity=OTHER&ethnicityModifier=NOT_EQUALS",
+      "filters": {
+        "ethnicity": "OTHER",
+        "ethnicityModifier": "NOT_EQUALS"
       },
       "hasFilters": true
     },
@@ -4414,6 +5545,42 @@
       "hasFilters": true
     },
     {
+      "label": "fakeTits: EQUALS Fake",
+      "written": "instance=inst-a&tab=x&fakeTits=Fake&fakeTitsModifier=EQUALS",
+      "filters": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "fakeTits: EQUALS Natural",
+      "written": "instance=inst-a&tab=x&fakeTits=Natural&fakeTitsModifier=EQUALS",
+      "filters": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Fake",
+      "written": "instance=inst-a&tab=x&fakeTits=Fake&fakeTitsModifier=NOT_EQUALS",
+      "filters": {
+        "fakeTits": "Fake",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "fakeTits: NOT_EQUALS Natural",
+      "written": "instance=inst-a&tab=x&fakeTits=Natural&fakeTitsModifier=NOT_EQUALS",
+      "filters": {
+        "fakeTits": "Natural",
+        "fakeTitsModifier": "NOT_EQUALS"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "fakeTits: Fake",
       "written": "instance=inst-a&tab=x&fakeTits=Fake",
       "filters": {
@@ -4426,6 +5593,40 @@
       "written": "instance=inst-a&tab=x&fakeTits=Natural",
       "filters": {
         "fakeTits": "Natural"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "country: INCLUDES text",
+      "written": "instance=inst-a&tab=x&country=contract&countryModifier=INCLUDES",
+      "filters": {
+        "country": "contract",
+        "countryModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "country: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&country=contract&countryModifier=EXCLUDES",
+      "filters": {
+        "country": "contract",
+        "countryModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "country: IS_NULL text",
+      "written": "instance=inst-a&tab=x&countryModifier=IS_NULL",
+      "filters": {
+        "countryModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "country: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&countryModifier=NOT_NULL",
+      "filters": {
+        "countryModifier": "NOT_NULL"
       },
       "hasFilters": true
     },
@@ -4454,6 +5655,40 @@
       "hasFilters": true
     },
     {
+      "label": "measurements: INCLUDES text",
+      "written": "instance=inst-a&tab=x&measurements=contract&measurementsModifier=INCLUDES",
+      "filters": {
+        "measurements": "contract",
+        "measurementsModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "measurements: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&measurements=contract&measurementsModifier=EXCLUDES",
+      "filters": {
+        "measurements": "contract",
+        "measurementsModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "measurements: IS_NULL text",
+      "written": "instance=inst-a&tab=x&measurementsModifier=IS_NULL",
+      "filters": {
+        "measurementsModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "measurements: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&measurementsModifier=NOT_NULL",
+      "filters": {
+        "measurementsModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "measurements: text",
       "written": "instance=inst-a&tab=x&measurements=contract",
       "filters": {
@@ -4462,10 +5697,78 @@
       "hasFilters": true
     },
     {
+      "label": "tattoos: INCLUDES text",
+      "written": "instance=inst-a&tab=x&tattoos=contract&tattoosModifier=INCLUDES",
+      "filters": {
+        "tattoos": "contract",
+        "tattoosModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "tattoos: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&tattoos=contract&tattoosModifier=EXCLUDES",
+      "filters": {
+        "tattoos": "contract",
+        "tattoosModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "tattoos: IS_NULL text",
+      "written": "instance=inst-a&tab=x&tattoosModifier=IS_NULL",
+      "filters": {
+        "tattoosModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "tattoos: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&tattoosModifier=NOT_NULL",
+      "filters": {
+        "tattoosModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "tattoos: text",
       "written": "instance=inst-a&tab=x&tattoos=contract",
       "filters": {
         "tattoos": "contract"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "piercings: INCLUDES text",
+      "written": "instance=inst-a&tab=x&piercings=contract&piercingsModifier=INCLUDES",
+      "filters": {
+        "piercings": "contract",
+        "piercingsModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "piercings: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&piercings=contract&piercingsModifier=EXCLUDES",
+      "filters": {
+        "piercings": "contract",
+        "piercingsModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "piercings: IS_NULL text",
+      "written": "instance=inst-a&tab=x&piercingsModifier=IS_NULL",
+      "filters": {
+        "piercingsModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "piercings: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&piercingsModifier=NOT_NULL",
+      "filters": {
+        "piercingsModifier": "NOT_NULL"
       },
       "hasFilters": true
     },
@@ -4963,6 +6266,40 @@
       "hasFilters": true
     },
     {
+      "label": "disambiguation: INCLUDES text",
+      "written": "instance=inst-a&tab=x&disambiguation=contract&disambiguationModifier=INCLUDES",
+      "filters": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "disambiguation: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&disambiguation=contract&disambiguationModifier=EXCLUDES",
+      "filters": {
+        "disambiguation": "contract",
+        "disambiguationModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "disambiguation: IS_NULL text",
+      "written": "instance=inst-a&tab=x&disambiguationModifier=IS_NULL",
+      "filters": {
+        "disambiguationModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "disambiguation: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&disambiguationModifier=NOT_NULL",
+      "filters": {
+        "disambiguationModifier": "NOT_NULL"
+      },
+      "hasFilters": true
+    },
+    {
       "label": "disambiguation: text",
       "written": "instance=inst-a&tab=x&disambiguation=contract",
       "filters": {
@@ -5084,6 +6421,40 @@
       "written": "instance=inst-a&tab=x&stashId=contract",
       "filters": {
         "stashId": "contract"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: INCLUDES text",
+      "written": "instance=inst-a&tab=x&details=contract&detailsModifier=INCLUDES",
+      "filters": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "written": "instance=inst-a&tab=x&details=contract&detailsModifier=EXCLUDES",
+      "filters": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: IS_NULL text",
+      "written": "instance=inst-a&tab=x&detailsModifier=IS_NULL",
+      "filters": {
+        "detailsModifier": "IS_NULL"
+      },
+      "hasFilters": true
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "written": "instance=inst-a&tab=x&detailsModifier=NOT_NULL",
+      "filters": {
+        "detailsModifier": "NOT_NULL"
       },
       "hasFilters": true
     },

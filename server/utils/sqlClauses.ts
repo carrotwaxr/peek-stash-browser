@@ -1853,6 +1853,48 @@ export function buildFavoriteFilter(
   }
 }
 
+/** The related entity a "holds a favourite" filter follows, and the link to it */
+export interface FavoriteMemberSpec {
+  /** The listed row's alias */
+  readonly alias: string;
+  /** The link table, with the listed row's and the member's key columns */
+  readonly junction: string;
+  readonly parentKey: readonly [id: string, instance: string];
+  readonly memberKey: readonly [id: string, instance: string];
+  /** The member's table, exclusion type, and the viewer's rows of it */
+  readonly table: string;
+  readonly entityType: string;
+  readonly ratingTable: string;
+  readonly ratingIdCol: string;
+}
+
+/**
+ * The listed rows linked (`on`) or not linked to one of the viewer's
+ * favourite related entities (a gallery's images, a collection's scenes)
+ * that is live and, with their exclusions applied, visible to them. One
+ * uncorrelated set, read once: CROSS JOIN fixes the order, from the
+ * viewer's own favourites through the link's member index, so the cost
+ * follows the number of favourites and not the library, and the negation
+ * probes the same set per row. No key column is ever null, so NOT IN keeps
+ * every row without a favourite, those with no related entity included.
+ */
+export function favoriteMemberClause(
+  spec: FavoriteMemberSpec,
+  on: boolean,
+  userId: number,
+  applyExclusions: boolean
+): FilterClause {
+  const member = visibleGuard(
+    "fav_m",
+    spec.entityType,
+    applyExclusions ? userId : null
+  );
+  return {
+    sql: `(${spec.alias}.id, ${spec.alias}.stashInstanceId) ${on ? "IN" : "NOT IN"} (SELECT fav_j.${spec.parentKey[0]}, fav_j.${spec.parentKey[1]} FROM ${spec.ratingTable} fav_r CROSS JOIN ${spec.junction} fav_j ON fav_j.${spec.memberKey[0]} = fav_r.${spec.ratingIdCol} AND fav_j.${spec.memberKey[1]} = fav_r.instanceId CROSS JOIN ${spec.table} fav_m ON fav_m.id = fav_j.${spec.memberKey[0]} AND fav_m.stashInstanceId = fav_j.${spec.memberKey[1]}${member.join} WHERE fav_r.userId = ? AND fav_r.favorite = 1 AND ${member.where})`,
+    params: [...member.params, userId],
+  };
+}
+
 /**
  * A scene with no tag, its own or inherited: its stored count of `SceneTag`
  * rows is 0 (the browse index `(deletedAt, tagCount, ...)` reads it) and it

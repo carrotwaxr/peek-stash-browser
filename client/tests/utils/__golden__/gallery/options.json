@@ -13,7 +13,19 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search title...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        }
+      ],
+      "modifierKey": "titleModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "performerIds",
@@ -169,16 +181,65 @@
     {
       "key": "favorite",
       "label": "Favorite Galleries",
-      "type": "checkbox",
-      "defaultValue": false,
-      "placeholder": "Favorites Only"
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        },
+        {
+          "value": "any",
+          "label": "Any"
+        }
+      ],
+      "noBlank": true
     },
     {
       "key": "hasFavoriteImage",
-      "label": "Has Favorite Image",
-      "type": "checkbox",
-      "defaultValue": false,
-      "placeholder": "Has at least one favorited image"
+      "label": "Has a Favorite Image",
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        },
+        {
+          "value": "any",
+          "label": "Any"
+        }
+      ],
+      "noBlank": true
+    },
+    {
+      "key": "sceneFavorite",
+      "label": "Has a Favorite Scene",
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        },
+        {
+          "value": "any",
+          "label": "Any"
+        }
+      ],
+      "noBlank": true
     },
     {
       "key": "organized",
@@ -298,7 +359,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search details...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "detailsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "code",
@@ -306,7 +387,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search code...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "codeModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "photographer",
@@ -314,7 +415,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search photographer...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "photographerModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "path",
@@ -354,7 +475,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search URLs...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "urlModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "performerFavorite",
@@ -451,12 +592,13 @@
         "title"
       ],
       "removedStateKeys": [
-        "title"
+        "title",
+        "titleModifier"
       ],
       "removedOptions": [
         "text:title"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "performers",
@@ -474,7 +616,7 @@
       "removedOptions": [
         "searchable-select:performerIds"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "studios",
@@ -493,7 +635,7 @@
       "removedOptions": [
         "searchable-select:studioIds"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "tags",
@@ -512,7 +654,7 @@
       "removedOptions": [
         "searchable-select:tagIds"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "rating100",
@@ -530,7 +672,7 @@
       "removedOptions": [
         "range:rating"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "image_count",
@@ -547,7 +689,7 @@
       "removedOptions": [
         "range:imageCount"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "tag_count",
@@ -564,7 +706,7 @@
       "removedOptions": [
         "range:tagCount"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "favorite",
@@ -579,9 +721,9 @@
         "favorite"
       ],
       "removedOptions": [
-        "checkbox:favorite"
+        "select:favorite"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "hasFavoriteImage",
@@ -596,9 +738,26 @@
         "hasFavoriteImage"
       ],
       "removedOptions": [
-        "checkbox:hasFavoriteImage"
+        "select:hasFavoriteImage"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
+    },
+    {
+      "field": "scene_favorite",
+      "lockedFieldsTop": [
+        "scene_favorite"
+      ],
+      "lockedFieldsInner": [
+        "gallery_filter",
+        "scene_favorite"
+      ],
+      "removedStateKeys": [
+        "sceneFavorite"
+      ],
+      "removedOptions": [
+        "select:sceneFavorite"
+      ],
+      "optionCountAfter": 29
     },
     {
       "field": "organized",
@@ -615,7 +774,7 @@
       "removedOptions": [
         "select:organized"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "performer_tags",
@@ -635,7 +794,7 @@
         "section-header:section-entities",
         "searchable-select:performerTagIds"
       ],
-      "optionCountAfter": 27
+      "optionCountAfter": 28
     },
     {
       "field": "date",
@@ -652,7 +811,7 @@
       "removedOptions": [
         "date-range:date"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "created_at",
@@ -669,7 +828,7 @@
       "removedOptions": [
         "date-range:createdAt"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "updated_at",
@@ -686,7 +845,7 @@
       "removedOptions": [
         "date-range:updatedAt"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "is_zip",
@@ -703,7 +862,7 @@
       "removedOptions": [
         "select:isZip"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "details",
@@ -715,12 +874,13 @@
         "gallery_filter"
       ],
       "removedStateKeys": [
-        "details"
+        "details",
+        "detailsModifier"
       ],
       "removedOptions": [
         "text:details"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "code",
@@ -732,12 +892,13 @@
         "gallery_filter"
       ],
       "removedStateKeys": [
-        "code"
+        "code",
+        "codeModifier"
       ],
       "removedOptions": [
         "text:code"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "photographer",
@@ -749,12 +910,13 @@
         "photographer"
       ],
       "removedStateKeys": [
-        "photographer"
+        "photographer",
+        "photographerModifier"
       ],
       "removedOptions": [
         "text:photographer"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "path",
@@ -772,7 +934,7 @@
       "removedOptions": [
         "text:path"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "url",
@@ -784,12 +946,13 @@
         "url"
       ],
       "removedStateKeys": [
-        "url"
+        "url",
+        "urlModifier"
       ],
       "removedOptions": [
         "text:url"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "performer_favorite",
@@ -806,7 +969,7 @@
       "removedOptions": [
         "select:performerFavorite"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "studio_favorite",
@@ -823,7 +986,7 @@
       "removedOptions": [
         "select:studioFavorite"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "tag_favorite",
@@ -840,7 +1003,7 @@
       "removedOptions": [
         "select:tagFavorite"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "performer_count",
@@ -857,7 +1020,7 @@
       "removedOptions": [
         "range:performerCount"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     },
     {
       "field": "performer_age",
@@ -874,7 +1037,7 @@
       "removedOptions": [
         "range:performerAge"
       ],
-      "optionCountAfter": 28
+      "optionCountAfter": 29
     }
   ]
 }

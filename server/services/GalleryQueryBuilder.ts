@@ -29,6 +29,7 @@ import { type EntityRef, entityKey, pairsJson } from "../utils/entityRef.js";
 import { toProxyUrl } from "../utils/proxyUrl.js";
 import {
   type ColumnTarget,
+  type FavoriteMemberSpec,
   type FilterClause,
   type JunctionTarget,
   type PerformerAgeSource,
@@ -38,7 +39,7 @@ import {
   buildInstantFilter,
   buildNumericFilter,
   buildTextFilter,
-  exclusionJoin,
+  favoriteMemberClause,
   galleryNameSql,
   noClause,
   performerAgeExists,
@@ -188,6 +189,30 @@ const GALLERIES_BY_SCENE: ViaSceneSpec = {
   sceneInstanceCol: "sceneInstanceId",
 };
 
+/** A gallery's images the viewer favourited */
+const GALLERY_FAVORITE_IMAGES: FavoriteMemberSpec = {
+  alias: "g",
+  junction: "ImageGallery",
+  parentKey: ["galleryId", "galleryInstanceId"],
+  memberKey: ["imageId", "imageInstanceId"],
+  table: "StashImage",
+  entityType: "image",
+  ratingTable: "ImageRating",
+  ratingIdCol: "imageId",
+};
+
+/** A gallery's scenes the viewer favourited */
+const GALLERY_FAVORITE_SCENES: FavoriteMemberSpec = {
+  alias: "g",
+  junction: "SceneGallery",
+  parentKey: ["galleryId", "galleryInstanceId"],
+  memberKey: ["sceneId", "sceneInstanceId"],
+  table: "StashScene",
+  entityType: "scene",
+  ratingTable: "SceneRating",
+  ratingIdCol: "sceneId",
+};
+
 /** A cover dimension of 0 is none */
 const zeroToNull = (value: number | null): number | null =>
   value === 0 ? null : value;
@@ -246,8 +271,20 @@ class GalleryQueryBuilder extends EntityQueryBuilder<
   protected override readonly fieldClauses: FieldClauses<"gallery"> = {
     // The viewer's own data
     favorite: (favorite) => buildFavoriteFilter(favorite),
-    hasFavoriteImage: (has, ctx) =>
-      has ? this.hasFavoriteImageClause(ctx) : noClause(),
+    hasFavoriteImage: (on, ctx) =>
+      favoriteMemberClause(
+        GALLERY_FAVORITE_IMAGES,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
+    scene_favorite: (on, ctx) =>
+      favoriteMemberClause(
+        GALLERY_FAVORITE_SCENES,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
 
     // Related entities
     studios: (c, ctx) => this.studioClause(c, ctx),
@@ -386,27 +423,6 @@ class GalleryQueryBuilder extends EntityQueryBuilder<
       criterion.modifier,
       refOptionsOf(ctx)
     );
-  }
-
-  /**
-   * Galleries holding at least one image the viewer favorited and can see:
-   * live and, with the viewer's exclusions applied, not excluded for them
-   */
-  private hasFavoriteImageClause(ctx: QueryContext): FilterClause {
-    const exclusion = ctx.applyExclusions
-      ? exclusionJoin("ie", "image", "si.id", "si.stashInstanceId")
-      : "";
-    return {
-      sql: `EXISTS (
-        SELECT 1 FROM ImageGallery ig
-        JOIN StashImage si ON ig.imageId = si.id AND ig.imageInstanceId = si.stashInstanceId
-        JOIN ImageRating ir ON ir.imageId = si.id AND ir.instanceId = si.stashInstanceId AND ir.userId = ?
-        ${exclusion}
-        WHERE ig.galleryId = g.id AND ig.galleryInstanceId = g.stashInstanceId
-        AND ir.favorite = 1 AND si.deletedAt IS NULL${ctx.applyExclusions ? " AND ie.id IS NULL" : ""}
-      )`,
-      params: ctx.applyExclusions ? [ctx.userId, ctx.userId] : [ctx.userId],
-    };
   }
 
   /**

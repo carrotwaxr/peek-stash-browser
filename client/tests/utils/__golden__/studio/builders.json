@@ -1,6 +1,32 @@
 {
   "samples": [
     {
+      "label": "name: INCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "INCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "name: EXCLUDES text",
+      "state": {
+        "name": "contract",
+        "nameModifier": "EXCLUDES"
+      },
+      "request": {
+        "name": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
       "label": "name: text",
       "state": {
         "name": "contract"
@@ -9,6 +35,56 @@
         "name": {
           "value": "contract",
           "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: INCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "INCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "INCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: EXCLUDES text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "EXCLUDES"
+      },
+      "request": {
+        "details": {
+          "value": "contract",
+          "modifier": "EXCLUDES"
+        }
+      }
+    },
+    {
+      "label": "details: IS_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "IS_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "IS_NULL"
+        }
+      }
+    },
+    {
+      "label": "details: NOT_NULL text",
+      "state": {
+        "details": "contract",
+        "detailsModifier": "NOT_NULL"
+      },
+      "request": {
+        "details": {
+          "modifier": "NOT_NULL"
         }
       }
     },
@@ -754,12 +830,21 @@
       }
     },
     {
-      "label": "favorite: checked",
+      "label": "favorite: true",
       "state": {
-        "favorite": true
+        "favorite": "true"
       },
       "request": {
         "favorite": true
+      }
+    },
+    {
+      "label": "favorite: false",
+      "state": {
+        "favorite": "false"
+      },
+      "request": {
+        "favorite": false
       }
     },
     {

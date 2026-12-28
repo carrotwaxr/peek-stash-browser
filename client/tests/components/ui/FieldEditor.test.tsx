@@ -6,7 +6,7 @@
  * it.
  */
 import { useState } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { must } from "@tests/testUtils";
 import { describe, expect, it, vi } from "vitest";
@@ -247,16 +247,20 @@ describe("a range row", () => {
   });
 });
 
-describe("a toggle row", () => {
-  it("a toggle row reads the panel's label", () => {
+describe("a favorite row", () => {
+  it("offers Any, Yes and No, so a list can leave the favorites out", () => {
     const spy = vi.fn<(next: PanelState) => void>();
     render(<Harness option={optionOf("performer", "favorite")} spy={spy} />);
 
-    expect(screen.getByText("Favorites Only")).toBeInTheDocument();
-    expect(screen.queryByText("Enabled")).toBeNull();
+    const select = screen.getByRole("combobox");
+    expect(
+      within(select)
+        .getAllByRole("option")
+        .map((option) => option.textContent)
+    ).toEqual(["Any", "Yes", "No"]);
 
-    fireEvent.click(screen.getByRole("checkbox"));
-    expect(lastOf(spy)).toEqual({ favorite: true });
+    fireEvent.change(select, { target: { value: "false" } });
+    expect(lastOf(spy)).toEqual({ favorite: "false" });
   });
 });
 
@@ -357,7 +361,7 @@ describe("the first control", () => {
     expect(document.getElementById("filter-tagIds")).toBeNull();
   });
 
-  it("a row with no condition puts the id on its input", () => {
+  it("a text row puts the id on its text box, not its condition", () => {
     render(<Harness option={optionOf("scene", "title")} />);
 
     expect(document.getElementById("filter-title")).toBe(

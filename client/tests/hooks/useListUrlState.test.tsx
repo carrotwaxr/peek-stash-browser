@@ -535,7 +535,7 @@ describe("useListUrlState", () => {
           }),
         }
       );
-      expect(list.state.filters).toEqual({ favorite: true });
+      expect(list.state.filters).toEqual({ favorite: "true" });
     });
 
     it("the URL's filter on a field the page fixes stays, companions included (FILTERS-12)", () => {
@@ -686,7 +686,7 @@ describe("useListUrlState", () => {
       expect(inFolder.state.permanentFilters).toEqual({
         tags: { value: ["5:a"], modifier: "INCLUDES" },
       });
-      expect(inFolder.state.filters).toEqual({ favorite: true });
+      expect(inFolder.state.filters).toEqual({ favorite: "true" });
       inFolder.unmount();
 
       const inGrid = renderList("/galleries?folderPath=5:a&tagIds=9:a", {

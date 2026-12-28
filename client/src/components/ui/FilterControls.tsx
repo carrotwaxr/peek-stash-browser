@@ -377,9 +377,11 @@ export const FilterControl = forwardRef<HTMLDivElement, FilterControlProps>(
             modifierOptions !== undefined && modifierOptions.length > 0;
           const presence =
             modifierValue === "IS_NULL" || modifierValue === "NOT_NULL";
+          // The label and the first focus go to the text box, so typing right
+          // after adding the filter searches; to the condition without one
           const box = (
             <input
-              id={hasCondition ? undefined : controlId}
+              id={controlId}
               type="text"
               aria-label={hasCondition ? label : undefined}
               value={value as string | undefined}
@@ -394,7 +396,7 @@ export const FilterControl = forwardRef<HTMLDivElement, FilterControlProps>(
           return (
             <div className="space-y-2">
               <select
-                id={controlId}
+                id={presence ? controlId : undefined}
                 aria-label={`${label} condition`}
                 value={modifierValue}
                 onChange={(e) => onModifierChange?.(e.target.value)}

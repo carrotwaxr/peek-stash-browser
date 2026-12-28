@@ -36,6 +36,7 @@ import {
 import { toProxyUrl } from "../utils/proxyUrl.js";
 import {
   type ColumnTarget,
+  type FavoriteMemberSpec,
   type FilterClause,
   type JunctionTarget,
   type ParentKey,
@@ -48,6 +49,7 @@ import {
   buildNumericFilter,
   buildTextFilter,
   exclusionJoin,
+  favoriteMemberClause,
   instanceClause,
   matchedSetClause,
   noClause,
@@ -145,6 +147,30 @@ const SCENE_SPEC: EntitySpec = {
   ],
   selectColumns: () => ({ sql: SELECT_COLUMNS, params: [] }),
   defaultSort: "created_at",
+};
+
+/** A scene's collections the viewer favourited */
+const SCENE_FAVORITE_GROUPS: FavoriteMemberSpec = {
+  alias: "s",
+  junction: "SceneGroup",
+  parentKey: ["sceneId", "sceneInstanceId"],
+  memberKey: ["groupId", "groupInstanceId"],
+  table: "StashGroup",
+  entityType: "group",
+  ratingTable: "GroupRating",
+  ratingIdCol: "groupId",
+};
+
+/** A scene's galleries the viewer favourited */
+const SCENE_FAVORITE_GALLERIES: FavoriteMemberSpec = {
+  alias: "s",
+  junction: "SceneGallery",
+  parentKey: ["sceneId", "sceneInstanceId"],
+  memberKey: ["galleryId", "galleryInstanceId"],
+  table: "StashGallery",
+  entityType: "gallery",
+  ratingTable: "GalleryRating",
+  ratingIdCol: "galleryId",
 };
 
 /** A scene's junction to another entity, for the ref filters */
@@ -613,6 +639,20 @@ class SceneQueryBuilder extends EntityQueryBuilder<
     performer_favorite: (on, ctx) => this.favoriteClause("performer", on, ctx),
     studio_favorite: (on, ctx) => this.favoriteClause("studio", on, ctx),
     tag_favorite: (on, ctx) => this.favoriteClause("tag", on, ctx),
+    group_favorite: (on, ctx) =>
+      favoriteMemberClause(
+        SCENE_FAVORITE_GROUPS,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
+    gallery_favorite: (on, ctx) =>
+      favoriteMemberClause(
+        SCENE_FAVORITE_GALLERIES,
+        on,
+        ctx.userId,
+        ctx.applyExclusions
+      ),
   };
 
   /**

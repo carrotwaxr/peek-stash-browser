@@ -32,8 +32,8 @@ Galleries support five view modes:
 | **Image Count** | Range filter for number of images |
 | **Tag Count**, **Performer Count** | Range filters; 0 to 0 on Tag Count lists the untagged galleries |
 | **Performer Age** | A performer's age on the gallery's date, as on Scenes |
-| **Favorite Galleries** | Show only favorited galleries |
-| **Has Favorite Image** | Show galleries containing at least one favorited image |
+| **Favorite Galleries** | Yes / No / Any: the galleries you favorited, or the ones you did not |
+| **Has a Favorite Image**, **Has a Favorite Scene** | Yes / No / Any: galleries that hold an image, or are linked to a scene, you favorited, or that do not |
 | **Favorite Performers**, **Favorite Studios**, **Favorite Tags** | Yes / No / Any, by your favorites (and their sub-tags and sub-studios) |
 | **Organized** | Yes / No / Any, by Stash's organized flag |
 | **Zip or Folder** | A gallery from a zip file, or from a folder |

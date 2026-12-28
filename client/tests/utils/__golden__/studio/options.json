@@ -13,7 +13,19 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search name...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        }
+      ],
+      "modifierKey": "nameModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "details",
@@ -21,7 +33,27 @@
       "type": "text",
       "defaultValue": "",
       "placeholder": "Search details...",
-      "maxLength": 500
+      "maxLength": 500,
+      "modifierOptions": [
+        {
+          "value": "INCLUDES",
+          "label": "Contains"
+        },
+        {
+          "value": "EXCLUDES",
+          "label": "Excludes"
+        },
+        {
+          "value": "IS_NULL",
+          "label": "Has none"
+        },
+        {
+          "value": "NOT_NULL",
+          "label": "Has any"
+        }
+      ],
+      "modifierKey": "detailsModifier",
+      "defaultModifier": "INCLUDES"
     },
     {
       "key": "tagIds",
@@ -116,9 +148,23 @@
     {
       "key": "favorite",
       "label": "Favorite Studios",
-      "type": "checkbox",
-      "defaultValue": false,
-      "placeholder": "Favorites Only"
+      "type": "select",
+      "defaultValue": "any",
+      "options": [
+        {
+          "value": "any",
+          "label": "Any"
+        },
+        {
+          "value": "true",
+          "label": "Yes"
+        },
+        {
+          "value": "false",
+          "label": "No"
+        }
+      ],
+      "noBlank": true
     },
     {
       "type": "section-header",
@@ -326,7 +372,8 @@
         "studio_filter"
       ],
       "removedStateKeys": [
-        "name"
+        "name",
+        "nameModifier"
       ],
       "removedOptions": [
         "text:name"
@@ -343,7 +390,8 @@
         "studio_filter"
       ],
       "removedStateKeys": [
-        "details"
+        "details",
+        "detailsModifier"
       ],
       "removedOptions": [
         "text:details"
@@ -451,7 +499,7 @@
         "favorite"
       ],
       "removedOptions": [
-        "checkbox:favorite"
+        "select:favorite"
       ],
       "optionCountAfter": 23
     },
