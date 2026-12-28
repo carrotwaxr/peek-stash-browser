@@ -13,8 +13,9 @@ import { useNavigate } from "react-router-dom";
 import type { ImageFilterInput, ImageListItem } from "@peek/shared-types";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
+import { imageListQuery } from "../../api/hooks/useImages";
 import { isLibraryInitializing } from "../../api/hooks/useLibraryReady";
-import { libraryApi } from "../../api/library";
+import { type LibrarySearchParams, libraryApi } from "../../api/library";
 import { queryKeys } from "../../api/queryKeys";
 import { useConfig } from "../../contexts/ConfigContext";
 import {
@@ -31,7 +32,7 @@ import type {
   ListPageData,
   ListPageExtras,
 } from "./listPageConfigs";
-import { LIST_SOURCES, type ListRow } from "./listSources";
+import { LIST_SOURCES, type ListRow, pickPage } from "./listSources";
 
 /** Galleries: a wall tile opens its gallery (the cards link there themselves) */
 export function useGalleryListPage(): ListPageExtras {
@@ -171,6 +172,21 @@ export function useImageListPage({
       setPage(next, { history: options?.replace ? "replace" : "push" }),
     [setPage]
   );
+  // An adjacent page, read ahead into the query cache under the list's own
+  // key: turning to it from the lightbox then finds it there
+  const fetchPage = useCallback(
+    async (adjacent: number): Promise<{ images: ImageListItem[] }> => {
+      if (!request) return { images: [] };
+      const params = {
+        ...request,
+        filter: { ...(request.filter as object | undefined), page: adjacent },
+      } as LibrarySearchParams<"image">;
+      const data = await queryClient.ensureQueryData(imageListQuery(params));
+      const rows = pickPage(LIST_SOURCES.image, data).items;
+      return { images: (rows as unknown as ImageListItem[]).map(viewerImage) };
+    },
+    [queryClient, request]
+  );
   // The open image is in the URL (`image`, which the list's setters keep)
   const lightbox = usePaginatedLightbox({
     perPage,
@@ -182,6 +198,7 @@ export function useImageListPage({
     // placeholder's), and a failed page drops nothing
     ready: !loading && !error,
     fetchImage,
+    fetchPage,
   });
   const { openLightbox, consumePendingLightboxIndex, failPendingPage } =
     lightbox;
@@ -217,8 +234,8 @@ export function useImageListPage({
   // the page's images arrive; if the page fails, the lightbox goes back to
   // the image it left (a first sync's 503 is loading, not a failure)
   useEffect(() => {
-    if (!error) consumePendingLightboxIndex();
-  }, [items, error, consumePendingLightboxIndex]);
+    if (!error && !loading) consumePendingLightboxIndex();
+  }, [items, error, loading, consumePendingLightboxIndex]);
   useEffect(() => {
     if (error && !isLibraryInitializing(error)) failPendingPage(error);
   }, [error, failPendingPage]);
@@ -317,6 +334,7 @@ export function useImageListPage({
       pageOffset={(page - 1) * perPage}
       onIndexChange={lightbox.onIndexChange}
       isPageTransitioning={lightbox.isPageTransitioning}
+      prefetchImages={lightbox.prefetchImages}
       transitionKey={lightbox.transitionKey}
     />
   ) : null;

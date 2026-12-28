@@ -413,6 +413,8 @@ describe("DetailImagesTab", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "i" });
     await screen.findByLabelText("Rating: 8.0");
 
+    // The tap counts for the picture it lands on, once that has loaded
+    fireEvent.load(within(viewer).getByAltText("Image 27"));
     fireEvent.doubleClick(within(viewer).getByAltText("Image 27"), {
       clientX: window.innerWidth / 2,
     });

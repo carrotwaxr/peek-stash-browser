@@ -1,3 +1,6 @@
+import type { ImageListItem } from "@peek/shared-types";
+import { makeCompositeKey } from "./compositeKey";
+
 /**
  * Whether an image entry is really a video file. Stash stores short clips
  * (mp4, webm and so on) as images; the image viewer must play them in a
@@ -28,3 +31,11 @@ export function isVideoImage(
     return first.mime_type.toLowerCase().startsWith("video/");
   return hasVideoExtension(image.filePath) || hasVideoExtension(first?.path);
 }
+
+/** An image's "id:instanceId": two servers can hold the same id */
+export const imageKeyOf = (image: ImageListItem): string =>
+  makeCompositeKey(image.id, image.instanceId);
+
+/** The file the viewer shows for an image */
+export const imageSrcOf = (image: ImageListItem): string | undefined =>
+  image.paths.image ?? image.paths.preview ?? undefined;

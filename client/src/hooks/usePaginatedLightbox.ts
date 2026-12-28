@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   useLocation,
   useNavigate,
@@ -512,8 +512,8 @@ export function usePaginatedLightbox<TImage = unknown>({
 
   // Clear prefetched pages when current page changes (they're no longer adjacent)
   useEffect(() => {
-    setPrevPageImages([]);
-    setNextPageImages([]);
+    setPrevPageImages((prev) => (prev.length === 0 ? prev : []));
+    setNextPageImages((prev) => (prev.length === 0 ? prev : []));
     prefetchingRef.current = { prev: null, next: null };
   }, [currentPage]);
 
@@ -575,7 +575,10 @@ export function usePaginatedLightbox<TImage = unknown>({
   ]);
 
   // Compute prefetch images from adjacent pages
-  const prefetchImages = [...prevPageImages, ...nextPageImages];
+  const prefetchImages = useMemo(
+    () => [...prevPageImages, ...nextPageImages],
+    [prevPageImages, nextPageImages]
+  );
 
   return {
     // Pagination state
