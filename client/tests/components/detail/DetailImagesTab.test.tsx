@@ -82,6 +82,7 @@ const imageRow = (n: number) => ({
   favorite: false,
   oCounter: 0,
   performers: [],
+  galleries: [],
   tags: [],
   urls: [],
 });

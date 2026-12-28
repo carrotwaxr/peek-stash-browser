@@ -86,14 +86,8 @@ function renderDrawer(
   );
 }
 
-describe("MetadataDrawer subtitle", () => {
-  it("an image with only a photographer shows 'by <name>'", () => {
-    renderDrawer(makeImage({ photographer: "Ansel" }));
-    expect(screen.getByText("by Ansel")).toBeInTheDocument();
-  });
-
-  it("studio, date, photographer and resolution render in that order with separators, studio as a link", () => {
-    const date = "2024-03-05";
+describe("MetadataDrawer details", () => {
+  it("studio (a link) and date are the subtitle", () => {
     const { container } = renderDrawer(
       makeImage({
         studio: {
@@ -103,19 +97,77 @@ describe("MetadataDrawer subtitle", () => {
           image_path: null,
           parent_studio: null,
         },
-        date,
-        photographer: "Ansel",
-        width: 1920,
-        height: 1080,
+        date: "2024-03-05",
       })
     );
-    const subtitle = container.querySelector("p");
-    expect(subtitle).not.toBeNull();
-    expect(subtitle?.textContent).toBe(
-      "Acme • Mar 5, 2024 • by Ansel • 1920×1080"
+    expect(container.querySelector("p")?.textContent).toBe(
+      "Acme • Mar 5, 2024"
     );
-    const link = screen.getByRole("link", { name: "Acme" });
-    expect(link).toHaveAttribute("href", "/studio/9");
+    expect(screen.getByRole("link", { name: "Acme" })).toHaveAttribute(
+      "href",
+      "/studio/9"
+    );
+  });
+
+  it("each gallery is a card with its cover and title, linking to its page", () => {
+    const { container } = renderDrawer(
+      makeImage({
+        galleries: [
+          { id: "3", instanceId: "inst-a", title: "Beach", cover: "/c.jpg" },
+          { id: "4", instanceId: "inst-a", title: null, cover: null },
+        ],
+      })
+    );
+    expect(
+      screen.getByRole("heading", { name: "Galleries" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Beach" })).toHaveAttribute(
+      "href",
+      "/gallery/3"
+    );
+    expect(container.querySelector('img[src="/c.jpg"]')).not.toBeNull();
+    expect(
+      screen.getByRole("link", { name: "Untitled Gallery" })
+    ).toHaveAttribute("href", "/gallery/4");
+  });
+
+  it("Image info lists what is known, the photographer linking to their images", () => {
+    const { container } = renderDrawer(
+      makeImage({
+        photographer: "Ansel & Co",
+        code: "AB-12",
+        width: 1920,
+        height: 1080,
+        fileSize: 2 * 1024 * 1024,
+        filePath: "/data/pics/one.jpg",
+        stashCreatedAt: "2024-03-05T12:00:00.000Z",
+      })
+    );
+    const text = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((el) => el.textContent);
+    expect(text("dt")).toEqual([
+      "Photographer",
+      "Studio code",
+      "Dimensions",
+      "File size",
+      "File name",
+      "Added",
+    ]);
+    expect(text("dd").slice(0, 3)).toEqual([
+      "Ansel & Co",
+      "AB-12",
+      "1920×1080",
+    ]);
+    expect(text("dd")[4]).toBe("one.jpg");
+    expect(screen.getByRole("link", { name: "Ansel & Co" })).toHaveAttribute(
+      "href",
+      "/images?photographer=Ansel+%26+Co"
+    );
+  });
+
+  it("an image with none of these shows no empty section", () => {
+    renderDrawer(makeImage());
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 });
 
