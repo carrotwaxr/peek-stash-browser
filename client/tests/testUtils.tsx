@@ -204,6 +204,7 @@ export const renderListPage = (
       ...cardSettings[entityType],
     }),
     updateSettings: vi.fn(() => Promise.resolve()),
+    followView: vi.fn(() => Promise.resolve()),
     isLoading: false,
   };
   const auth = createAuthValue({

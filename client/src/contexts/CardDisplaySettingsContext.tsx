@@ -2,6 +2,7 @@
 import React, { createContext, useCallback, useContext } from "react";
 import type { GetUserSettingsResponse } from "@peek/shared-types";
 import { useQueryClient } from "@tanstack/react-query";
+import { defaultPresetsQueryOptions } from "../api/hooks/usePresets";
 import {
   useUpdateUserSettings,
   useUserSettings,
@@ -9,6 +10,11 @@ import {
 import { queryKeys } from "../api/queryKeys";
 import { getDefaultSettings } from "../config/entityDisplayConfig";
 import { useAuth } from "../hooks/useAuth";
+import {
+  isPresentationSetting,
+  withSettingOverViews,
+  withoutViewOverride,
+} from "../utils/presentationDefaults";
 
 export interface CardDisplaySettingsContextValue {
   getSettings: (entityType: string) => Record<string, unknown>;
@@ -17,6 +23,11 @@ export interface CardDisplaySettingsContextValue {
     key: string,
     value: unknown
   ) => Promise<void>;
+  /**
+   * The View decides how its page opens again, over any setting saved since
+   * it became the default: it was just saved, or set as default
+   */
+  followView: (viewId: string) => Promise<void>;
   isLoading: boolean;
 }
 
@@ -63,23 +74,22 @@ export const CardDisplaySettingsProvider = ({
     [settings]
   );
 
-  // Update a specific setting. The merged map is built from the cache at
-  // call time, so two quick changes to different cards both stay.
-  const updateSettings = useCallback(
-    async (entityType: string, key: string, value: unknown) => {
+  // Saves what `change` makes of the stored map, read from the cache at call
+  // time, so two quick changes to different cards both stay
+  const save = useCallback(
+    async (
+      change: (current: CardDisplaySettingsMap) => CardDisplaySettingsMap
+    ) => {
       const stored = queryClient.getQueryData<GetUserSettingsResponse>(
         queryKeys.user.settings()
       );
       // Saving over settings that never loaded would replace the stored ones
       if (!stored) throw new Error("Your settings have not loaded yet");
       const current = optionsOf(stored);
+      const next = change(current);
+      if (next === current) return;
       try {
-        await mutateAsync({
-          cardDisplaySettings: {
-            ...current,
-            [entityType]: { ...(current[entityType] ?? {}), [key]: value },
-          },
-        });
+        await mutateAsync({ cardDisplaySettings: next });
       } catch (error) {
         console.error("Failed to save card display settings:", error);
         throw error;
@@ -88,9 +98,36 @@ export const CardDisplaySettingsProvider = ({
     [queryClient, mutateAsync]
   );
 
+  const updateSettings = useCallback(
+    async (entityType: string, key: string, value: unknown) => {
+      if (!isPresentationSetting(key)) {
+        return save((current) => ({
+          ...current,
+          [entityType]: { ...(current[entityType] ?? {}), [key]: value },
+        }));
+      }
+      // A default View may hold this too: the choice made last wins
+      const { defaults } = await queryClient.ensureQueryData(
+        defaultPresetsQueryOptions
+      );
+      const viewIds = Object.values(defaults).filter(
+        (id): id is string => typeof id === "string"
+      );
+      return save((current) =>
+        withSettingOverViews(current, entityType, key, value, viewIds)
+      );
+    },
+    [queryClient, save]
+  );
+
+  const followView = useCallback(
+    (viewId: string) => save((current) => withoutViewOverride(current, viewId)),
+    [save]
+  );
+
   return (
     <CardDisplaySettingsContext.Provider
-      value={{ getSettings, updateSettings, isLoading }}
+      value={{ getSettings, updateSettings, followView, isLoading }}
     >
       {children}
     </CardDisplaySettingsContext.Provider>

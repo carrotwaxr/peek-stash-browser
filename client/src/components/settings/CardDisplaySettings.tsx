@@ -5,11 +5,11 @@ import {
   SETTING_LABELS,
   getAvailableSettings,
   getEntityTypes,
-  getViewModes,
 } from "../../config/entityDisplayConfig";
 import { useCardDisplaySettings } from "../../contexts/CardDisplaySettingsContext";
+import { isPresentationSetting } from "../../utils/presentationDefaults";
 import { showError, showSuccess } from "../../utils/toast";
-import ZoomSlider from "../ui/ZoomSlider";
+import PresentationFields from "./PresentationFields";
 
 interface ToggleProps {
   label: string;
@@ -40,56 +40,6 @@ const Toggle = ({ label, checked, onChange, description }: ToggleProps) => (
   </label>
 );
 
-interface DropdownOption {
-  id: string;
-  label: string;
-}
-
-interface DropdownProps {
-  label: string;
-  value: string;
-  options: DropdownOption[];
-  onChange: (value: string) => void;
-  description?: string;
-}
-
-const Dropdown = ({
-  label,
-  value,
-  options,
-  onChange,
-  description,
-}: DropdownProps) => (
-  <div className="flex flex-col gap-1">
-    <label className="flex items-center justify-between gap-3">
-      <div>
-        <span style={{ color: "var(--text-primary)" }}>{label}</span>
-        {description && (
-          <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-            {description}
-          </p>
-        )}
-      </div>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="px-3 py-1.5 rounded border"
-        style={{
-          backgroundColor: "var(--bg-primary)",
-          borderColor: "var(--border-color)",
-          color: "var(--text-primary)",
-        }}
-      >
-        {options.map((opt) => (
-          <option key={opt.id} value={opt.id}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  </div>
-);
-
 interface EntitySettingsSectionProps {
   entityType: string;
 }
@@ -98,12 +48,10 @@ const EntitySettingsSection = ({ entityType }: EntitySettingsSectionProps) => {
   const { getSettings, updateSettings } = useCardDisplaySettings();
   const settings = getSettings(entityType) as Record<string, string | boolean>;
   const availableSettings = getAvailableSettings(entityType) as string[];
-  const viewModes = getViewModes(entityType) as Array<{
-    id: string;
-    label: string;
-  }>;
-
-  const handleChange = async (key: string, value: string | boolean) => {
+  const handleChange = async (
+    key: string,
+    value: string | number | boolean
+  ) => {
     try {
       await updateSettings(entityType, key, value);
       showSuccess("Setting saved");
@@ -115,55 +63,14 @@ const EntitySettingsSection = ({ entityType }: EntitySettingsSectionProps) => {
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        {/* Default View Mode - always first if available */}
-        {availableSettings.includes("defaultViewMode") && (
-          <Dropdown
-            label={SETTING_LABELS.defaultViewMode}
-            value={settings.defaultViewMode as string}
-            options={viewModes}
-            onChange={(v) => void handleChange("defaultViewMode", v)}
-          />
-        )}
-
-        {/* Default Density - shown for Grid or Wall view modes */}
-        {(settings.defaultViewMode === "grid" ||
-          settings.defaultViewMode === "wall") && (
-          <div className="mt-2">
-            <label className="flex items-center justify-between gap-3">
-              <span style={{ color: "var(--text-primary)" }}>
-                {settings.defaultViewMode === "grid"
-                  ? "Default Grid Density"
-                  : "Default Wall Size"}
-              </span>
-              <ZoomSlider
-                value={
-                  settings.defaultViewMode === "grid"
-                    ? (settings.defaultGridDensity as string) || "medium"
-                    : (settings.defaultWallZoom as string) || "medium"
-                }
-                onChange={(density) =>
-                  void handleChange(
-                    settings.defaultViewMode === "grid"
-                      ? "defaultGridDensity"
-                      : "defaultWallZoom",
-                    density
-                  )
-                }
-              />
-            </label>
-          </div>
-        )}
+        <PresentationFields
+          entityType={entityType}
+          onChange={(key, value) => void handleChange(key, value)}
+        />
 
         {/* Toggle settings */}
         {availableSettings
-          .filter(
-            (key: string) =>
-              ![
-                "defaultViewMode",
-                "defaultGridDensity",
-                "defaultWallZoom",
-              ].includes(key)
-          )
+          .filter((key) => !isPresentationSetting(key))
           .map((settingKey: string) => (
             <Toggle
               key={settingKey}

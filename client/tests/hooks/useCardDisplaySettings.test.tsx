@@ -359,6 +359,70 @@ describe("useCardDisplaySettings", () => {
     });
   });
 
+  describe("defaults a default View also holds", () => {
+    const answer = (cardDisplaySettings: unknown) =>
+      mockGet.mockImplementation((path) =>
+        Promise.resolve(
+          path === "/user/default-presets"
+            ? { defaults: { tag: "tree", scene: "wall", group: null } }
+            : { settings: { cardDisplaySettings } }
+        )
+      );
+    const load = async () => {
+      const { result } = renderHook(() => useCardDisplaySettings(), {
+        wrapper,
+      });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      return result;
+    };
+
+    it("a default is saved over the default Views of the moment", async () => {
+      answer({ tag: { showRating: false } });
+      const result = await load();
+      await act(() =>
+        result.current.updateSettings("tag", "defaultViewMode", "grid")
+      );
+      expect(mockPut).toHaveBeenCalledWith("/user/settings", {
+        cardDisplaySettings: {
+          tag: {
+            showRating: false,
+            defaultViewMode: "grid",
+            viewOverrides: { defaultViewMode: ["tree", "wall"] },
+          },
+        },
+      });
+    });
+
+    it("followView takes the View out of every setting's list, and writes nothing when it is in none", async () => {
+      answer({
+        tag: {
+          defaultViewMode: "grid",
+          viewOverrides: {
+            defaultViewMode: ["tree", "wall"],
+            defaultPerPage: ["wall"],
+          },
+        },
+        scene: { showRating: false },
+      });
+      const result = await load();
+      await act(() => result.current.followView("unknown"));
+      expect(mockPut).not.toHaveBeenCalled();
+      await act(() => result.current.followView("tree"));
+      expect(mockPut).toHaveBeenCalledWith("/user/settings", {
+        cardDisplaySettings: {
+          tag: {
+            defaultViewMode: "grid",
+            viewOverrides: {
+              defaultViewMode: ["wall"],
+              defaultPerPage: ["wall"],
+            },
+          },
+          scene: { showRating: false },
+        },
+      });
+    });
+  });
+
   describe("error handling", () => {
     it("handles API load failure gracefully", async () => {
       const consoleSpy = vi

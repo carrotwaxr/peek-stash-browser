@@ -4,7 +4,8 @@
  * it because the URL is the state.
  *
  * Each field is the URL's value if present and valid, else the default
- * preset's, else the entity default. The preset's filters apply only while
+ * preset's, else the entity default (for the view, page size and zoom, the
+ * later chosen of those two: `presentationOf`). The preset's filters apply only while
  * the URL names no filter (a key of the entity's `UI_KEYS`, a companion,
  * singular, range or date form, `q`, or `filters=none`, which a filter
  * change that leaves no filter writes); `instance`, `tab`, `sort`, `view`
@@ -47,6 +48,10 @@ import {
   withoutLockedFilters,
 } from "../utils/listQuery";
 import {
+  type ViewOverrides,
+  presentationOf,
+} from "../utils/presentationDefaults";
+import {
   type ListEntity,
   type ListParamsPatch,
   type WriteListContext,
@@ -63,6 +68,10 @@ export interface ListDefaults {
   viewMode: string;
   zoomLevel: string;
   gridDensity: string;
+  /** The default Views each setting was saved over (`presentationOf`) */
+  viewOverrides?: ViewOverrides | undefined;
+  /** The user's settings are still loading: the list waits for its page size */
+  pending?: boolean;
 }
 
 type SortOptions = readonly { value: string }[];
@@ -156,7 +165,7 @@ export interface ListUrlState {
    * page fixes, its sort as this page falls back from it
    */
   activeViewModified: boolean;
-  /** Presets resolved (cached after the first visit) and a random order seeded */
+  /** Presets and settings resolved (cached after the first visit) and a random order seeded */
   ready: boolean;
   /** The serialised list query, page included; "" until ready */
   listKey: string;
@@ -237,7 +246,9 @@ export function useListUrlState(options: UseListUrlStateOptions): ListUrlState {
 
   const presetContext = context ?? entityType;
   const presetsResolved =
-    !presetsQuery.isPending && !defaultPresetsQuery.isPending;
+    !presetsQuery.isPending &&
+    !defaultPresetsQuery.isPending &&
+    defaults.pending !== true;
 
   const contextViews = useMemo(
     () => presetsForContext(presetsQuery.data, presetContext),
@@ -268,20 +279,10 @@ export function useListUrlState(options: UseListUrlStateOptions): ListUrlState {
   const activeView = urlView ?? (defaultViewShown ? activePreset : null);
 
   // What the page shows for a presentation field the URL does not name
-  const shown = useMemo<WriteListContext["shown"]>(() => {
-    const presetView = nonEmpty(activePreset?.viewMode);
-    // A saved default view the page lacks (Wall on Performers) opens its first
-    const defaultView = viewModes.includes(defaults.viewMode)
-      ? defaults.viewMode
-      : (viewModes[0] ?? defaults.viewMode);
-    return {
-      perPage: positive(activePreset?.perPage) ?? defaults.perPage,
-      viewMode:
-        presetView && viewModes.includes(presetView) ? presetView : defaultView,
-      zoomLevel: nonEmpty(activePreset?.zoomLevel) ?? defaults.zoomLevel,
-      gridDensity: nonEmpty(activePreset?.gridDensity) ?? defaults.gridDensity,
-    };
-  }, [activePreset, defaults, viewModes]);
+  const shown = useMemo<WriteListContext["shown"]>(
+    () => presentationOf(defaults, activePreset, viewModes),
+    [activePreset, defaults, viewModes]
+  );
 
   const view = useMemo<ListView>(
     () => ({

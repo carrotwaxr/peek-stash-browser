@@ -278,6 +278,71 @@ describe("useListUrlState", () => {
       expect(list.state.activePreset?.id).toBe("p1");
     });
 
+    describe("against the user's own default settings", () => {
+      const tree = {
+        context: "tag",
+        preset: preset({
+          id: "tree",
+          sort: "scene_count",
+          viewMode: "hierarchy",
+          perPage: 48,
+          gridDensity: "small",
+          zoomLevel: "large",
+        }),
+      };
+      const withOverrides = (
+        viewOverrides: UseListUrlStateOptions["defaults"]["viewOverrides"]
+      ): UseListUrlStateOptions => ({
+        ...TAG_OPTIONS,
+        defaults: { ...TAG_OPTIONS.defaults, perPage: 96, viewOverrides },
+      });
+
+      it("the View decides over settings chosen before it", () => {
+        const { state } = renderList("/tags", withOverrides({}), tree);
+        expect(state.viewMode).toBe("hierarchy");
+        expect(state.perPage).toBe(48);
+        expect(state.gridDensity).toBe("small");
+        expect(state.zoomLevel).toBe("large");
+      });
+
+      it("a setting saved over the View decides, field by field; the View's sort stays", () => {
+        const { state } = renderList(
+          "/tags",
+          withOverrides({ defaultViewMode: ["tree"] }),
+          tree
+        );
+        expect(state.viewMode).toBe("grid");
+        expect(state.perPage).toBe(48);
+        expect(state.sort.field).toBe("scene_count");
+
+        const sized = renderList(
+          "/tags",
+          withOverrides({ defaultPerPage: ["other", "tree"] }),
+          tree
+        ).state;
+        expect(sized.viewMode).toBe("hierarchy");
+        expect(sized.perPage).toBe(96);
+      });
+
+      it("a View set as default since is not in the setting's list, so it decides", () => {
+        const { state } = renderList(
+          "/tags",
+          withOverrides({ defaultViewMode: ["an-older-view"] }),
+          tree
+        );
+        expect(state.viewMode).toBe("hierarchy");
+      });
+
+      it("the list waits for the settings, so it asks for no page of the wrong size", () => {
+        const { state } = renderList("/tags", {
+          ...TAG_OPTIONS,
+          defaults: { ...TAG_OPTIONS.defaults, pending: true },
+        });
+        expect(state.ready).toBe(false);
+        expect(state.listKey).toBe("");
+      });
+    });
+
     it("a default preset stored before 9a keeps its Studio and Orientation, now lists", () => {
       // Single values stored while the fields took one; no URL reader ran
       const list = renderList("/scenes", SCENE_OPTIONS, {

@@ -194,6 +194,12 @@ Each entity type (Scene, Performer, Studio, etc.) has independent settings. Conf
 
 **Default view mode** offers only the views that type's page has: Grid and Table for performers, studios and collections; Grid, Table and Hierarchy for tags; Grid, Wall, Table, Timeline and Folder for scenes, galleries and images. A default saved before a page lost a view (Wall on performers, say) opens that page in Grid.
 
+**Default per page** is how many items that type's lists show on a page, on its own page and in the detail tabs: 24 until you change it. A size you typed under the list (**Custom...**) is offered too. Playlists and Watch History keep their own page sizes.
+
+The same settings are in the **View settings** cog of every list. A default chosen there applies to the page you are on at once.
+
+If the page also has a [default View](#the-views-menu), whichever you chose last decides the view mode, page size, density and wall size: a default you set after the View wins, until you save changes to the View or set it as default again. The View's filters and sort always apply. The settings show the value the page opens with now.
+
 When nothing matches the search and filters, a list says so ("No performers found") instead of showing a blank page.
 
 ### The search box
@@ -438,7 +444,7 @@ The **Views** button in the toolbar names the View the list shows (**Views: Fave
 The actions apply to the View you are on; to rename or delete another, click its name first. View names are unique for a list ("A view named ... already exists"). If your Views changed in another tab or window, the menu reloads them and asks you to try again.
 
 - Clicking a View name loads it: its filters, sort and display settings replace the list's, as one step in your history.
-- **A default View** applies whenever the address names no filter. A default is kept per page: the Scenes tab of a performer, studio, tag, collection or gallery each has its own default, as does the Clips page. Changing a filter on the default View keeps its name on the button (with the dot), so it can be saved back.
+- **A default View** applies whenever the address names no filter. A default is kept per page: the Scenes tab of a performer, studio, tag, collection or gallery each has its own default, as does the Clips page. Changing a filter on the default View keeps its name on the button (with the dot), so it can be saved back. A default view mode, page size or density you choose in the settings after that wins over the View's (see [Per-Entity Defaults](#per-entity-defaults)).
 - On a studio, tag, performer or collection page, a View never applies the filter the page itself fixes (see [Studio and Tag Pages](#studio-and-tag-pages)).
 - On a phone, **Views** is in the second toolbar row. In TV mode it is in the chip row, next to **Filters (n)**, and opens as a dialog: the Views as buttons, then the actions, all reached with the arrows and Enter.
 - The Tags page's Hierarchy view has **Views** too.

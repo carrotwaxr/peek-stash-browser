@@ -6,6 +6,7 @@ import {
   LucideArrowRight,
   LucideArrowRightToLine,
 } from "lucide-react";
+import { PER_PAGE_PRESETS } from "../../utils/presentationDefaults";
 import Button from "./Button";
 
 interface Props {
@@ -23,8 +24,6 @@ interface Props {
 /**
  * Reusable pagination component
  */
-// Common per-page presets
-const PER_PAGE_PRESETS = [12, 24, 48, 96, 120];
 
 const Pagination = ({
   currentPage = 1,
