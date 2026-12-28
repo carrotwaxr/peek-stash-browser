@@ -347,11 +347,6 @@
       "count": 2
     }
   },
-  "src/components/ui/ContextSettings.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 5
-    }
-  },
   "src/components/ui/EmptyState.tsx": {
     "@typescript-eslint/prefer-nullish-coalescing": {
       "count": 1

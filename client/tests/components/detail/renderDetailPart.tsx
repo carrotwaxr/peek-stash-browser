@@ -39,6 +39,7 @@ export function renderDetailPart(ui: ReactElement, options: Options = {}) {
   const cardSettings = {
     getSettings: () => settings,
     updateSettings: vi.fn(),
+    followView: vi.fn(),
     isLoading: false,
   };
 

@@ -14,6 +14,7 @@ import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { useTVMode } from "../../hooks/useTVMode";
 import { type PanelState, activeFieldCount } from "../../utils/filterFields";
 import { buildListQuery, sortOptionsFor } from "../../utils/listQuery";
+import type { PresentationSetting } from "../../utils/presentationDefaults";
 import type { ListEntity } from "../../utils/urlParams";
 import FilterBar from "../filter-bar/FilterBar";
 import FilterSheet, {
@@ -173,6 +174,18 @@ const SearchControls = ({
     setZoomLevel,
     setGridDensity,
   } = listState;
+  // A default chosen in the cog shows on this page at once, whatever its
+  // address said (a view the page lacks stays a default only)
+  const showPresentation = (
+    key: PresentationSetting,
+    value: string | number
+  ) => {
+    if (key === "defaultPerPage") setPerPage(Number(value));
+    else if (key === "defaultGridDensity") setGridDensity(String(value));
+    else if (key === "defaultWallZoom") setZoomLevel(String(value));
+    else if (viewModes?.some((mode) => mode.id === value))
+      setViewMode(String(value));
+  };
   const sortField = sort.field;
   const sortDirection = sort.direction;
 
@@ -476,6 +489,9 @@ const SearchControls = ({
           <div data-tv-search-item="context-settings">
             <ContextSettings
               entityType={artifactType}
+              context={effectiveContext}
+              currentPerPage={perPage}
+              onPresentationChange={showPresentation}
               settings={contextSettings}
             />
           </div>

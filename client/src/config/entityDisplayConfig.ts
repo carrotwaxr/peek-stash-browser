@@ -12,6 +12,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("scene"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -28,6 +29,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     // Order: View mode, subtitle parts, descriptions, indicators, rating row controls
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showStudio",
@@ -47,6 +49,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("gallery"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -62,6 +65,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     // Order: View mode, subtitle parts, descriptions, indicators, rating row controls
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showStudio",
@@ -80,6 +84,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("image"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -95,6 +100,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     // Order: View mode, subtitle parts, descriptions, indicators, rating row controls
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showStudio",
@@ -113,6 +119,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("performer"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -125,6 +132,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     },
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showDescriptionOnCard",
@@ -141,6 +149,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("studio"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -153,6 +162,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     },
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showDescriptionOnCard",
@@ -169,6 +179,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("tag"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -181,6 +192,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     },
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showDescriptionOnCard",
@@ -197,6 +209,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("group"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       defaultWallZoom: "medium",
       showDescriptionOnCard: true,
@@ -211,6 +224,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     },
     availableSettings: [
       "defaultViewMode",
+      "defaultPerPage",
       "defaultGridDensity",
       "defaultWallZoom",
       "showStudio",
@@ -229,6 +243,7 @@ export const ENTITY_DISPLAY_CONFIG = {
     viewModes: viewModeSettingOptions("clip"),
     defaultSettings: {
       defaultViewMode: "grid",
+      defaultPerPage: 24,
       defaultGridDensity: "medium",
       showSceneTitle: false,
       showStudio: false,
@@ -240,6 +255,7 @@ export const ENTITY_DISPLAY_CONFIG = {
       showMenu: false,
     },
     availableSettings: [
+      "defaultPerPage",
       "defaultGridDensity",
       "showSceneTitle",
       "showStudio",
@@ -296,6 +312,7 @@ export const getAvailableSettings = (entityType: string) => {
  */
 export const SETTING_LABELS = {
   defaultViewMode: "Default view mode",
+  defaultPerPage: "Default per page",
   defaultGridDensity: "Default grid density",
   defaultWallZoom: "Default wall size",
   showCodeOnCard: "Show studio code on cards",

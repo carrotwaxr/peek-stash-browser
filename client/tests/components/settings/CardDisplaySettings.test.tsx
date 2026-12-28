@@ -1,6 +1,9 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render as renderPlain, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { queryKeys } from "@/api/queryKeys";
 // Import after mocks
 import CardDisplaySettings from "../../../src/components/settings/CardDisplaySettings";
 import {
@@ -29,6 +32,28 @@ vi.mock("../../../src/utils/toast", () => ({
   showSuccess: vi.fn(),
   showError: vi.fn(),
 }));
+
+/** The tag page's default View opens it in Hierarchy; no other has one */
+const TAG_VIEW = {
+  id: "v1",
+  name: "Tree",
+  filters: {},
+  sort: "name",
+  direction: "ASC",
+  viewMode: "hierarchy",
+};
+const render = (ui: ReactElement) => {
+  const client = new QueryClient();
+  client.setQueryData(queryKeys.user.filterPresets(), {
+    presets: { tag: [TAG_VIEW] },
+  });
+  client.setQueryData(queryKeys.user.defaultPresets(), {
+    defaults: { tag: "v1" },
+  });
+  return renderPlain(
+    <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+  );
+};
 
 describe("CardDisplaySettings", () => {
   // Default settings matching the new config structure
@@ -336,7 +361,9 @@ describe("CardDisplaySettings", () => {
       render(<CardDisplaySettings />);
 
       // Scene should have a dropdown for default view mode
-      const dropdown = screen.getByRole("combobox");
+      const dropdown = screen.getByRole("combobox", {
+        name: "Default view mode",
+      });
       expect(dropdown).toBeInTheDocument();
       expect(dropdown).toHaveValue("grid");
     });
@@ -344,7 +371,9 @@ describe("CardDisplaySettings", () => {
     it("shows available view modes in dropdown", () => {
       render(<CardDisplaySettings />);
 
-      const dropdown = screen.getByRole("combobox");
+      const dropdown = screen.getByRole("combobox", {
+        name: "Default view mode",
+      });
       const options = dropdown.querySelectorAll("option");
 
       // Scene has grid, wall, table, timeline, folder
@@ -360,7 +389,9 @@ describe("CardDisplaySettings", () => {
       const user = userEvent.setup();
       render(<CardDisplaySettings />);
 
-      const dropdown = screen.getByRole("combobox");
+      const dropdown = screen.getByRole("combobox", {
+        name: "Default view mode",
+      });
       await user.selectOptions(dropdown, "wall");
 
       expect(mockUpdateSettings).toHaveBeenCalledWith(
@@ -371,6 +402,46 @@ describe("CardDisplaySettings", () => {
     });
   });
 
+  describe("default per page", () => {
+    it("saves a number", async () => {
+      const user = userEvent.setup();
+      render(<CardDisplaySettings />);
+      const sizes = screen.getByRole("combobox", { name: "Default per page" });
+      expect(sizes).toHaveValue("24");
+      await user.selectOptions(sizes, "96");
+      expect(mockUpdateSettings).toHaveBeenCalledWith(
+        "scene",
+        "defaultPerPage",
+        96
+      );
+    });
+
+    it("offers a stored size that is not one of the usual ones", () => {
+      mockGetSettings.mockReturnValue({
+        ...defaultSettings,
+        defaultPerPage: 60,
+      });
+      render(<CardDisplaySettings />);
+      expect(
+        screen.getByRole("combobox", { name: "Default per page" })
+      ).toHaveValue("60");
+    });
+  });
+
+  it("shows the view a default View opens the page in, so choosing Grid is a change", async () => {
+    const user = userEvent.setup();
+    render(<CardDisplaySettings />);
+    await user.click(screen.getByRole("button", { name: /Tag/i }));
+    const views = screen.getByRole("combobox", { name: "Default view mode" });
+    expect(views).toHaveValue("hierarchy");
+    await user.selectOptions(views, "grid");
+    expect(mockUpdateSettings).toHaveBeenCalledWith(
+      "tag",
+      "defaultViewMode",
+      "grid"
+    );
+  });
+
   describe("accessibility", () => {
     it("all toggles have accessible labels", () => {
       render(<CardDisplaySettings />);
@@ -378,6 +449,7 @@ describe("CardDisplaySettings", () => {
       // Scene toggle settings exclude dropdown settings (defaultViewMode, defaultGridDensity, defaultWallZoom)
       const dropdownSettings = [
         "defaultViewMode",
+        "defaultPerPage",
         "defaultGridDensity",
         "defaultWallZoom",
       ];

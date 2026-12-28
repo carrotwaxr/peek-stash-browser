@@ -12,24 +12,6 @@ vi.mock("../../../src/api/library", () => ({
   },
 }));
 
-vi.mock("../../../src/api/queryKeys", () => ({
-  queryKeys: {
-    tags: {
-      all: () => ["tags"],
-      list: (
-        instanceId: string | undefined,
-        params: Record<string, unknown>
-      ) => ["tags", instanceId, "list", params],
-      detail: (instanceId: string | undefined, id: string) => [
-        "tags",
-        instanceId,
-        "detail",
-        id,
-      ],
-    },
-  },
-}));
-
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },

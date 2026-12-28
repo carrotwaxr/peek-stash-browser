@@ -132,7 +132,7 @@ If the message names `carrotwaxr/peek-stash-browser:3.2.2` instead, your databas
 
 **Migration:** Automatic. Two small migrations: one adds a table for server settings, the other two empty columns to each user for their menu.
 
-- **3.6.0-beta.1:** admins can set a [default theme](../user-guide/user-management.md#default-theme). Earlier versions saved Peek as the chosen theme of users who had never picked one, so an account set to Peek now counts as not having chosen, and follows the server default. Nothing looks different until an admin sets a default. If you do want Peek whatever the default is, pick it again under **Settings → User Preferences → Theme**. Admins can also [hide menu sections and set their order](../user-guide/content-restrictions.md#menu-sections) for each user.
+- **3.6.0-beta.1:** admins can set a [default theme](../user-guide/user-management.md#default-theme). Earlier versions saved Peek as the chosen theme of users who had never picked one, so an account set to Peek now counts as not having chosen, and follows the server default. Nothing looks different until an admin sets a default. If you do want Peek whatever the default is, pick it again under **Settings → User Preferences → Theme**. Admins can also [hide menu sections and set their order](../user-guide/content-restrictions.md#menu-sections) for each user. Every filter can now be negated, and Galleries, Images, Scenes and Collections can be filtered by the favorites they hold. Each list has a default page size in its settings. If a page kept opening in its default View's mode whatever **Default view mode** said (Tags in Hierarchy, say), pick the mode once more: the later choice now wins.
 
 ### Version 3.4.0
 

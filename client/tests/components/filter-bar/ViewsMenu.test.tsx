@@ -21,6 +21,7 @@ import {
 import { VIEW_NAME_TAKEN } from "@/api/hooks/useViews";
 import ViewsMenu from "@/components/filter-bar/ViewsMenu";
 import type { ColumnConfig } from "@/config/tableColumns";
+import { CardDisplaySettingsContext } from "@/contexts/CardDisplaySettingsContext";
 import { type ListUrlState, useListUrlState } from "@/hooks/useListUrlState";
 import { SCENE_FILTER_OPTIONS } from "@/utils/filterConfig";
 
@@ -32,6 +33,9 @@ const { mockApiGet, mockApiPost, mockApiPut, mockApiPatch, mockApiDelete } =
     mockApiPatch: vi.fn<(path: string, body: unknown) => Promise<unknown>>(),
     mockApiDelete: vi.fn<(path: string) => Promise<unknown>>(),
   }));
+
+/** The View's own view, page size and zoom apply again over later settings */
+const followView = vi.fn<(viewId: string) => Promise<void>>();
 
 let tv = false;
 vi.mock("@/hooks/useTVMode", () => ({
@@ -160,7 +164,16 @@ function renderMenu({
   });
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <CardDisplaySettingsContext.Provider
+        value={{
+          getSettings: () => ({}),
+          updateSettings: vi.fn(),
+          followView,
+          isLoading: false,
+        }}
+      >
+        <RouterProvider router={router} />
+      </CardDisplaySettingsContext.Provider>
     </QueryClientProvider>
   );
   return {
@@ -191,6 +204,7 @@ async function loadByClick(
 }
 
 beforeEach(() => {
+  followView.mockReset().mockResolvedValue(undefined);
   vi.clearAllMocks();
   tv = false;
   mockApiGet.mockImplementation((path) =>
@@ -673,5 +687,26 @@ describe("ViewsMenu", () => {
     const active = within(again).getByRole("button", { name: /^Fave Ladies/ });
     expect(active).toHaveAttribute("aria-pressed", "true");
     expect(active).toHaveFocus();
+  });
+
+  it("the View saved or set as default decides how its page opens again; one no longer the default does not", async () => {
+    const user = userEvent.setup();
+    const list = renderMenu({ url: "/scenes?savedView=v1&favorite=true" });
+    const pick = async (name: RegExp) => {
+      const menu = await openMenu(user);
+      await user.click(within(menu).getByRole("menuitem", { name }));
+    };
+
+    await pick(/^Set as default/);
+    await waitFor(() => expect(followView).toHaveBeenCalledTimes(1));
+    expect(followView).toHaveBeenLastCalledWith("v1");
+
+    await pick(/^Stop using as default/);
+    await screen.findByText(/no longer the default/);
+    expect(followView).toHaveBeenCalledTimes(1);
+
+    expect(list.state.activeViewModified).toBe(true);
+    await pick(/^Save changes/);
+    await waitFor(() => expect(followView).toHaveBeenCalledTimes(2));
   });
 });

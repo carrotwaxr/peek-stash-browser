@@ -10,12 +10,15 @@ import {
 import {
   SETTING_LABELS,
   getAvailableSettings,
-  getViewModes,
 } from "../../config/entityDisplayConfig";
 import { useCardDisplaySettings } from "../../contexts/CardDisplaySettingsContext";
+import {
+  type PresentationSetting,
+  isPresentationSetting,
+} from "../../utils/presentationDefaults";
 import { showError, showSuccess } from "../../utils/toast";
+import PresentationFields from "../settings/PresentationFields";
 import Popover from "./Popover";
-import ZoomSlider from "./ZoomSlider";
 
 /**
  * Context-aware settings cog for the toolbar.
@@ -50,6 +53,15 @@ interface Props {
   settings?: SettingConfig[];
   className?: string;
   entityType?: string | null;
+  /** The list's View context, when it has its own default View */
+  context?: string;
+  /** The page size on screen */
+  currentPerPage?: number;
+  /** A default was chosen: the page on screen takes it too */
+  onPresentationChange?: (
+    key: PresentationSetting,
+    value: string | number
+  ) => void;
 }
 
 /** A stored card setting, or the default when it is unset or not a string. */
@@ -154,6 +166,9 @@ const ContextSettings = ({
   settings = [],
   className = "",
   entityType = null,
+  context,
+  currentPerPage,
+  onPresentationChange,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -165,7 +180,7 @@ const ContextSettings = ({
   const hasSettings = settings.length > 0 || entityType;
 
   const handleCardSettingChange = useCallback(
-    async (key: string, value: string | boolean) => {
+    async (key: string, value: string | number | boolean) => {
       // Card settings are shown only when there is an entity type
       if (!entityType) return;
       try {
@@ -257,89 +272,22 @@ const ContextSettings = ({
                 Card Display
               </h4>
               <div className="space-y-2">
-                {/* Default View Mode dropdown */}
-                {(getAvailableSettings(entityType) as string[]).includes(
-                  "defaultViewMode"
-                ) && (
-                  <div>
-                    <label
-                      htmlFor="context-defaultViewMode"
-                      className="block text-xs font-medium mb-1"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {SETTING_LABELS.defaultViewMode}
-                    </label>
-                    <select
-                      id="context-defaultViewMode"
-                      value={settingText(cardSettings?.defaultViewMode, "grid")}
-                      onChange={(e) =>
-                        void handleCardSettingChange(
-                          "defaultViewMode",
-                          e.target.value
-                        )
-                      }
-                      className="w-full px-2 py-1.5 rounded text-sm"
-                      style={{
-                        backgroundColor: "var(--bg-secondary)",
-                        border: "1px solid var(--border-color)",
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      {(
-                        getViewModes(entityType) as Array<{
-                          id: string;
-                          label: string;
-                        }>
-                      ).map((mode) => (
-                        <option key={mode.id} value={mode.id}>
-                          {mode.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {/* Default Density - shown for Grid or Wall view modes */}
-                {(cardSettings?.defaultViewMode === "grid" ||
-                  cardSettings?.defaultViewMode === "wall") && (
-                  <div className="mt-2">
-                    <label
-                      className="block text-xs font-medium mb-1"
-                      style={{ color: "var(--text-secondary)" }}
-                    >
-                      {cardSettings?.defaultViewMode === "grid"
-                        ? "Default Grid Density"
-                        : "Default Wall Size"}
-                    </label>
-                    <ZoomSlider
-                      value={
-                        cardSettings?.defaultViewMode === "grid"
-                          ? settingText(
-                              cardSettings?.defaultGridDensity,
-                              "medium"
-                            )
-                          : settingText(cardSettings?.defaultWallZoom, "medium")
-                      }
-                      onChange={(density) =>
-                        void handleCardSettingChange(
-                          cardSettings?.defaultViewMode === "grid"
-                            ? "defaultGridDensity"
-                            : "defaultWallZoom",
-                          density
-                        )
-                      }
-                    />
-                  </div>
-                )}
+                <PresentationFields
+                  entityType={entityType}
+                  context={context}
+                  currentPerPage={currentPerPage}
+                  onChange={(key, value) => {
+                    onPresentationChange?.(key, value);
+                    void handleCardSettingChange(key, value);
+                  }}
+                  compact
+                />
                 {/* Toggle settings */}
                 {(getAvailableSettings(entityType) as string[])
                   .filter(
                     (key) =>
-                      ![
-                        "defaultViewMode",
-                        "defaultGridDensity",
-                        "defaultWallZoom",
-                        "showDescriptionOnDetail",
-                      ].includes(key)
+                      !isPresentationSetting(key) &&
+                      key !== "showDescriptionOnDetail"
                   )
                   .map((settingKey) => (
                     <label

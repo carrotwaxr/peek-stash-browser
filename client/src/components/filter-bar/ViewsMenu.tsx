@@ -32,6 +32,7 @@ import {
   useSetDefaultView,
 } from "../../api/hooks/useViews";
 import { type ColumnConfig, presetColumnsOf } from "../../config/tableColumns";
+import { useCardDisplaySettings } from "../../contexts/CardDisplaySettingsContext";
 import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 import type { ListUrlState } from "../../hooks/useListUrlState";
 import { useRovingFocus } from "../../hooks/useRovingFocus";
@@ -113,6 +114,18 @@ const ViewsMenu = ({
   const views = presetsForContext(presetsQuery.data, context);
   const defaultId = defaultsQuery.data?.defaults[context] ?? null;
   const { activeView, activeViewModified } = listState;
+
+  const { followView } = useCardDisplaySettings();
+  // The View was saved or made the default just now, so its view, page size
+  // and zoom win over the settings again. The View itself is saved by then:
+  // a failure here leaves only that undone.
+  const letViewDecide = (viewId: string) =>
+    followView(viewId).catch(() =>
+      setToast({
+        variant: "error",
+        text: "The view is saved, but your default view settings still apply over it",
+      })
+    );
 
   const saveView = useSaveView();
   const overwriteView = useOverwriteView();
@@ -201,6 +214,7 @@ const ViewsMenu = ({
           ? { variant: "error", text: STALE }
           : { variant: "success", text: `Saved "${activeView.name}"` }
       );
+      if (!result.conflict) await letViewDecide(activeView.id);
     } catch (error) {
       fail(error, "Failed to save the view");
     }
@@ -295,6 +309,7 @@ const ViewsMenu = ({
                 : `"${activeView.name}" is the default for ${label}`,
             }
       );
+      if (!result.conflict && !isDefault) await letViewDecide(activeView.id);
     } catch (error) {
       fail(error, "Failed to change the default view");
     }
