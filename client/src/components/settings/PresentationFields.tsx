@@ -5,10 +5,8 @@ import {
   getViewModes,
 } from "../../config/entityDisplayConfig";
 import { useEntityPresentation } from "../../hooks/useListOptions";
-import {
-  PER_PAGE_PRESETS,
-  type PresentationSetting,
-} from "../../utils/presentationDefaults";
+import { PER_PAGE_PRESETS } from "../../utils/presentationDefaults";
+import type { PresentationSetting } from "../../utils/viewOverrides";
 import ZoomSlider from "../ui/ZoomSlider";
 
 interface Option {

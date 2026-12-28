@@ -18,10 +18,10 @@ import { type FilterOption, filterOptionsOf } from "../utils/filterFields";
 import { lockedFieldsOf } from "../utils/listQuery";
 import {
   type Presentation,
-  type ViewOverrides,
   presentationOf,
 } from "../utils/presentationDefaults";
 import type { ListEntity } from "../utils/urlParams";
+import type { ViewOverrides } from "../utils/viewOverrides";
 import type { ListDefaults } from "./useListUrlState";
 
 const NO_LOCKS: readonly string[] = [];

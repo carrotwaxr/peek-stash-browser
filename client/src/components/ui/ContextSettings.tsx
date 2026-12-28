@@ -12,11 +12,11 @@ import {
   getAvailableSettings,
 } from "../../config/entityDisplayConfig";
 import { useCardDisplaySettings } from "../../contexts/CardDisplaySettingsContext";
+import { showError, showSuccess } from "../../utils/toast";
 import {
   type PresentationSetting,
   isPresentationSetting,
-} from "../../utils/presentationDefaults";
-import { showError, showSuccess } from "../../utils/toast";
+} from "../../utils/viewOverrides";
 import PresentationFields from "../settings/PresentationFields";
 import Popover from "./Popover";
 
