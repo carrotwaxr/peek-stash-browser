@@ -111,6 +111,9 @@ vi.mock("@/components/ui/Lightbox", async () => {
         >
           Lightbox next
         </button>
+        <button onClick={() => props.onPageBoundary?.("prev")}>
+          Lightbox previous
+        </button>
       </div>
     );
   };
@@ -457,6 +460,37 @@ describe("Images", () => {
       );
       await waitFor(() => expect(imageParam(router)).toBe("25:a"));
       expect(router.state.historyAction).toBe("REPLACE");
+    });
+
+    it("reads the adjacent page ahead under the list's own key, so turning to it shows it at once", async () => {
+      api.findImages.mockImplementation((params) => {
+        const first = (pageOf(params) - 1) * 24;
+        const rows = Array.from({ length: 24 }, (_, i) => ({
+          id: String(first + i + 1),
+          instanceId: "a",
+          title: `Image ${first + i + 1}`,
+        }));
+        return Promise.resolve(images(rows, 72));
+      });
+      renderPage("/images?page=2");
+      await waitFor(() => expect(cards()).toHaveLength(24));
+      expect(api.findImages.mock.calls.map(([p]) => pageOf(p))).toEqual([2]);
+
+      fireEvent.click(screen.getByRole("button", { name: "Open Image 25" }));
+      await waitFor(() =>
+        expect(api.findImages.mock.calls.map(([p]) => pageOf(p))).toEqual([
+          2, 1,
+        ])
+      );
+
+      // Nothing answers from here on: the page comes from the cache
+      api.findImages.mockReturnValue(new Promise(() => {}));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Lightbox previous" })
+      );
+      expect(
+        await screen.findByRole("button", { name: "Open Image 1" })
+      ).toBeInTheDocument();
     });
 
     it("a failed next page returns the lightbox to the image it showed, on its page", async () => {

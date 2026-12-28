@@ -15,11 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { useSwipeable } from "react-swipeable";
-import {
-  type ReactZoomPanPinchContentRef,
-  TransformComponent,
-  TransformWrapper,
-} from "react-zoom-pan-pinch";
 import { imageViewHistoryApi } from "../../api";
 import {
   useIncrementOCounter,
@@ -32,13 +27,19 @@ import { useHoverCapable } from "../../hooks/useHoverCapable";
 import { useImageDownload } from "../../hooks/useImageDownload";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useShortcutScope } from "../../hooks/useShortcutScope";
-import { isVideoImage } from "../../utils/imageMedia";
+import { imageKeyOf, imageSrcOf, isVideoImage } from "../../utils/imageMedia";
 import { getImageTitle } from "../../utils/imageTitle";
 import { ratingSequence } from "../../utils/ratingSequence";
+import LightboxStage from "./LightboxStage";
 import MetadataDrawer from "./MetadataDrawer";
 
 // Percentage of screen width on each side that triggers navigation on click
 const EDGE_ZONE_PERCENT = 0.15;
+
+// The images around the open one loaded ahead, by offset, nearest use first
+const NEIGHBOUR_OFFSETS = [1, -1, 2];
+
+const NO_IMAGES: ImageListItem[] = [];
 
 interface Props {
   images: ImageListItem[];
@@ -67,14 +68,14 @@ const Lightbox = ({
   onIndexChange,
   isPageTransitioning = false,
   transitionKey = 0,
-  prefetchImages = [],
+  prefetchImages = NO_IMAGES,
 }: Props) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
+  // The image on screen: the last one that loaded. It stays while the next
+  // one loads, across a page too.
+  const [shownImage, setShownImage] = useState<ImageListItem | null>(null);
   const [intervalDuration, setIntervalDuration] = useState(5000); // Default 5 seconds
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const viewTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Rating, favorite, and O counter state for current image
   const [rating, setRating] = useState<number | null>(null);
@@ -108,7 +109,6 @@ const Lightbox = ({
 
   // Zoom/pan state
   const [zoomScale, setZoomScale] = useState(1);
-  const transformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
 
   // Double-tap/double-click preference (from the settings query) and feedback
   const { data: userSettings } = useUserSettings();
@@ -123,79 +123,57 @@ const Lightbox = ({
   > | null>(null);
   const doubleTapGuardRef = useRef(0);
 
-  // Reset index when initialIndex changes, lightbox opens, or page transition occurs.
-  // transitionKey ensures this fires even when initialIndex is the same value
-  // (e.g., 0 on consecutive forward page boundary crossings).
+  // Opening, or the host naming an index (a page turned: transitionKey changes
+  // even when the index is the same), sets the index in the same render, so
+  // no frame and no report to the host carries the old one. Closing forgets
+  // the image shown: each opening waits for its own.
+  const [placed, setPlaced] = useState({ isOpen, initialIndex, transitionKey });
+  if (
+    placed.isOpen !== isOpen ||
+    placed.initialIndex !== initialIndex ||
+    placed.transitionKey !== transitionKey
+  ) {
+    setPlaced({ isOpen, initialIndex, transitionKey });
+    if (isOpen) setCurrentIndex(initialIndex);
+    else setShownImage(null);
+  } else if (
+    !isPageTransitioning &&
+    images.length > 0 &&
+    currentIndex >= images.length
+  ) {
+    // The page came back shorter (an image hidden, or out of the filter now)
+    setCurrentIndex(images.length - 1);
+  }
+
+  // The image the viewer is on. None while a page loads: the index is the new
+  // page's and the images are still the old one's, so a rating, a favorite or
+  // a download would reach the wrong image.
+  const activeImage = isPageTransitioning ? undefined : images[currentIndex];
+  const activeId = activeImage?.id;
+  const activeInstanceId = activeImage?.instanceId;
+  const activeKey = activeImage ? imageKeyOf(activeImage) : null;
+  const activeShown =
+    activeKey !== null &&
+    shownImage !== null &&
+    imageKeyOf(shownImage) === activeKey;
+  const activeKeyRef = useRef(activeKey);
   useEffect(() => {
-    if (isOpen) {
-      setCurrentIndex(initialIndex);
-      setImageLoaded(false);
-    }
-  }, [initialIndex, isOpen, transitionKey]);
+    activeKeyRef.current = activeKey;
+  }, [activeKey]);
 
-  // Track whether we just completed a page transition.
-  // When isPageTransitioning goes true→false, the image container would briefly show
-  // the old image before currentIndex updates. We keep it hidden until imageLoaded fires.
-  const [isPostTransition, setIsPostTransition] = useState(false);
-  const prevTransitioningRef = useRef(isPageTransitioning);
+  const handleShown = useCallback((image: ImageListItem) => {
+    setShownImage(image);
+    setZoomScale(1); // Every image starts unzoomed
+  }, []);
 
-  useEffect(() => {
-    if (prevTransitioningRef.current && !isPageTransitioning) {
-      // Transition just ended — keep hidden until new image loads
-      setIsPostTransition(true);
-      setImageLoaded(false);
-    }
-    prevTransitioningRef.current = isPageTransitioning;
-  }, [isPageTransitioning]);
-
-  // Clear post-transition flag when image loads
-  useEffect(() => {
-    if (imageLoaded && isPostTransition) {
-      setIsPostTransition(false);
-    }
-  }, [imageLoaded, isPostTransition]);
-
-  // Track the current image ID to detect when images array changes during page transitions
-  const currentImageId = images[currentIndex]?.id;
-  const prevImageIdRef = useRef(currentImageId);
-
-  // Track "stale" image ID when crossing page boundaries
-  // When we navigate across a page boundary, we store the current image ID as stale.
-  // We refuse to show any image with this ID, preventing the flash of the wrong image
-  // while waiting for the new page's data to arrive.
-  // Holds undefined when the boundary is crossed with no image at the index
-  const staleImageIdRef = useRef<string | null | undefined>(null);
-
-  // Check if current image is stale (should not be displayed)
-  const isShowingStaleImage =
-    staleImageIdRef.current !== null &&
-    currentImageId === staleImageIdRef.current;
-
-  // Clear stale ref when we get a new (non-stale) image
-  useEffect(() => {
-    if (
-      staleImageIdRef.current !== null &&
-      currentImageId !== staleImageIdRef.current
-    ) {
-      staleImageIdRef.current = null;
-    }
-  }, [currentImageId]);
-
-  // Reset imageLoaded when the actual image changes (e.g., during page transitions)
-  // This handles the case where initialIndex stays the same (e.g., 0) but images array changes
-  useEffect(() => {
-    if (prevImageIdRef.current !== currentImageId) {
-      setImageLoaded(false);
-      prevImageIdRef.current = currentImageId;
-    }
-  }, [currentImageId]);
-
-  // Reset zoom when image changes
-  useEffect(() => {
-    // The wrapper is absent while a video entry shows, but the scale resets anyway
-    transformRef.current?.resetTransform(0); // instant reset (0ms)
-    setZoomScale(1);
-  }, [currentIndex]);
+  // The position, kept through a page turn: the new one shows with its page
+  const position = totalCount
+    ? `${pageOffset + currentIndex + 1} / ${totalCount}`
+    : `${currentIndex + 1} / ${images.length}`;
+  const [shownPosition, setShownPosition] = useState(position);
+  if (!isPageTransitioning && shownPosition !== position) {
+    setShownPosition(position);
+  }
 
   // Notify parent of index changes (for syncing page on close)
   useEffect(() => {
@@ -213,82 +191,71 @@ const Lightbox = ({
     }
   }, [isOpen, autoPlay]);
 
-  // Prefetch images from adjacent pages into browser cache
+  // Load the images around the open one, and those the host names from the
+  // adjacent pages, ahead of use. They wait for the open image, which needs
+  // the connections first. An Image loads at low priority and frees its
+  // connection when done; an unread fetch body would hold it under
+  // backpressure. A video entry is skipped: its file is the whole clip, which
+  // an Image would download only to fail to decode it.
+  const preloadsRef = useRef(new Map<string, HTMLImageElement>());
   useEffect(() => {
-    if (!isOpen || prefetchImages.length === 0) return;
-
-    // An Image loads at low priority, fills the HTTP cache and frees its
-    // connection when done; an unread fetch body would hold it under
-    // backpressure. Clearing src on cleanup cancels what is still loading.
-    // A video entry is skipped: its file is the whole clip, which an Image
-    // would download only to fail to decode it.
-    const images: HTMLImageElement[] = [];
-
-    prefetchImages.forEach((img) => {
-      if (isVideoImage(img)) return;
-      const url = img.paths.image ?? img.paths.preview;
-      if (url) {
-        const el = new Image();
-        el.decoding = "async";
-        el.fetchPriority = "low";
-        el.src = url;
-        images.push(el);
-      }
-    });
-
+    if (!isOpen || !activeShown) return;
+    const wanted = new Set(
+      [
+        ...NEIGHBOUR_OFFSETS.map((offset) => images[currentIndex + offset]),
+        ...prefetchImages,
+      ].flatMap((image) =>
+        image && !isVideoImage(image) ? (imageSrcOf(image) ?? []) : []
+      )
+    );
+    const preloads = preloadsRef.current;
+    for (const [url, el] of preloads) {
+      if (wanted.has(url)) continue;
+      el.src = ""; // Cancels what is still loading
+      preloads.delete(url);
+    }
+    for (const url of wanted) {
+      if (preloads.has(url)) continue;
+      const el = new Image();
+      el.decoding = "async";
+      el.fetchPriority = "low";
+      el.src = url;
+      preloads.set(url, el);
+    }
+  }, [isOpen, activeShown, images, currentIndex, prefetchImages]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const preloads = preloadsRef.current;
     return () => {
-      images.forEach((el) => {
+      preloads.forEach((el) => {
         el.src = "";
       });
+      preloads.clear();
     };
-  }, [isOpen, prefetchImages]);
+  }, [isOpen]);
 
-  // Navigation functions with cross-page support
+  // Navigation across the images and, through the host, their pages. While a
+  // page loads there is nowhere to go from yet.
   const goToPrevious = useCallback(() => {
-    if (currentIndex === 0) {
-      // At first image - check for previous page
-      if (onPageBoundary) {
-        // Mark current image as stale BEFORE triggering page change
-        // This prevents showing the wrong image while new page loads
-        staleImageIdRef.current = images[currentIndex]?.id;
-        if (onPageBoundary("prev")) {
-          // Page change handled by parent, index will be set via initialIndex prop
-          setImageLoaded(false);
-          return;
-        }
-        // No previous page available - clear stale marker
-        staleImageIdRef.current = null;
-      }
-      // No previous page or no handler - wrap to end
-      setCurrentIndex(images.length - 1);
-    } else {
+    if (isPageTransitioning) return;
+    if (currentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
+      return;
     }
-    setImageLoaded(false);
-  }, [currentIndex, images, onPageBoundary]);
+    // The host turns the page and names the index; with none, wrap to the end
+    if (onPageBoundary?.("prev")) return;
+    setCurrentIndex(images.length - 1);
+  }, [currentIndex, images.length, isPageTransitioning, onPageBoundary]);
 
   const goToNext = useCallback(() => {
-    if (currentIndex === images.length - 1) {
-      // At last image - check for next page
-      if (onPageBoundary) {
-        // Mark current image as stale BEFORE triggering page change
-        // This prevents showing the wrong image while new page loads
-        staleImageIdRef.current = images[currentIndex]?.id;
-        if (onPageBoundary("next")) {
-          // Page change handled by parent, index will be set via initialIndex prop
-          setImageLoaded(false);
-          return;
-        }
-        // No next page available - clear stale marker
-        staleImageIdRef.current = null;
-      }
-      // No next page or no handler - wrap to start
-      setCurrentIndex(0);
-    } else {
+    if (isPageTransitioning) return;
+    if (currentIndex < images.length - 1) {
       setCurrentIndex((prev) => prev + 1);
+      return;
     }
-    setImageLoaded(false);
-  }, [currentIndex, images, onPageBoundary]);
+    if (onPageBoundary?.("next")) return;
+    setCurrentIndex(0);
+  }, [currentIndex, images.length, isPageTransitioning, onPageBoundary]);
 
   // Slideshow control
   const toggleSlideshow = useCallback(() => {
@@ -300,8 +267,8 @@ const Lightbox = ({
   // when the save fails.
   const handleRatingChange = useCallback(
     async (newRating: number | null) => {
-      const currentImage = images[currentIndex];
-      if (!currentImage?.id) return;
+      if (!activeImage) return;
+      const savedKey = imageKeyOf(activeImage);
 
       const previousRating = rating;
       setRating(newRating);
@@ -309,23 +276,24 @@ const Lightbox = ({
       try {
         await saveRating({
           entityType: "image",
-          entityId: currentImage.id,
+          entityId: activeImage.id,
           rating: newRating,
-          instanceId: currentImage.instanceId,
+          instanceId: activeImage.instanceId,
         });
       } catch (error) {
         console.error("Failed to update image rating:", error);
-        setRating(previousRating);
+        // The viewer may be on another image by now
+        if (activeKeyRef.current === savedKey) setRating(previousRating);
       }
     },
-    [images, currentIndex, rating, saveRating]
+    [activeImage, rating, saveRating]
   );
 
   // Handle favorite change
   const handleFavoriteChange = useCallback(
     async (newFavorite: boolean) => {
-      const currentImage = images[currentIndex];
-      if (!currentImage?.id) return;
+      if (!activeImage) return;
+      const savedKey = imageKeyOf(activeImage);
 
       const previousFavorite = isFavorite;
       setIsFavorite(newFavorite);
@@ -333,16 +301,16 @@ const Lightbox = ({
       try {
         await saveFavorite({
           entityType: "image",
-          entityId: currentImage.id,
+          entityId: activeImage.id,
           favorite: newFavorite,
-          instanceId: currentImage.instanceId,
+          instanceId: activeImage.instanceId,
         });
       } catch (error) {
         console.error("Failed to update image favorite:", error);
-        setIsFavorite(previousFavorite);
+        if (activeKeyRef.current === savedKey) setIsFavorite(previousFavorite);
       }
     },
-    [images, currentIndex, isFavorite, saveFavorite]
+    [activeImage, isFavorite, saveFavorite]
   );
 
   // The O count shown. The O writes (the button, Remove last O, the
@@ -361,8 +329,8 @@ const Lightbox = ({
     if (Date.now() - doubleTapGuardRef.current < 500) return;
     doubleTapGuardRef.current = Date.now();
 
-    const currentImage = images[currentIndex];
-    if (!currentImage?.id) return;
+    // The tap means the picture under it, so not while the next one loads
+    if (!activeImage || !activeShown) return;
 
     // Clear any existing feedback timer
     if (doubleTapFeedbackTimerRef.current) {
@@ -373,7 +341,7 @@ const Lightbox = ({
       const newCount = oCounter + 1;
       handleOCounterChange(newCount);
       pressO(
-        { imageId: currentImage.id, instanceId: currentImage.instanceId },
+        { imageId: activeImage.id, instanceId: activeImage.instanceId },
         {
           onError: (err: unknown) => {
             console.error("Failed to increment O counter:", err);
@@ -398,8 +366,8 @@ const Lightbox = ({
       doubleTapFeedbackTimerRef.current = null;
     }, 800);
   }, [
-    images,
-    currentIndex,
+    activeImage,
+    activeShown,
     doubleTapAction,
     oCounter,
     isFavorite,
@@ -509,70 +477,38 @@ const Lightbox = ({
     trackMouse: false,
   });
 
-  // Update rating/favorite/oCounter when image changes
+  // The image's rating, favorite and O count, from the host's row; a page
+  // turn keeps the last ones until its image is in
   useEffect(() => {
-    const currentImage = images[currentIndex];
-    // Note: Images from Stash don't have rating/favorite fields by default
-    // We'd need to fetch them separately or include them in the query
-    // For now, set to defaults (will be updated when user interacts)
-    setRating(currentImage?.rating100 ?? null);
-    setIsFavorite(currentImage?.favorite ?? false);
-    setOCounter(currentImage?.oCounter ?? 0);
-  }, [currentIndex, images]);
+    if (!activeImage) return;
+    setRating(activeImage.rating100);
+    setIsFavorite(activeImage.favorite);
+    setOCounter(activeImage.oCounter);
+  }, [activeImage]);
 
-  // Track image view with 3-second dwell time
-  // Only records if user views image for 3+ seconds (filters rapid navigation)
-  // Timer starts after image finishes loading, not when loading begins
+  // Records a view once the image has been on screen for 3 seconds (quick
+  // paging counts none). By the image, not its row: a rating or favorite that
+  // changes the row starts no second view.
   useEffect(() => {
-    const currentImage = images[currentIndex];
-
-    // Clear any existing timer
-    if (viewTimerRef.current) {
-      clearTimeout(viewTimerRef.current);
-      viewTimerRef.current = null;
-    }
-
-    // Only start timer when image is loaded and lightbox is open
-    if (!currentImage?.id || !isOpen || !imageLoaded) return;
-
-    // Start 3-second dwell timer
-    viewTimerRef.current = setTimeout(() => {
+    if (!isOpen || !activeShown) return;
+    if (activeId === undefined || activeInstanceId === undefined) return;
+    const timer = setTimeout(() => {
       imageViewHistoryApi
-        .recordView(currentImage.id, currentImage.instanceId)
+        .recordView(activeId, activeInstanceId)
         .catch((err: unknown) => {
           console.error("Failed to record image view:", err);
         });
-      viewTimerRef.current = null;
     }, 3000);
+    return () => clearTimeout(timer);
+  }, [isOpen, activeShown, activeId, activeInstanceId]);
 
-    // Cleanup on navigation/close
-    return () => {
-      if (viewTimerRef.current) {
-        clearTimeout(viewTimerRef.current);
-        viewTimerRef.current = null;
-      }
-    };
-  }, [currentIndex, images, isOpen, imageLoaded]);
-
-  // Auto-advance slideshow
+  // The slideshow counts from when the image shows, so a slow one gets its
+  // full time on screen
   useEffect(() => {
-    if (isPlaying) {
-      intervalRef.current = setInterval(() => {
-        goToNext();
-      }, intervalDuration);
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    }
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isPlaying, intervalDuration, goToNext]);
+    if (!isPlaying || !activeShown) return;
+    const timer = setTimeout(goToNext, intervalDuration);
+    return () => clearTimeout(timer);
+  }, [isPlaying, activeShown, intervalDuration, goToNext]);
 
   // Keyboard: while open the lightbox is a modal overlay scope, so it takes
   // every key and nothing behind it (the page's own r-then-number rating, g
@@ -649,12 +585,12 @@ const Lightbox = ({
     };
   }, [isOpen]);
 
-  if (!isOpen || !images || images.length === 0) return null;
+  if (!hasImages) return null;
 
-  const currentImage = images[currentIndex];
-  const imageSrc = currentImage?.paths.image ?? currentImage?.paths.preview;
-  const isVideoEntry = isVideoImage(currentImage);
-  const imageTitle = getImageTitle(currentImage);
+  // While a page loads, the title and details stay those of the image on
+  // screen
+  const describedImage = activeImage ?? shownImage;
+  const imageTitle = describedImage ? getImageTitle(describedImage) : null;
 
   // Handle backdrop click - edge zones navigate, center does nothing
   // Left 15% = previous, right 15% = next, center = no action
@@ -730,11 +666,6 @@ const Lightbox = ({
               value={intervalDuration}
               onChange={(e) => {
                 setIntervalDuration(Number(e.target.value));
-                // Restart slideshow if playing
-                if (isPlaying) {
-                  setIsPlaying(false);
-                  setTimeout(() => setIsPlaying(true), 0);
-                }
               }}
               className="bg-transparent border-0 outline-none cursor-pointer text-sm"
               style={{ color: "var(--text-primary)" }}
@@ -807,13 +738,14 @@ const Lightbox = ({
           </button>
 
           {/* Download button (Can Download Files) */}
-          {canDownload && currentImage?.id && (
+          {canDownload && describedImage && (
             <button
               onClick={(e) => {
                 e.stopPropagation();
+                if (!activeImage) return;
                 void downloadImage({
-                  id: currentImage.id,
-                  instanceId: currentImage.instanceId,
+                  id: activeImage.id,
+                  instanceId: activeImage.instanceId,
                 });
               }}
               disabled={downloading}
@@ -862,23 +794,18 @@ const Lightbox = ({
         </div>
       </div>
 
-      {/* Image counter - bottom left, hide during page transition to prevent showing stale count */}
-      {!isPageTransitioning && (
-        <div
-          className={`absolute bottom-4 left-4 z-50 px-4 py-2 rounded-lg text-lg font-medium transition-opacity duration-300 ${
-            controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-          style={{
-            backgroundColor: "rgba(0, 0, 0, 0.5)",
-            color: "var(--text-primary)",
-          }}
-        >
-          {/* Show global position if totalCount provided, otherwise local position */}
-          {totalCount
-            ? `${pageOffset + currentIndex + 1} / ${totalCount}`
-            : `${currentIndex + 1} / ${images.length}`}
-        </div>
-      )}
+      {/* Image counter - bottom left */}
+      <div
+        className={`absolute bottom-4 left-4 z-50 px-4 py-2 rounded-lg text-lg font-medium transition-opacity duration-300 ${
+          controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+        style={{
+          backgroundColor: "rgba(0, 0, 0, 0.5)",
+          color: "var(--text-primary)",
+        }}
+      >
+        {shownPosition}
+      </div>
 
       {/* Previous button - show if multiple images OR if cross-page navigation available */}
       {(images.length > 1 || (totalCount && totalCount > images.length)) && (
@@ -922,85 +849,19 @@ const Lightbox = ({
         </button>
       )}
 
-      {/* Loading spinner - show when image loading, page transitioning, post-transition, or showing stale image */}
-      {(!imageLoaded ||
-        isPageTransitioning ||
-        isPostTransition ||
-        isShowingStaleImage) && (
-        <div
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          style={{ color: "var(--text-primary)" }}
-        >
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-current" />
-        </div>
-      )}
-
       {/* Image container - swipe handlers here so they don't block button taps on letterbox areas */}
       <div
         {...swipeHandlers}
         className={`relative flex items-center justify-center ${isFullscreen ? "w-screen h-screen" : "w-[90vw] h-[90vh]"}`}
         onClick={(e) => e.stopPropagation()}
         onDoubleClick={handleDoubleClick}
-        style={{
-          visibility:
-            isPageTransitioning || isShowingStaleImage || isPostTransition
-              ? "hidden"
-              : "visible",
-        }}
       >
-        {/* Video entries play in a plain <video>; the zoom wrapper is for images only */}
-        {isVideoEntry ? (
-          <video
-            key={currentImageId}
-            src={imageSrc ?? undefined}
-            className="w-full h-full object-contain"
-            style={{
-              opacity: imageLoaded ? 1 : 0,
-              transition: "opacity 0.2s ease-in-out",
-            }}
-            controls
-            loop
-            playsInline
-            muted
-            tabIndex={-1}
-            onLoadedData={() => setImageLoaded(true)}
-            onError={() => setImageLoaded(true)}
-          />
-        ) : (
-          <TransformWrapper
-            ref={transformRef}
-            initialScale={1}
-            minScale={1}
-            maxScale={5}
-            doubleClick={{ disabled: true }}
-            onTransformed={(_ref, state) => setZoomScale(state.scale)}
-            panning={{ disabled: zoomScale <= 1 }}
-            wheel={{ step: 0.2 }}
-          >
-            <TransformComponent
-              wrapperStyle={{ width: "100%", height: "100%" }}
-              contentStyle={{
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <img
-                src={imageSrc ?? undefined}
-                alt={imageTitle ?? undefined}
-                className="w-full h-full object-contain"
-                style={{
-                  opacity: imageLoaded ? 1 : 0,
-                  transition: "opacity 0.2s ease-in-out",
-                }}
-                onLoad={() => setImageLoaded(true)}
-                onError={() => setImageLoaded(true)}
-              />
-            </TransformComponent>
-          </TransformWrapper>
-        )}
+        <LightboxStage
+          target={activeImage ?? null}
+          shown={shownImage}
+          onShown={handleShown}
+          onZoomChange={setZoomScale}
+        />
 
         {/* Double-tap/double-click visual feedback */}
         {doubleTapFeedback && (
@@ -1034,8 +895,8 @@ const Lightbox = ({
         )}
       </div>
 
-      {/* Image title - hide during page transition or stale image to prevent showing wrong title */}
-      {imageTitle && !isPageTransitioning && !isShowingStaleImage && (
+      {/* Image title */}
+      {imageTitle && (
         <div
           className={`absolute bottom-4 left-1/2 transform -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-center max-w-[80vw] transition-opacity duration-300 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -1071,7 +932,7 @@ const Lightbox = ({
       <MetadataDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        image={currentImage ?? null}
+        image={describedImage}
         rating={rating}
         isFavorite={isFavorite}
         oCounter={oCounter}

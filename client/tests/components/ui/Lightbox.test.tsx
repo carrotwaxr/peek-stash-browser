@@ -1,5 +1,10 @@
 // client/src/components/ui/__tests__/Lightbox.test.jsx
-import type { ReactElement, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+  useLayoutEffect,
+} from "react";
 import type { ImageListItem } from "@peek/shared-types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -12,7 +17,12 @@ import {
 import { permissions } from "@tests/helpers/permissions";
 import { createAuthValue, must } from "@tests/testUtils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiPost, getMyPermissions, libraryApi } from "@/api";
+import {
+  apiPost,
+  getMyPermissions,
+  imageViewHistoryApi,
+  libraryApi,
+} from "@/api";
 import { queryKeys } from "@/api/queryKeys";
 import Lightbox from "../../../src/components/ui/Lightbox";
 import { AuthContext } from "../../../src/contexts/AuthContextProvider";
@@ -76,16 +86,23 @@ vi.mock("react-swipeable", () => ({
 }));
 
 // Helper to create mock images
-const createMockImages = (page: number, perPage = 10) => {
-  return Array.from({ length: perPage }, (_, i) => ({
-    id: `page${page}-image${i}`,
-    paths: {
-      image: `http://example.com/page${page}/image${i}.jpg`,
-      thumbnail: `http://example.com/page${page}/thumb${i}.jpg`,
-    },
-    title: `Page ${page} Image ${i}`,
-  })) as any[];
-};
+const createMockImages = (page: number, perPage = 10): ImageListItem[] =>
+  Array.from(
+    { length: perPage },
+    (_, i) =>
+      ({
+        id: `page${page}-image${i}`,
+        paths: {
+          image: `http://example.com/page${page}/image${i}.jpg`,
+          thumbnail: `http://example.com/page${page}/thumb${i}.jpg`,
+        },
+        title: `Page ${page} Image ${i}`,
+      }) as ImageListItem
+  );
+
+/** The file of the image at an index */
+const urlOf = (images: ImageListItem[], index: number) =>
+  must(images[index], `image ${index}`).paths.image;
 
 describe("Lightbox", () => {
   beforeEach(() => {
@@ -119,7 +136,7 @@ describe("Lightbox", () => {
       );
 
       const img = screen.getByRole("img");
-      expect(img.getAttribute("src")).toBe(images[0].paths.image);
+      expect(img.getAttribute("src")).toBe(urlOf(images, 0));
     });
 
     it("does not render when closed", () => {
@@ -137,447 +154,215 @@ describe("Lightbox", () => {
     });
   });
 
-  describe("page transition flicker bug investigation", () => {
-    /**
-     * This test investigates the flicker bug where:
-     * 1. User is on last image of page 1 (index 99)
-     * 2. Clicks "next" to go to page 2
-     * 3. Loading UI appears
-     * 4. FLICKER: First image of page 1 briefly appears
-     * 5. First image of page 2 correctly loads
-     *
-     * The hypothesis is that when isPageTransitioning becomes false,
-     * there's a frame where old page 1 images are still in the images prop
-     * with currentIndex=0.
-     */
+  /** The viewer with the props a list page gives it */
+  const viewer = (props: Partial<ComponentProps<typeof Lightbox>>) => (
+    <Lightbox
+      images={createMockImages(1, 3)}
+      isOpen={true}
+      onClose={vi.fn()}
+      {...props}
+    />
+  );
+  const media = (container: HTMLElement) => [
+    ...container.querySelectorAll<HTMLElement>("img, video"),
+  ];
+  const srcOf = (el: HTMLElement | undefined) => el?.getAttribute("src");
+  /** The one picture on screen; undefined while none has loaded */
+  const onScreen = (container: HTMLElement) =>
+    srcOf(media(container).find((el) => el.style.opacity === "1"));
+  /** The picture's load event */
+  const load = (container: HTMLElement, src: string | null | undefined) =>
+    fireEvent.load(
+      must(
+        media(container).find((el) => srcOf(el) === src),
+        `the picture ${src}`
+      )
+    );
+  const press = (key: string) => {
+    fireEvent.keyDown(document.activeElement ?? document.body, { key });
+  };
 
-    it("should track state changes during page transition", () => {
-      const page1Images = createMockImages(1, 10);
-      const page2Images = createMockImages(2, 10);
+  describe("the picture on screen", () => {
+    const page1 = createMockImages(1, 3);
+    const page2 = createMockImages(2, 3);
 
-      // Track all render states
-      const renderLog: any[] = [];
-      const RenderTracker = ({
-        images,
-        initialIndex,
-        isPageTransitioning,
-        ...props
-      }: any) => {
-        // Log every render's key values
-        renderLog.push({
-          timestamp: Date.now(),
-          initialIndex,
-          isPageTransitioning,
-          firstImageId: images[0]?.id,
-          imageAtIndex0: images[0]?.paths?.image,
-          imagesCount: images.length,
-        });
+    it("stays until the next image has loaded, then the two swap", () => {
+      const { container } = render(viewer({ images: page1 }));
+      expect(onScreen(container)).toBeUndefined();
+      load(container, urlOf(page1, 0));
+      expect(onScreen(container)).toBe(urlOf(page1, 0));
 
-        return (
-          <Lightbox
-            images={images}
-            initialIndex={initialIndex}
-            isPageTransitioning={isPageTransitioning}
-            {...props}
-          />
-        );
+      press("ArrowRight");
+      expect(onScreen(container)).toBe(urlOf(page1, 0));
+      load(container, urlOf(page1, 1));
+      expect(onScreen(container)).toBe(urlOf(page1, 1));
+      expect(media(container)).toHaveLength(1);
+    });
+
+    it("moves on past an image that fails to load", () => {
+      const { container } = render(viewer({ images: page1 }));
+      load(container, urlOf(page1, 0));
+      press("ArrowRight");
+      fireEvent.error(
+        must(
+          media(container).find((el) => srcOf(el) === urlOf(page1, 1)),
+          "the next picture"
+        )
+      );
+      expect(onScreen(container)).toBe(urlOf(page1, 1));
+    });
+
+    it("stays through a page turn, and the old page's image at the new index never loads", () => {
+      const { container, rerender } = render(
+        viewer({ images: page1, initialIndex: 2, totalCount: 6 })
+      );
+      load(container, urlOf(page1, 2));
+
+      // The host turned the page: the new index, still the old images
+      const turning = { initialIndex: 0, totalCount: 6, transitionKey: 1 };
+      rerender(
+        viewer({ ...turning, images: page1, isPageTransitioning: true })
+      );
+      expect(media(container).map(srcOf)).toEqual([urlOf(page1, 2)]);
+      expect(screen.getByText("3 / 6")).toBeTruthy();
+      expect(screen.getByText("Page 1 Image 2")).toBeTruthy();
+
+      // The new images, before and after the host says the turn is over
+      rerender(
+        viewer({ ...turning, images: page2, isPageTransitioning: true })
+      );
+      expect(onScreen(container)).toBe(urlOf(page1, 2));
+      rerender(
+        viewer({ ...turning, images: page2, pageOffset: 3, transitionKey: 2 })
+      );
+      expect(onScreen(container)).toBe(urlOf(page1, 2));
+      expect(screen.getByText("4 / 6")).toBeTruthy();
+
+      load(container, urlOf(page2, 0));
+      expect(onScreen(container)).toBe(urlOf(page2, 0));
+      expect(media(container)).toHaveLength(1);
+    });
+
+    it("shows when its load event comes before the opening's effects ran", () => {
+      // A cached image loads at once: a layout effect is as early as it gets
+      const LoadsAtOnce = ({ isOpen }: { isOpen: boolean }) => {
+        useLayoutEffect(() => {
+          const img = document.querySelector('[role="dialog"] img');
+          if (isOpen && img) img.dispatchEvent(new Event("load"));
+        }, [isOpen]);
+        return null;
       };
-
-      const { rerender } = render(
-        <RenderTracker
-          images={page1Images}
-          initialIndex={9} // Last image of page 1
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-          totalCount={20}
-          pageOffset={0}
-        />
+      const ui = (isOpen: boolean) => (
+        <>
+          {viewer({ images: page1, isOpen })}
+          <LoadsAtOnce isOpen={isOpen} />
+        </>
       );
-
-      // Initial state: viewing last image of page 1
-      expect(renderLog[renderLog.length - 1]).toMatchObject({
-        initialIndex: 9,
-        isPageTransitioning: false,
-        firstImageId: "page1-image0",
-      });
-
-      // Step 1: User clicks "next" - hook sets isPageTransitioning=true and initialIndex=0
-      // But images are still page 1 images
-      rerender(
-        <RenderTracker
-          images={page1Images} // Still page 1!
-          initialIndex={0} // Changed to 0 for first image of next page
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true} // Loading state
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      // Should be transitioning with index 0 but page 1 images
-      // This is OK because isPageTransitioning=true hides the image
-      expect(renderLog[renderLog.length - 1]).toMatchObject({
-        initialIndex: 0,
-        isPageTransitioning: true,
-        firstImageId: "page1-image0", // Still page 1 data
-      });
-
-      // Step 2: API returns - images update to page 2, THEN isPageTransitioning becomes false
-      // This simulates what a paged image list does:
-      //   its page 2 images arrive;
-      //   lightbox.consumePendingLightboxIndex(); // sets isPageTransitioning=false
-
-      // In React, these could be batched or could cause separate renders.
-      // Let's simulate what happens if they're NOT batched (worst case):
-
-      // First: images update, but isPageTransitioning is still true (from different component)
-      rerender(
-        <RenderTracker
-          images={page2Images} // NEW page 2 images
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true} // Still transitioning
-          totalCount={20}
-          pageOffset={10}
-        />
-      );
-
-      expect(renderLog[renderLog.length - 1]).toMatchObject({
-        initialIndex: 0,
-        isPageTransitioning: true,
-        firstImageId: "page2-image0", // Page 2 now
-      });
-
-      // Then: isPageTransitioning becomes false
-      rerender(
-        <RenderTracker
-          images={page2Images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false} // Transition complete
-          totalCount={20}
-          pageOffset={10}
-        />
-      );
-
-      expect(renderLog[renderLog.length - 1]).toMatchObject({
-        initialIndex: 0,
-        isPageTransitioning: false,
-        firstImageId: "page2-image0",
-      });
-
-      // If the above sequence is correct, there should be no flicker
-      // because page 2 images arrive before isPageTransitioning becomes false.
+      const { container, rerender } = render(ui(true));
+      expect(onScreen(container)).toBe(urlOf(page1, 0));
+      rerender(ui(false));
+      expect(media(container)).toHaveLength(0);
+      rerender(ui(true));
+      expect(onScreen(container)).toBe(urlOf(page1, 0));
     });
 
-    it("should hide image container when isPageTransitioning is true", () => {
-      const images = createMockImages(1, 10);
-
-      const { container, rerender } = render(
-        <Lightbox
-          images={images}
-          initialIndex={9}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      // Find the image container div (has visibility style)
-      const imageContainer = container.querySelector(
-        ".w-\\[90vw\\]"
-      ) as HTMLElement;
-      expect(imageContainer.style.visibility).toBe("visible");
-
-      // Now transition
-      rerender(
-        <Lightbox
-          images={images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true}
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      expect(imageContainer.style.visibility).toBe("hidden");
+    it("shows a spinner only for a wait worth one", () => {
+      vi.useFakeTimers();
+      try {
+        const { container } = render(viewer({ images: page1 }));
+        const spinner = () => container.querySelector(".animate-spin");
+        expect(spinner()).toBeNull();
+        act(() => void vi.advanceTimersByTime(400));
+        expect(spinner()).not.toBeNull();
+        load(container, urlOf(page1, 0));
+        expect(spinner()).toBeNull();
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
-    it("tracks currentIndex sync with initialIndex prop", async () => {
-      const page1Images = createMockImages(1, 10);
-
-      // We need to track what the img src is at each render
-      const imgSrcLog = [];
-
+    it("moves to the last image when the page comes back shorter", () => {
       const { container, rerender } = render(
-        <Lightbox
-          images={page1Images}
-          initialIndex={9}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-          totalCount={20}
-          pageOffset={0}
-        />
+        viewer({ images: page1, initialIndex: 2 })
       );
-
-      const getImgSrc = () =>
-        container.querySelector("img")?.getAttribute("src");
-
-      imgSrcLog.push({ step: "initial", src: getImgSrc() });
-      expect(getImgSrc()).toBe("http://example.com/page1/image9.jpg");
-
-      // Simulate clicking next - initialIndex changes to 0, transitioning starts
-      rerender(
-        <Lightbox
-          images={page1Images}
-          initialIndex={0} // Now pointing to index 0
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true}
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      imgSrcLog.push({ step: "after initialIndex change", src: getImgSrc() });
-
-      // The useEffect that syncs currentIndex from initialIndex runs after render
-      // So on the FIRST render after initialIndex changes, currentIndex might lag
-
-      // Wait for useEffect to run
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      imgSrcLog.push({ step: "after useEffect", src: getImgSrc() });
-
-      // Now the image src should be page1/image0.jpg
-      // BUT the container should be hidden due to isPageTransitioning=true
-      expect(getImgSrc()).toBe("http://example.com/page1/image0.jpg");
-
-      // Verify container is hidden
-      const imageContainer = container.querySelector(
-        ".w-\\[90vw\\]"
-      ) as HTMLElement;
-      expect(imageContainer.style.visibility).toBe("hidden");
-    });
-
-    it("exposes the potential race condition - images update BEFORE consuming pending navigation", async () => {
-      /**
-       * This test simulates a race condition where:
-       * 1. images prop updates to page 2
-       * 2. BUT isPageTransitioning is still false (hasn't been set yet)
-       *
-       * This shouldn't happen in normal flow because handlePageBoundary
-       * sets isPageTransitioning=true before the API call.
-       * But let's verify the current implementation handles this.
-       */
-      const page1Images = createMockImages(1, 10);
-      const page2Images = createMockImages(2, 10);
-
-      const { container, rerender } = render(
-        <Lightbox
-          images={page1Images}
-          initialIndex={9}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      const getImgSrc = () =>
-        container.querySelector("img")?.getAttribute("src");
-      const getVisibility = () =>
-        container.querySelector<HTMLElement>(".w-\\[90vw\\]")?.style.visibility;
-
-      expect(getImgSrc()).toBe("http://example.com/page1/image9.jpg");
-
-      // Step 1: handlePageBoundary sets isPageTransitioning=true and initialIndex=0
-      rerender(
-        <Lightbox
-          images={page1Images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true}
-          totalCount={20}
-          pageOffset={0}
-        />
-      );
-
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      // Hidden during transition
-      expect(getVisibility()).toBe("hidden");
-
-      // Step 2: setImages(page2Images) runs, then consumePendingLightboxIndex()
-      // These happen in the same function but may cause separate renders
-      rerender(
-        <Lightbox
-          images={page2Images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false} // consumePendingLightboxIndex() called
-          totalCount={20}
-          pageOffset={10}
-        />
-      );
-
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      // Post-transition: container stays hidden until image loads (prevents flicker)
-      expect(getVisibility()).toBe("hidden");
-      expect(getImgSrc()).toBe("http://example.com/page2/image0.jpg");
-
-      // Simulate image load — now the container becomes visible
-      const img = container.querySelector("img")!;
-      fireEvent.load(img);
-
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      expect(getVisibility()).toBe("visible");
+      load(container, urlOf(page1, 2));
+      rerender(viewer({ images: page1.slice(0, 2), initialIndex: 2 }));
+      load(container, urlOf(page1, 1));
+      expect(onScreen(container)).toBe(urlOf(page1, 1));
+      expect(screen.getByText("2 / 2")).toBeTruthy();
     });
   });
 
-  describe("imageLoaded state during transitions", () => {
-    it("resets imageLoaded when initialIndex changes", async () => {
-      const images = createMockImages(1, 10);
+  describe("while a page loads", () => {
+    const images = createMockImages(1, 3).map((image) => ({
+      ...image,
+      instanceId: "inst-1",
+    }));
 
-      const { container, rerender } = render(
-        <Lightbox
-          images={images}
-          initialIndex={5}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-        />
+    it("a rating, a favorite and the arrows do nothing: the index is the next page's", async () => {
+      const onPageBoundary = vi.fn(() => true);
+      const { container } = render(
+        viewer({
+          images,
+          initialIndex: 0,
+          isPageTransitioning: true,
+          onPageBoundary,
+        })
       );
-
-      const img = container.querySelector("img")!;
-
-      // Simulate image load
-      fireEvent.load(img);
-
-      // Image should be opaque after load
-      expect(img.style.opacity).toBe("1");
-
-      // Change initialIndex - this should reset imageLoaded to false
-      rerender(
-        <Lightbox
-          images={images}
-          initialIndex={6}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-        />
-      );
-
+      expect(media(container)).toHaveLength(0);
+      press("r");
+      press("4");
+      press("r");
+      press("f");
+      press("ArrowLeft");
+      press("ArrowRight");
       await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
+        await Promise.resolve();
       });
+      expect(libraryApi.updateRating).not.toHaveBeenCalled();
+      expect(libraryApi.updateFavorite).not.toHaveBeenCalled();
+      expect(onPageBoundary).not.toHaveBeenCalled();
+    });
+  });
 
-      // After initialIndex change, imageLoaded should be false, so opacity should be 0
-      expect(img.style.opacity).toBe("0");
+  describe("timers", () => {
+    const images = createMockImages(1, 3).map((image) => ({
+      ...image,
+      instanceId: "inst-1",
+    }));
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+    const wait = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
+
+    it("records one view after 3 seconds on screen, and none more when its row changes", () => {
+      const { container, rerender } = render(viewer({ images }));
+      wait(4000);
+      expect(imageViewHistoryApi.recordView).not.toHaveBeenCalled();
+      load(container, urlOf(images, 0));
+      wait(3000);
+      expect(imageViewHistoryApi.recordView).toHaveBeenCalledTimes(1);
+      expect(imageViewHistoryApi.recordView).toHaveBeenCalledWith(
+        images[0]?.id,
+        "inst-1"
+      );
+      rerender(
+        viewer({
+          images: images.map((image) => ({ ...image, favorite: true })),
+        })
+      );
+      wait(4000);
+      expect(imageViewHistoryApi.recordView).toHaveBeenCalledTimes(1);
     });
 
-    it("resets imageLoaded when images prop changes (prevents flicker on page transitions)", async () => {
-      /**
-       * This test verifies the fix for the page transition flicker bug:
-       * 1. isPageTransitioning=true, initialIndex=0, images=page1
-       * 2. useEffect resets imageLoaded=false
-       * 3. img starts loading page1/image0.jpg
-       * 4. img fires onLoad, sets imageLoaded=true
-       * 5. images update to page2
-       * 6. NEW: imageLoaded is reset because current image ID changed
-       * 7. isPageTransitioning becomes false
-       * 8. img shows loading state (opacity 0) until new image loads
-       */
-
-      const page1Images = createMockImages(1, 10);
-      const page2Images = createMockImages(2, 10);
-
-      const { container, rerender } = render(
-        <Lightbox
-          images={page1Images}
-          initialIndex={9}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-        />
-      );
-
-      const img = container.querySelector("img")!;
-      fireEvent.load(img);
-      expect(img.style.opacity).toBe("1");
-
-      // Start transition - initialIndex goes to 0
-      rerender(
-        <Lightbox
-          images={page1Images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={true}
-        />
-      );
-
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      // imageLoaded should be reset because initialIndex changed
-      expect(img.style.opacity).toBe("0");
-
-      // Now simulate: the WRONG image (page1/image0) loads while we're transitioning
-      fireEvent.load(img);
-      expect(img.style.opacity).toBe("1");
-
-      // Images update to page2, transition ends
-      rerender(
-        <Lightbox
-          images={page2Images}
-          initialIndex={0}
-          isOpen={true}
-          onClose={vi.fn()}
-          isPageTransitioning={false}
-        />
-      );
-
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 0));
-      });
-
-      // FIXED: imageLoaded is now reset when images change, even if initialIndex stays 0
-      // The img src has changed to page2/image0.jpg
-      expect(img.getAttribute("src")).toBe(
-        "http://example.com/page2/image0.jpg"
-      );
-
-      // With the fix, opacity should be "0" because imageLoaded was reset
-      // when the image ID changed from page1-image0 to page2-image0
-      expect(img.style.opacity).toBe("0");
-
-      // Simulate the new image loading
-      fireEvent.load(img);
-      expect(img.style.opacity).toBe("1");
+    it("the slideshow gives each image its full time from when it shows", () => {
+      const { container } = render(viewer({ images, autoPlay: true }));
+      wait(9000);
+      expect(screen.getByText("1 / 3")).toBeTruthy();
+      load(container, urlOf(images, 0));
+      wait(4900);
+      expect(screen.getByText("1 / 3")).toBeTruthy();
+      wait(200);
+      expect(screen.getByText("2 / 3")).toBeTruthy();
     });
   });
 
@@ -646,10 +431,6 @@ describe("Lightbox", () => {
           void libraryApi.updateRating("performer", "p-1", rating, "inst-1"),
       });
       return <>{children}</>;
-    };
-
-    const press = (key: string) => {
-      fireEvent.keyDown(document.activeElement ?? document.body, { key });
     };
 
     it("r then 4 with the lightbox open over a performer page rates the image once and the performer never", async () => {
@@ -731,15 +512,18 @@ describe("Lightbox", () => {
         id: "img-2",
         paths: { thumbnail: "/t2.jpg", preview: "/p2.jpg", image: "/i2.jpg" },
       };
-      render(
+      const { container } = render(
         <Lightbox images={[image, second]} isOpen={true} onClose={onClose} />
       );
       const src = () =>
         screen.getByRole("img", { name: "Image one" }).getAttribute("src");
+      load(container, "/i.jpg");
 
       press("ArrowRight");
+      load(container, "/i2.jpg");
       expect(src()).toBe("/i2.jpg");
       press("ArrowLeft");
+      load(container, "/i.jpg");
       expect(src()).toBe("/i.jpg");
 
       press("Escape");
@@ -801,7 +585,7 @@ describe("Lightbox", () => {
 
   describe("media element", () => {
     it("an mp4 image entry renders a video, not an img", () => {
-      const images = createMockImages(1, 1) as ImageListItem[];
+      const images = createMockImages(1, 1);
       images[0] = {
         ...images[0],
         filePath: "/data/clip.mp4",
@@ -817,14 +601,14 @@ describe("Lightbox", () => {
 
       const video = container.querySelector("video");
       expect(video).not.toBeNull();
-      expect(video?.getAttribute("src")).toBe(images[0].paths.image);
+      expect(video?.getAttribute("src")).toBe(urlOf(images, 0));
       expect(video?.hasAttribute("controls")).toBe(true);
       expect(video?.getAttribute("tabindex")).toBe("-1");
       expect(container.querySelector("img")).toBeNull();
     });
 
     it("an img fills the frame with object-contain", () => {
-      const images = createMockImages(1, 1) as ImageListItem[];
+      const images = createMockImages(1, 1);
       const { container } = render(
         <Lightbox
           images={images}
@@ -841,7 +625,7 @@ describe("Lightbox", () => {
     });
 
     it("a video entry becomes visible on loadeddata", () => {
-      const images = createMockImages(1, 1) as ImageListItem[];
+      const images = createMockImages(1, 1);
       images[0] = {
         ...images[0],
         filePath: "/data/clip.webm",
@@ -863,7 +647,7 @@ describe("Lightbox", () => {
     });
 
     it("a video entry becomes visible on error", () => {
-      const images = createMockImages(1, 1) as ImageListItem[];
+      const images = createMockImages(1, 1);
       images[0] = {
         ...images[0],
         filePath: "/data/clip.webm",
@@ -910,12 +694,12 @@ describe("Lightbox", () => {
       vi.unstubAllGlobals();
     });
 
-    it("prefetch creates Image objects for the neighbours' URLs and calls no fetch", () => {
+    it("creates Image objects for the adjacent pages' URLs once the open image is in, and calls no fetch", () => {
       const fetchSpy = vi.fn().mockResolvedValue({});
       vi.stubGlobal("fetch", fetchSpy);
-      const current = createMockImages(1, 1) as ImageListItem[];
-      const next = createMockImages(2, 2) as ImageListItem[];
-      render(
+      const current = createMockImages(1, 1);
+      const next = createMockImages(2, 2);
+      const { container } = render(
         <Lightbox
           images={current}
           prefetchImages={next}
@@ -924,10 +708,12 @@ describe("Lightbox", () => {
           onClose={vi.fn()}
         />
       );
+      expect(created).toHaveLength(0);
+      load(container, urlOf(current, 0));
 
       expect(created.map((i) => i.src)).toEqual([
-        next[0]?.paths.image,
-        next[1]?.paths.image,
+        urlOf(next, 0),
+        urlOf(next, 1),
       ]);
       expect(created.every((i) => i.decoding === "async")).toBe(true);
       expect(created.every((i) => i.fetchPriority === "low")).toBe(true);
@@ -935,14 +721,14 @@ describe("Lightbox", () => {
     });
 
     it("prefetch skips video entries, whose file is the whole mp4", () => {
-      const current = createMockImages(1, 1) as ImageListItem[];
-      const next = createMockImages(2, 2) as ImageListItem[];
+      const current = createMockImages(1, 1);
+      const next = createMockImages(2, 2);
       const photo = must(next[0], "the photo");
       const video = {
         ...must(next[1], "the video"),
         filePath: "/data/clip.mp4",
       } as ImageListItem;
-      render(
+      const { container } = render(
         <Lightbox
           images={current}
           prefetchImages={[photo, video]}
@@ -951,14 +737,15 @@ describe("Lightbox", () => {
           onClose={vi.fn()}
         />
       );
+      load(container, urlOf(current, 0));
 
       expect(created.map((i) => i.src)).toEqual([photo.paths.image]);
     });
 
     it("closing clears the prefetch images' src", () => {
-      const current = createMockImages(1, 1) as ImageListItem[];
-      const next = createMockImages(2, 2) as ImageListItem[];
-      const { rerender } = render(
+      const current = createMockImages(1, 1);
+      const next = createMockImages(2, 2);
+      const { container, rerender } = render(
         <Lightbox
           images={current}
           prefetchImages={next}
@@ -967,6 +754,7 @@ describe("Lightbox", () => {
           onClose={vi.fn()}
         />
       );
+      load(container, urlOf(current, 0));
       expect(created.length).toBe(2);
 
       rerender(
@@ -980,6 +768,25 @@ describe("Lightbox", () => {
       );
 
       expect(created.map((i) => i.src)).toEqual(["", ""]);
+    });
+
+    it("loads the images around the open one, and keeps those still near as it moves", () => {
+      const images = createMockImages(1, 6);
+      const url = (index: number) => urlOf(images, index);
+      const { container } = render(viewer({ images, initialIndex: 2 }));
+      load(container, url(2));
+      expect(created.map((i) => i.src)).toEqual([url(3), url(1), url(4)]);
+
+      press("ArrowRight");
+      load(container, url(3));
+      // 3 and 1 are done with; 4 is kept, 2 and 5 are new
+      expect(created.map((i) => i.src)).toEqual([
+        "",
+        "",
+        url(4),
+        url(2),
+        url(5),
+      ]);
     });
   });
 
@@ -1003,7 +810,7 @@ describe("Lightbox", () => {
     });
 
     const renderOpen = () => {
-      const base = createMockImages(1, 2) as ImageListItem[];
+      const base = createMockImages(1, 2);
       const images = base.map((image, i) => ({
         ...image,
         id: `img-${i}`,
