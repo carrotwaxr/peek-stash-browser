@@ -95,9 +95,11 @@ Track special moments:
 Press **I** or click the info button to see image metadata and your own controls:
 
 - Title, with your rating badge, O counter (and its **Remove last O** menu) and favorite heart
-- Studio, date, photographer and resolution
-- Performers and tags
+- Studio and date
+- Performers, and the galleries the image is in, each a card that opens its page
 - Details
+- Image info: photographer (click for the images of that photographer), studio code, dimensions, file size, file name and the date it was added to Stash
+- Tags
 - Links
 
 The drawer slides in from the right and can stay open while navigating.
