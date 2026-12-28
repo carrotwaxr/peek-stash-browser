@@ -1,33 +1,13 @@
-import type {
-  GetDefaultFilterPresetsResponse,
-  GetFilterPresetsResponse,
-} from "@peek/shared-types";
+import type { GetFilterPresetsResponse } from "@peek/shared-types";
 import { presetArtifactType } from "@peek/shared-types/presetContexts.js";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 import {
-  type QueryClient,
-  queryOptions,
-  useQuery,
-} from "@tanstack/react-query";
-import { apiGet } from "..";
+  defaultPresetsQueryOptions,
+  presetsQueryOptions,
+} from "../presetQueries";
 import { queryKeys } from "../queryKeys";
 
-/**
- * The user's saved filter presets and default-preset ids: one request each per
- * session, shared by every list page and its Load Preset menu. A save, delete
- * or default change calls `invalidatePresets`; sign-out clears the cache.
- */
-export const presetsQueryOptions = queryOptions({
-  queryKey: queryKeys.user.filterPresets(),
-  queryFn: () => apiGet<GetFilterPresetsResponse>("/user/filter-presets"),
-  staleTime: Infinity,
-});
-
-export const defaultPresetsQueryOptions = queryOptions({
-  queryKey: queryKeys.user.defaultPresets(),
-  queryFn: () =>
-    apiGet<GetDefaultFilterPresetsResponse>("/user/default-presets"),
-  staleTime: Infinity,
-});
+export { defaultPresetsQueryOptions, presetsQueryOptions };
 
 /** A saved preset as the list pages read it. */
 export interface SavedPreset {

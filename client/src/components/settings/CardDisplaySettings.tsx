@@ -7,8 +7,8 @@ import {
   getEntityTypes,
 } from "../../config/entityDisplayConfig";
 import { useCardDisplaySettings } from "../../contexts/CardDisplaySettingsContext";
-import { isPresentationSetting } from "../../utils/presentationDefaults";
 import { showError, showSuccess } from "../../utils/toast";
+import { isPresentationSetting } from "../../utils/viewOverrides";
 import PresentationFields from "./PresentationFields";
 
 interface ToggleProps {

@@ -2,11 +2,11 @@
 import React, { createContext, useCallback, useContext } from "react";
 import type { GetUserSettingsResponse } from "@peek/shared-types";
 import { useQueryClient } from "@tanstack/react-query";
-import { defaultPresetsQueryOptions } from "../api/hooks/usePresets";
 import {
   useUpdateUserSettings,
   useUserSettings,
 } from "../api/hooks/useUserSettings";
+import { defaultPresetsQueryOptions } from "../api/presetQueries";
 import { queryKeys } from "../api/queryKeys";
 import { getDefaultSettings } from "../config/entityDisplayConfig";
 import { useAuth } from "../hooks/useAuth";
@@ -14,7 +14,7 @@ import {
   isPresentationSetting,
   withSettingOverViews,
   withoutViewOverride,
-} from "../utils/presentationDefaults";
+} from "../utils/viewOverrides";
 
 export interface CardDisplaySettingsContextValue {
   getSettings: (entityType: string) => Record<string, unknown>;

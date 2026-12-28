@@ -47,10 +47,7 @@ import {
   sortValue,
   withoutLockedFilters,
 } from "../utils/listQuery";
-import {
-  type ViewOverrides,
-  presentationOf,
-} from "../utils/presentationDefaults";
+import { presentationOf } from "../utils/presentationDefaults";
 import {
   type ListEntity,
   type ListParamsPatch,
@@ -58,6 +55,7 @@ import {
   readListParams,
   writeListParams,
 } from "../utils/urlParams";
+import type { ViewOverrides } from "../utils/viewOverrides";
 
 type Direction = "ASC" | "DESC";
 

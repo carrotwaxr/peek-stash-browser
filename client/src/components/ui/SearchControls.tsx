@@ -14,8 +14,8 @@ import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { useTVMode } from "../../hooks/useTVMode";
 import { type PanelState, activeFieldCount } from "../../utils/filterFields";
 import { buildListQuery, sortOptionsFor } from "../../utils/listQuery";
-import type { PresentationSetting } from "../../utils/presentationDefaults";
 import type { ListEntity } from "../../utils/urlParams";
+import type { PresentationSetting } from "../../utils/viewOverrides";
 import FilterBar from "../filter-bar/FilterBar";
 import FilterSheet, {
   type CountRequestOf,

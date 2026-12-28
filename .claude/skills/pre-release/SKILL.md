@@ -43,9 +43,9 @@ Expected: All matched files use Prettier code style
 
 ### 2b. Client Checks (CI: `Client Checks`)
 ```bash
-(cd client && npm run typecheck && npm run lint && npm run build && npm run test:coverage)
+(cd client && npm run typecheck && npm run lint && npm run build && npm run check:bundle && npm run test:coverage)
 ```
-Expected: No type or lint errors (warnings OK), the build succeeds, all tests pass and the coverage thresholds hold
+Expected: No type or lint errors (warnings OK), the build succeeds within the bundle budgets, all tests pass and the coverage thresholds hold
 
 ### 2c. Server Checks (CI: `Server Checks`)
 ```bash
