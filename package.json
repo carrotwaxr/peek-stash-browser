@@ -16,10 +16,10 @@
     "fixtures:record": "npm --prefix server run fixtures:record --"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.1",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
-    "form-data": "^4.0.5",
+    "@playwright/test": "^1.66.1",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.2",
+    "form-data": "^4.0.7",
     "playwright": "^1.56.1",
-    "prettier": "^3.8.1"
+    "prettier": "^3.10.3"
   }
 }
