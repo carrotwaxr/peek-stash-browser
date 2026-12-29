@@ -17,13 +17,16 @@ vi.mock(
 
 // Mock StashClient constructor
 vi.mock("../../graphql/StashClient.js", () => ({
-  StashClient: vi
-    .fn()
-    .mockImplementation((config: { url: string; apiKey: string }) => ({
+  StashClient: vi.fn().mockImplementation(function (config: {
+    url: string;
+    apiKey: string;
+  }) {
+    return {
       url: config.url,
       apiKey: config.apiKey,
       _isStashClient: true,
-    })),
+    };
+  }),
 }));
 
 // Mock logger
@@ -347,7 +350,7 @@ describe("StashInstanceManager", () => {
     it("throws when StashClient constructor fails", async () => {
       // Make StashClient constructor throw
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() => {
+      vi.mocked(StashClient).mockImplementationOnce(function () {
         throw new Error("Connection refused");
       });
       const { logger } = await import("../../utils/logger.js");

@@ -4,7 +4,10 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@peek/shared-types": path.resolve(__dirname, "../shared/types"),
+      "@peek/shared-types": path.resolve(
+        import.meta.dirname,
+        "../shared/types"
+      ),
     },
   },
   test: {
@@ -28,9 +31,13 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json"],
+      // Counts files no test loads too; without it Vitest leaves them out
+      include: ["**/*.ts"],
       exclude: [
         "node_modules/**",
         "dist/**",
+        "coverage/**",
+        "tests/**",
         "prisma/migrations/**",
         "**/*.config.ts",
         "**/*.spec.{js,ts}",
@@ -40,10 +47,10 @@ export default defineConfig({
         "index.ts",
       ],
       thresholds: {
-        statements: 87,
-        branches: 89,
-        functions: 94,
-        lines: 87,
+        statements: 91,
+        branches: 85,
+        functions: 92,
+        lines: 92,
       },
     },
   },

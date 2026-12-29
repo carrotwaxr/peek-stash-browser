@@ -1,4 +1,4 @@
-import type archiver from "archiver";
+import type * as archiverModule from "archiver";
 import fs, { createWriteStream } from "fs";
 import type * as fsModule from "fs";
 import os from "os";
@@ -68,21 +68,19 @@ const appended = vi.hoisted(
   () => [] as Array<{ name: string; text: string | null }>
 );
 vi.mock("archiver", async (importOriginal) => {
-  const real = (await importOriginal<{ default: typeof archiver }>()).default;
-  return {
-    default: (...args: Parameters<typeof archiver>) => {
-      const archive = real(...args);
-      const append = archive.append.bind(archive);
-      archive.append = (source, data) => {
-        appended.push({
-          name: must(data, "the entry's data").name,
-          text: typeof source === "string" ? source : null,
-        });
-        return append(source, data);
-      };
-      return archive;
-    },
-  };
+  const actual = await importOriginal<typeof archiverModule>();
+  class RecordingZipArchive extends actual.ZipArchive {
+    override append(
+      ...[source, data]: Parameters<archiverModule.ZipArchive["append"]>
+    ): this {
+      appended.push({
+        name: must(data, "the entry's data").name,
+        text: typeof source === "string" ? source : null,
+      });
+      return super.append(source, data);
+    }
+  }
+  return { ...actual, ZipArchive: RecordingZipArchive };
 });
 
 /** A scene as the scene builder reads it for the requester */

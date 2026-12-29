@@ -404,12 +404,13 @@ describe("peekVr", () => {
     player.fork.dispose.mockImplementation(() => {
       throw new Error("canvas already removed");
     });
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
 
     vr.disable();
 
     expect(headset.dispose).toHaveBeenCalledTimes(1);
     expect(player.controlBar.getChild("CardboardButton")).toBeUndefined();
+    logged.mockRestore();
   });
 
   it("enable after disable starts a new fork from the flat view", () => {

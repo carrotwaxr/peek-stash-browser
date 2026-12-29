@@ -4,6 +4,7 @@
  * disconnect, the one-caller-at-a-time connection and the read snapshot.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
 import {
   disconnectComputeClient,
   getComputeClient,
@@ -17,14 +18,16 @@ const { PrismaClientMock, instances } = vi.hoisted(() => {
   const instances: Array<{
     options: unknown;
     $queryRawUnsafe: ReturnType<typeof vi.fn>;
-    $executeRawUnsafe: ReturnType<typeof vi.fn>;
+    $executeRawUnsafe: Mock<(sql: string) => Promise<number>>;
     $disconnect: ReturnType<typeof vi.fn>;
   }> = [];
   const PrismaClientMock = vi.fn(function (options: unknown) {
     const client = {
       options,
       $queryRawUnsafe: vi.fn().mockResolvedValue([]),
-      $executeRawUnsafe: vi.fn().mockResolvedValue(0),
+      $executeRawUnsafe: vi
+        .fn<(sql: string) => Promise<number>>()
+        .mockResolvedValue(0),
       $disconnect: vi.fn().mockResolvedValue(undefined),
     };
     instances.push(client);
@@ -117,7 +120,9 @@ describe("getComputeClient", () => {
       const client = {
         options,
         $queryRawUnsafe: vi.fn().mockRejectedValue(new Error("locked")),
-        $executeRawUnsafe: vi.fn().mockResolvedValue(0),
+        $executeRawUnsafe: vi
+          .fn<(sql: string) => Promise<number>>()
+          .mockResolvedValue(0),
         $disconnect: vi.fn().mockResolvedValue(undefined),
       };
       instances.push(client);

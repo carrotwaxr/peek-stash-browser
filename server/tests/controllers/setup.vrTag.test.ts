@@ -30,9 +30,11 @@ vi.mock("../../utils/logger.js", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
 vi.mock("../../graphql/StashClient.js", () => ({
-  StashClient: vi.fn().mockImplementation(() => ({
-    configuration: vi.fn().mockResolvedValue({ configuration: {} }),
-  })),
+  StashClient: vi.fn().mockImplementation(function () {
+    return {
+      configuration: vi.fn().mockResolvedValue({ configuration: {} }),
+    };
+  }),
   describeStashError: (error: unknown) =>
     error instanceof Error ? error.message : String(error),
 }));

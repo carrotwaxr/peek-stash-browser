@@ -1,4 +1,4 @@
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 import type { Archiver, EntryData } from "archiver";
 import * as fs from "fs";
 import { Readable, Transform } from "stream";
@@ -317,7 +317,7 @@ export class PlaylistZipService {
     };
 
     const output = fs.createWriteStream(zipFilePath);
-    const archive = archiver("zip", {
+    const archive = new ZipArchive({
       zlib: { level: 0 }, // No compression for video files (already compressed)
     });
     archive.on("warning", (warning) => {

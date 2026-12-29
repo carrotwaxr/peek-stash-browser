@@ -99,22 +99,22 @@ describe("setup routes", () => {
   const sessionFor = (user: typeof ADMIN) => `token=${generateToken(user)}`;
 
   const stashConnects = () =>
-    MockStashClient.mockImplementation(() =>
-      partialRow({
+    MockStashClient.mockImplementation(function () {
+      return partialRow({
         configuration: vi
           .fn()
           .mockResolvedValue({ configuration: { general: {} } }),
         version: vi.fn().mockResolvedValue({ version: { version: "0.27.0" } }),
-      })
-    );
+      });
+    });
 
   const stashFails = (message: string) =>
-    MockStashClient.mockImplementation(() =>
-      partialRow({
+    MockStashClient.mockImplementation(function () {
+      return partialRow({
         configuration: vi.fn().mockRejectedValue(new Error(message)),
         version: vi.fn(),
-      })
-    );
+      });
+    });
 
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -215,12 +215,12 @@ describe("setup routes", () => {
   it.each([[null], [{}], [{ configuration: null }]])(
     "a Stash answer without a configuration (%j) fails the connection test",
     async (answer) => {
-      MockStashClient.mockImplementation(() =>
-        partialRow({
+      MockStashClient.mockImplementation(function () {
+        return partialRow({
           configuration: vi.fn().mockResolvedValue(answer),
           version: vi.fn(),
-        })
-      );
+        });
+      });
       const response = await post("/test-stash-connection", STASH_BODY);
 
       expect(response.status).toBe(400);

@@ -56,14 +56,16 @@ vi.mock("../../utils/logger.js", () => ({
 
 // Mock StashClient
 vi.mock("../../graphql/StashClient.js", () => ({
-  StashClient: vi.fn().mockImplementation(() => ({
-    configuration: vi.fn().mockResolvedValue({
-      configuration: { general: {} },
-    }),
-    version: vi.fn().mockResolvedValue({
-      version: { version: "0.27.0" },
-    }),
-  })),
+  StashClient: vi.fn().mockImplementation(function () {
+    return {
+      configuration: vi.fn().mockResolvedValue({
+        configuration: { general: {} },
+      }),
+      version: vi.fn().mockResolvedValue({
+        version: { version: "0.27.0" },
+      }),
+    };
+  }),
   describeStashError: (error: unknown) =>
     error instanceof Error ? error.message : String(error),
 }));
@@ -546,12 +548,12 @@ describe("Setup Controller", () => {
 
     it("returns friendly message for connection refused", async () => {
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi.fn().mockRejectedValue(new Error("ECONNREFUSED")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(testStashConnection);
       await testStashConnection(
@@ -568,14 +570,14 @@ describe("Setup Controller", () => {
 
     it("returns friendly message for host not found", async () => {
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(new Error("getaddrinfo ENOTFOUND badhost")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(testStashConnection);
       await testStashConnection(
@@ -592,14 +594,14 @@ describe("Setup Controller", () => {
 
     it("an anonymous caller gets the generic failure without details", async () => {
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(new Error("getaddrinfo ENOTFOUND badhost")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(testStashConnection);
       await testStashConnection(
@@ -712,14 +714,14 @@ describe("Setup Controller", () => {
     it("a failure answers 400 with the friendly message and details, never the key", async () => {
       mockPrisma.stashInstance.findUnique.mockResolvedValue(stored());
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(new Error("Stash answered HTTP 401")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(testSavedStashInstance);
       await testSavedStashInstance(
@@ -982,16 +984,16 @@ describe("Setup Controller", () => {
 
     it("an instance Stash cannot be reached at reaches the error handler as a 400 with the reason", async () => {
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(
               new Error("Could not reach Stash (ECONNREFUSED)")
             ),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(createStashInstance);
       await expect(
@@ -1228,14 +1230,14 @@ describe("Setup Controller", () => {
         })
       );
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(new Error("Stash answered HTTP 401")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       const res = resFor(updateStashInstance);
       await expect(
@@ -1275,7 +1277,7 @@ describe("Setup Controller", () => {
       );
       const { StashClient } = await import("../../graphql/StashClient.js");
       const connects = vi.mocked(StashClient).getMockImplementation();
-      vi.mocked(StashClient).mockImplementation(() => {
+      vi.mocked(StashClient).mockImplementation(function () {
         throw new Error("Stash is down: no connection may be attempted");
       });
 
@@ -1307,12 +1309,12 @@ describe("Setup Controller", () => {
         })
       );
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi.fn().mockRejectedValue(new Error("ECONNREFUSED")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       await expect(
         updateStashInstance(
@@ -1345,14 +1347,14 @@ describe("Setup Controller", () => {
         })
       );
       const { StashClient } = await import("../../graphql/StashClient.js");
-      vi.mocked(StashClient).mockImplementationOnce(() =>
-        partialRow({
+      vi.mocked(StashClient).mockImplementationOnce(function () {
+        return partialRow({
           configuration: vi
             .fn()
             .mockRejectedValue(new Error("Stash answered HTTP 401")),
           version: vi.fn(),
-        })
-      );
+        });
+      });
 
       await expect(
         updateStashInstance(

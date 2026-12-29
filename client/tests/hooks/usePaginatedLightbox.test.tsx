@@ -94,6 +94,7 @@ const search = (result: UrlPaged) =>
 
 describe("usePaginatedLightbox", () => {
   afterEach(() => {
+    vi.resetAllMocks();
     vi.restoreAllMocks();
   });
 

@@ -88,12 +88,26 @@ const { mockHttpGet, mockHttpsGet, mockPipeline } = vi.hoisted(() => ({
 
 // Mock http and https modules to intercept proxyHttpRequest
 vi.mock("http", () => ({
-  default: { get: mockHttpGet, Agent: vi.fn(() => ({ keepAlive: true })) },
-  Agent: vi.fn(() => ({ keepAlive: true })),
+  default: {
+    get: mockHttpGet,
+    Agent: vi.fn(function () {
+      return { keepAlive: true };
+    }),
+  },
+  Agent: vi.fn(function () {
+    return { keepAlive: true };
+  }),
 }));
 vi.mock("https", () => ({
-  default: { get: mockHttpsGet, Agent: vi.fn(() => ({ keepAlive: true })) },
-  Agent: vi.fn(() => ({ keepAlive: true })),
+  default: {
+    get: mockHttpsGet,
+    Agent: vi.fn(function () {
+      return { keepAlive: true };
+    }),
+  },
+  Agent: vi.fn(function () {
+    return { keepAlive: true };
+  }),
 }));
 // Only proxy.ts imports "stream" in this file's module graph
 vi.mock("stream", () => ({ pipeline: mockPipeline }));

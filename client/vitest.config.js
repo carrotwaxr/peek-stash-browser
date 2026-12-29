@@ -15,6 +15,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html", "json"],
+      // Counts files no test loads too; without it Vitest leaves them out
+      include: ["src/**/*.{js,jsx,ts,tsx}"],
       exclude: [
         "node_modules/**",
         "dist/**",
