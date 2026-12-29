@@ -14,23 +14,27 @@ import {
 import MarqueeText from "../../../src/components/ui/MarqueeText";
 
 // Mock ResizeObserver
-const mockResizeObserver = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+const mockResizeObserver = vi.fn(function () {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
+});
 globalThis.ResizeObserver = mockResizeObserver;
 
 // Mock IntersectionObserver
-const mockIntersectionObserver = vi.fn(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-  root: null,
-  rootMargin: "",
-  thresholds: [],
-  takeRecords: () => [],
-}));
+const mockIntersectionObserver = vi.fn(function () {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+    root: null,
+    rootMargin: "",
+    thresholds: [],
+    takeRecords: () => [],
+  };
+});
 globalThis.IntersectionObserver = mockIntersectionObserver;
 
 /** The part of MediaQueryList MarqueeText uses */
@@ -176,11 +180,13 @@ describe("MarqueeText", () => {
   describe("cleanup", () => {
     it("measures nothing until hovered, and cleans up its ResizeObserver on unmount", () => {
       const disconnectMock = vi.fn();
-      mockResizeObserver.mockImplementation(() => ({
-        observe: vi.fn(),
-        unobserve: vi.fn(),
-        disconnect: disconnectMock,
-      }));
+      mockResizeObserver.mockImplementation(function () {
+        return {
+          observe: vi.fn(),
+          unobserve: vi.fn(),
+          disconnect: disconnectMock,
+        };
+      });
 
       const { unmount } = render(<MarqueeText>Test</MarqueeText>);
       expect(mockResizeObserver).not.toHaveBeenCalled();

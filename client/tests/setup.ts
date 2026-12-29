@@ -53,5 +53,13 @@ class MockResizeObserver {
 globalThis.ResizeObserver =
   MockResizeObserver as unknown as typeof ResizeObserver;
 
+// The browser's own dialogs (happy-dom defines none). The app uses its own
+// dialogs, and tests spy on these to show it never calls them
+Object.assign(window, {
+  alert: () => {},
+  confirm: () => false,
+  prompt: () => null,
+});
+
 // Mock scrollIntoView (not implemented in happy-dom)
 Element.prototype.scrollIntoView = vi.fn();

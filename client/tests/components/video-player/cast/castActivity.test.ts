@@ -77,6 +77,7 @@ afterEach(() => {
   vi.useRealTimers();
   players.forEach((player) => player.dispose());
   players = [];
+  vi.resetAllMocks();
   vi.restoreAllMocks();
   document.body.innerHTML = "";
 });
