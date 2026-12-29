@@ -529,6 +529,23 @@ describe("Lightbox", () => {
       press("Escape");
       expect(onClose).toHaveBeenCalledTimes(1);
     });
+
+    it("A and D page like the arrows, and leave a focused select alone as they do", () => {
+      const images = createMockImages(1, 3);
+      const { container } = render(
+        <Lightbox images={images} isOpen={true} onClose={vi.fn()} />
+      );
+      load(container, urlOf(images, 0));
+
+      press("d");
+      expect(screen.getByText("2 / 3")).toBeInTheDocument();
+      press("a");
+      expect(screen.getByText("1 / 3")).toBeInTheDocument();
+
+      screen.getByRole("combobox").focus();
+      press("d");
+      expect(screen.getByText("1 / 3")).toBeInTheDocument();
+    });
   });
 
   describe("device queries", () => {

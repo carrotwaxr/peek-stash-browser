@@ -29,6 +29,7 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { imageKeyOf, imageSrcOf, isVideoImage } from "../../utils/imageMedia";
 import { getImageTitle } from "../../utils/imageTitle";
+import { targetOwnsKey } from "../../utils/keyTargets";
 import { ratingSequence } from "../../utils/ratingSequence";
 import LightboxStage from "./LightboxStage";
 import MetadataDrawer from "./MetadataDrawer";
@@ -520,6 +521,14 @@ const Lightbox = ({
       action();
       showControls();
     };
+  // A and D are Left and Right for the left hand: like them, they leave a
+  // focused slider or select alone
+  const asArrow =
+    (arrow: "left" | "right", action: () => void) => (event: KeyboardEvent) => {
+      if (targetOwnsKey(event.target, arrow)) return false;
+      withControls(action)();
+      return true;
+    };
   useShortcutScope({
     layer: "overlay",
     enabled: hasImages,
@@ -534,6 +543,8 @@ const Lightbox = ({
       }),
       left: withControls(goToPrevious),
       right: withControls(goToNext),
+      a: asArrow("left", goToPrevious),
+      d: asArrow("right", goToNext),
       space: withControls(toggleSlideshow),
       i: withControls(() => setDrawerOpen((prev) => !prev)),
       f: withControls(() => void toggleFullscreen()),
@@ -921,7 +932,7 @@ const Lightbox = ({
             color: "var(--text-muted)",
           }}
         >
-          <div>← → Navigate</div>
+          <div>← → or A D Navigate</div>
           <div>Space Slideshow</div>
           <div>i Info • f Fullscreen</div>
           <div>Esc Close</div>

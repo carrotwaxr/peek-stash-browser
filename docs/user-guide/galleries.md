@@ -63,6 +63,8 @@ The Images page's list, kept to this gallery: the same sort, filters, search, Gr
 
 **Play Slideshow** opens the viewer on the first image of the list's page and starts the slideshow; from the Scenes tab it opens the Images tab first.
 
+Press ++e++ to open the viewer at the image you last viewed in this gallery, or at its first image (see [Opening It From a Gallery](keyboard-navigation.md#opening-it-from-a-gallery)).
+
 The lightbox supports:
 
 - Full-screen viewing

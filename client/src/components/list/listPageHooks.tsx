@@ -19,6 +19,7 @@ import { type LibrarySearchParams, libraryApi } from "../../api/library";
 import { queryKeys } from "../../api/queryKeys";
 import { useConfig } from "../../contexts/ConfigContext";
 import {
+  type LightboxPosition,
   type PageChangeOptions,
   usePaginatedLightbox,
 } from "../../hooks/usePaginatedLightbox";
@@ -119,6 +120,18 @@ const imageReader =
     }
   };
 
+/**
+ * The last viewer position of each list a host can resume (a gallery's
+ * images), by the list's query without its page. In memory only: it lasts
+ * across the app's pages and is gone after a reload.
+ */
+const viewerPositions = new Map<string, LightboxPosition>();
+
+/** What a host asked of the viewer, waiting for the page's rows */
+type HostOpen =
+  | { kind: "open"; index: number; autoPlay: boolean }
+  | { kind: "resume" };
+
 type ImagesResponse = {
   findImages?: { images?: ListRow[] } & Record<string, unknown>;
 } & Record<string, unknown>;
@@ -144,7 +157,7 @@ export function useImageListPage({
   lockedFilters,
 }: ListPageData): ListPageExtras {
   const queryClient = useQueryClient();
-  const { page, perPage, setPage } = listState;
+  const { page, perPage, setPage, listKeyWithoutPage } = listState;
   // An address's image beyond the page is read within the page's locked
   // filter (a detail tab's entity; none on the Images page)
   const readImage = useMemo(
@@ -187,6 +200,14 @@ export function useImageListPage({
     },
     [queryClient, request]
   );
+  // Remember where the viewer is, for a host that can resume it
+  const resumable = lightboxRef != null;
+  const onPosition = useCallback(
+    (position: LightboxPosition) => {
+      if (resumable) viewerPositions.set(listKeyWithoutPage, position);
+    },
+    [resumable, listKeyWithoutPage]
+  );
   // The open image is in the URL (`image`, which the list's setters keep)
   const lightbox = usePaginatedLightbox({
     perPage,
@@ -199,29 +220,68 @@ export function useImageListPage({
     ready: !loading && !error,
     fetchImage,
     fetchPage,
+    onPosition,
   });
   const { openLightbox, consumePendingLightboxIndex, failPendingPage } =
     lightbox;
-  // A host's Play Slideshow (a gallery's) opens the viewer from outside. It
-  // may ask before the page's rows are in (it opened the tab), and it opens
-  // after the lightbox has followed the URL, which on mount closes it.
-  const [hostOpen, setHostOpen] = useState<{
-    index: number;
-    autoPlay: boolean;
-  } | null>(null);
-  const rowsReady = !loading && !error && items.length > 0;
+  // A host (a gallery's Play Slideshow and its E key) opens the viewer from
+  // outside. It may ask before the page's rows are in (it opened the tab),
+  // and it opens after the lightbox has followed the URL, which on mount
+  // closes it.
+  const [hostOpen, setHostOpen] = useState<HostOpen | null>(null);
   useImperativeHandle(
     lightboxRef,
     () => ({
-      open: (index, autoPlay = false) => setHostOpen({ index, autoPlay }),
+      open: (index, autoPlay = false) =>
+        setHostOpen({ kind: "open", index, autoPlay }),
+      resume: () => setHostOpen({ kind: "resume" }),
     }),
     []
   );
   useEffect(() => {
-    if (hostOpen === null || !rowsReady) return;
+    if (hostOpen === null || loading) return;
+    if (error) {
+      // Nothing to open: a later page must not open the viewer by surprise
+      setHostOpen(null);
+      return;
+    }
+    if (hostOpen.kind === "open") {
+      setHostOpen(null);
+      if (items.length > 0) openLightbox(hostOpen.index, hostOpen.autoPlay);
+      return;
+    }
+    const last = viewerPositions.get(listKeyWithoutPage);
+    const target = last?.page ?? 1;
+    if (page !== target) {
+      // Its rows come next, and the effect runs again with them
+      setPage(target, { history: "replace" });
+      return;
+    }
+    if (items.length === 0 && page > 1) {
+      // The list got shorter than the page it was on: from the start
+      viewerPositions.delete(listKeyWithoutPage);
+      setPage(1, { history: "replace" });
+      return;
+    }
     setHostOpen(null);
-    openLightbox(hostOpen.index, hostOpen.autoPlay);
-  }, [hostOpen, rowsReady, openLightbox]);
+    if (items.length === 0) return;
+    // The image may have moved within its page, or left it
+    const found = last
+      ? items.findIndex((row) => imageKey(row) === last.image)
+      : 0;
+    openLightbox(
+      found >= 0 ? found : Math.min(last?.index ?? 0, items.length - 1)
+    );
+  }, [
+    hostOpen,
+    loading,
+    error,
+    items,
+    page,
+    setPage,
+    listKeyWithoutPage,
+    openLightbox,
+  ]);
 
   // A crossing's page that fails leaves the list with no rows until the
   // lightbox returns to its page: the open lightbox keeps the last rows

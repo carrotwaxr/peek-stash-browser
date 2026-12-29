@@ -189,3 +189,17 @@ export function targetOwnsKey(
 
   return false;
 }
+
+/**
+ * Whether a page's letter shortcut stays out of the focused element's way:
+ * inside a popover, a dialog (a Modal's overlay scope stops the key anyway),
+ * an open menu or the player, or on a select on a desktop (its letters are
+ * its typeahead; a TV's select hands keys on).
+ */
+export function targetKeepsLetters(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target.closest('[role="dialog"], [role="menu"], .video-js') !== null) {
+    return true;
+  }
+  return target instanceof HTMLSelectElement && !isTVModeOn();
+}

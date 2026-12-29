@@ -161,12 +161,18 @@ These keys work while the lightbox is open, in a gallery or on the Images page:
 
 | Key | Action |
 |-----|--------|
-| `←` / `→` | Previous / next image |
+| `←` / `→` or `A` / `D` | Previous / next image |
 | `Space` | Start or stop the slideshow |
 | `I` | Open or close the info drawer |
 | `F` | Toggle fullscreen |
 | `Escape` | Close the info drawer if it is open, otherwise the lightbox |
 | `r` `1` to `r` `5`, `r` `0`, `r` `f` | Rate, clear the rating, favorite the image (see [Rate and Favorite](#rate-and-favorite)) |
+
+### Opening It From a Gallery
+
+On a gallery's page, `E` opens the lightbox at the image you last viewed there, or at the first image if you have not opened one since Peek loaded. It works from either tab, and as soon as the page opens: the lightbox appears once the images are in. The position is kept per gallery while you browse, for the same sort, filters and page size, and a browser reload clears it.
+
+To rate a run of galleries with the left hand: `E` to open, `A` and `D` to look through, `Escape` to close, then `r` and `1` to `5` to rate the gallery.
 
 ## Search and Filtering
 

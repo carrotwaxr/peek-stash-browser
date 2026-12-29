@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   useLocation,
   useNavigate,
@@ -34,6 +41,14 @@ export interface PageChangeOptions {
   replace?: boolean;
 }
 
+/** Where the lightbox is in the list */
+export interface LightboxPosition {
+  page: number;
+  index: number;
+  /** The image's "id:instanceId" */
+  image: string;
+}
+
 interface PaginatedLightboxOptions<TImage> {
   perPage?: number;
   totalCount?: number;
@@ -59,6 +74,12 @@ interface PaginatedLightboxOptions<TImage> {
    * that image alone; without it, the param is dropped with a note.
    */
   fetchImage?: (key: string, signal: AbortSignal) => Promise<TImage | null>;
+  /**
+   * Told each image of the list the lightbox opens on or moves to, at once:
+   * the URL's render can come after the lightbox has closed again. Not told
+   * an image shown alone, which has no place in the list.
+   */
+  onPosition?: (position: LightboxPosition) => void;
 }
 
 /** What the viewer says when an address's image cannot be read */
@@ -90,7 +111,15 @@ export function usePaginatedLightbox<TImage = unknown>({
   images = NO_IMAGES,
   ready = true,
   fetchImage,
+  onPosition,
 }: PaginatedLightboxOptions<TImage>) {
+  // The latest render's, set before any effect (the lightbox's own report
+  // included) runs
+  const onPositionRef = useRef(onPosition);
+  useLayoutEffect(() => {
+    onPositionRef.current = onPosition;
+  }, [onPosition]);
+
   // Internal page state - only used when externalPage is not provided
   const [internalPage, setInternalPage] = useState(1);
 
@@ -302,6 +331,7 @@ export function usePaginatedLightbox<TImage = unknown>({
     }
     openedByPushRef.current = false;
     viewerPageRef.current = currentPage;
+    onPositionRef.current?.({ page: currentPage, index, image: key });
     setSoloImage(null);
     setLightboxIndex(index);
     setLightboxAutoPlay(false);
@@ -324,9 +354,13 @@ export function usePaginatedLightbox<TImage = unknown>({
     if (landingIndex === null) return;
     setLandingIndex(null);
     if (!lightboxOpen || images.length === 0) return;
-    const image = images[Math.min(landingIndex, images.length - 1)];
-    if (image) writeImage(imageKey(image), "replace");
-  }, [landingIndex, lightboxOpen, images, writeImage]);
+    const index = Math.min(landingIndex, images.length - 1);
+    const image = images[index];
+    if (!image) return;
+    const key = imageKey(image);
+    onPositionRef.current?.({ page: currentPage, index, image: key });
+    writeImage(key, "replace");
+  }, [landingIndex, lightboxOpen, images, currentPage, writeImage]);
 
   // A page picked in the grid's own pagination: a new history entry
   const handlePageChange = useCallback(
@@ -413,13 +447,17 @@ export function usePaginatedLightbox<TImage = unknown>({
         return;
       }
       const image = images[index];
-      if (image) writeImage(imageKey(image), "replace");
+      if (!image) return;
+      const key = imageKey(image);
+      onPositionRef.current?.({ page: currentPage, index, image: key });
+      writeImage(key, "replace");
     },
     [
       lightboxOpen,
       soloImage,
       landingIndex,
       images,
+      currentPage,
       writeImage,
       location,
       imageParam,
@@ -460,8 +498,10 @@ export function usePaginatedLightbox<TImage = unknown>({
       viewerPageRef.current = currentPage;
       const image = images[index];
       if (image) {
+        const key = imageKey(image);
         openedByPushRef.current = true;
-        writeImage(imageKey(image), "push");
+        onPositionRef.current?.({ page: currentPage, index, image: key });
+        writeImage(key, "push");
       }
     },
     [images, currentPage, writeImage, cancelSoloRead]

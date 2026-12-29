@@ -78,10 +78,19 @@ const HelpModal = ({ onClose }: Props) => {
         ],
       },
       {
+        category: "Images",
+        items: [
+          {
+            keys: ["E"],
+            description: "Open the lightbox where you left it",
+          },
+        ],
+      },
+      {
         category: "Image Navigation (Lightbox)",
         items: [
-          { keys: ["←"], description: "Previous image" },
-          { keys: ["→"], description: "Next image" },
+          { keys: ["←", "A"], description: "Previous image" },
+          { keys: ["→", "D"], description: "Next image" },
           { keys: ["Space"], description: "Play / Pause slideshow" },
           { keys: ["Esc"], description: "Close lightbox" },
           {
