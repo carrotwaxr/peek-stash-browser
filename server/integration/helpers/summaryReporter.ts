@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import type { RunnerTask, RunnerTestFile, RunnerTestSuite } from "vitest";
-import type { Reporter } from "vitest/reporters";
+import type { Reporter, TestModule, Vitest } from "vitest/node";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -91,19 +91,25 @@ function collectTests(task: RunnerTask): {
 
 export default class SummaryReporter implements Reporter {
   private startTime = 0;
+  private vitest: Vitest | null = null;
 
-  onInit() {
+  onInit(vitest: Vitest) {
     this.startTime = Date.now();
+    this.vitest = vitest;
   }
 
-  onFinished(files?: RunnerTestFile[], errors: unknown[] = []) {
+  onTestRunEnd(
+    _modules: readonly TestModule[],
+    errors: readonly unknown[] = []
+  ) {
+    const files = this.vitest?.state.getFiles() ?? [];
     const duration_ms = Date.now() - this.startTime;
     let passed = 0;
     let failed = 0;
     let skipped = 0;
     const failures: FailureDetail[] = [];
 
-    for (const file of files ?? []) {
+    for (const file of files) {
       failures.push(...hookFailures(file));
       for (const task of file.tasks) {
         const result = collectTests(task);
@@ -115,7 +121,7 @@ export default class SummaryReporter implements Reporter {
     }
 
     const skipReasons: Record<string, number> = {};
-    for (const file of files ?? []) {
+    for (const file of files) {
       for (const note of file.tasks.flatMap(collectSkipNotes)) {
         skipReasons[note] = (skipReasons[note] ?? 0) + 1;
       }
