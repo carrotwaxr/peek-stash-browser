@@ -1,0 +1,41 @@
+version: 2
+updates:
+  # Major versions are upgraded by hand, one at a time: most need code changes
+  # (Prisma, Vite, Vitest, ESLint, Tailwind, video.js). This holds back version
+  # updates only; security updates still arrive for any version.
+  # The Node image is not listed: its major moves together with .nvmrc.
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /client
+      - /server
+      - /shared
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-runtime:
+        dependency-type: production
+        patterns: ["*"]
+      npm-dev:
+        dependency-type: development
+        patterns: ["*"]
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
