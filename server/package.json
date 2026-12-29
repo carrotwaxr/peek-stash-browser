@@ -53,9 +53,9 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
     "@typescript-eslint/parser": "^8.56.0",
-    "@vitest/coverage-v8": "^3.2.4",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.27",
-    "@vitest/ui": "^3.2.4",
+    "@vitest/ui": "^5.1.2",
     "depcheck": "^1.4.7",
     "eslint": "^9.38.0",
     "globals": "^16.4.0",
@@ -65,7 +65,7 @@
     "prisma": "^6.17.0",
     "tsx": "^4.21.0",
     "typescript-eslint": "^8.56.1",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@peek/shared-types": "file:../shared",
