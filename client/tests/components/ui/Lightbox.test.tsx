@@ -530,6 +530,40 @@ describe("Lightbox", () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it("takes a key pressed as soon as it is on screen, from the tile that opened it", () => {
+      const images = createMockImages(1, 3);
+      const onPageKey = vi.fn();
+      // A layout effect of the host runs in the commit that shows the
+      // viewer, before any passive effect
+      const Host = ({ isOpen }: { isOpen: boolean }) => {
+        useRatingHotkeys({ setRating: onPageKey });
+        useLayoutEffect(() => {
+          if (!isOpen) return;
+          for (const key of ["d", "r", "4"]) {
+            (document.activeElement ?? document.body).dispatchEvent(
+              new KeyboardEvent("keydown", { key, bubbles: true })
+            );
+          }
+        }, [isOpen]);
+        return (
+          <>
+            <button>Tile</button>
+            <Lightbox images={images} isOpen={isOpen} onClose={vi.fn()} />
+          </>
+        );
+      };
+      const { rerender } = render(<Host isOpen={false} />);
+      const tile = screen.getByRole("button", { name: "Tile" });
+      tile.focus();
+
+      rerender(<Host isOpen={true} />);
+      expect(screen.getByText("2 / 3")).toBeInTheDocument();
+      expect(onPageKey).not.toHaveBeenCalled();
+
+      rerender(<Host isOpen={false} />);
+      expect(document.activeElement).toBe(tile);
+    });
+
     it("A and D page like the arrows, and leave a focused select alone as they do", () => {
       const images = createMockImages(1, 3);
       const { container } = render(
