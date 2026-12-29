@@ -45,7 +45,7 @@ The open image is part of the page's address. Your browser's **Back** button (or
 
 | Key | Action |
 |-----|--------|
-| ← / → | Previous / Next image |
+| ← / → or A / D | Previous / Next image |
 | Escape (or Back) | Close lightbox |
 | F | Toggle fullscreen |
 | I | Toggle info drawer |

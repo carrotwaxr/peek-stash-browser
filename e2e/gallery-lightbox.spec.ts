@@ -176,6 +176,55 @@ test.describe("Gallery lightbox", () => {
     }
   });
 
+  test("E opens the viewer, and again at the image it was left on", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const user = await createUser(page.request, "lightbox-keys");
+    userId = user.id;
+
+    const context = await signIn(browser, baseURL, user);
+    try {
+      await completeSetup(context);
+      const userPage = await context.newPage();
+      const list = new ListPage(userPage);
+      await list.goto("/galleries?sort=image_count&dir=DESC");
+      const galleries = await list.waitForResults("Gallery");
+      requireData(galleries > 0, "a gallery");
+      await list.cards("Gallery").first().locator("a:has(.card-title)").click();
+      const tiles = userPage.locator(".wall-item");
+      await expect(tiles.first()).toBeVisible({ timeout: 15_000 });
+      requireData((await tiles.count()) > 1, "a gallery of two images");
+      const firstId = linkedImageId(await tiles.first().getAttribute("href"));
+      const secondId = linkedImageId(await tiles.nth(1).getAttribute("href"));
+
+      const viewer = userPage.getByRole("dialog", { name: "Image viewer" });
+      const openId = () =>
+        new URL(userPage.url()).searchParams.get("image")?.split(":")[0];
+
+      // E opens the first image; D and A page like the arrows
+      await userPage.keyboard.press("e");
+      await expect(viewer).toBeVisible();
+      await expect.poll(openId).toBe(firstId);
+      await userPage.keyboard.press("d");
+      await expect.poll(openId).toBe(secondId);
+      await userPage.keyboard.press("a");
+      await expect.poll(openId).toBe(firstId);
+      await userPage.keyboard.press("d");
+      await expect.poll(openId).toBe(secondId);
+
+      // Closed and pressed again, it is back on the second image
+      await userPage.keyboard.press("Escape");
+      await expect(viewer).toBeHidden();
+      await userPage.keyboard.press("e");
+      await expect(viewer).toBeVisible();
+      await expect.poll(openId).toBe(secondId);
+    } finally {
+      await context.close();
+    }
+  });
+
   test("closing the viewer leaves no dead Back step", async ({
     page,
     browser,

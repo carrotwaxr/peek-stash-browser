@@ -13,6 +13,7 @@ import type { ListUrlState } from "../../hooks/useListUrlState";
 import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { useTVMode } from "../../hooks/useTVMode";
 import { type PanelState, activeFieldCount } from "../../utils/filterFields";
+import { targetKeepsLetters } from "../../utils/keyTargets";
 import { buildListQuery, sortOptionsFor } from "../../utils/listQuery";
 import type { ListEntity } from "../../utils/urlParams";
 import type { PresentationSetting } from "../../utils/viewOverrides";
@@ -308,23 +309,12 @@ const SearchControls = ({
   // good (its draft discarded), so it does not come back on its own
   if (!usesSheet && sheet !== null) setSheet(null);
 
-  // The list's own keys, enabled in every mode. Not from inside a popover
-  // (the View settings dropdown too), a dialog (a Modal's overlay scope
-  // stops them anyway), an open menu or the player, nor from a select on a
-  // desktop (its letters are its typeahead; a TV's select hands keys on)
+  // The list's own keys, enabled in every mode, but not while the focused
+  // element keeps its letters
   const listKey =
     (run: (event: KeyboardEvent) => boolean) =>
-    (event: KeyboardEvent): boolean => {
-      const target = event.target;
-      if (
-        target instanceof Element &&
-        target.closest('[role="dialog"], [role="menu"], .video-js') !== null
-      ) {
-        return false;
-      }
-      if (target instanceof HTMLSelectElement && !isTVMode) return false;
-      return run(event);
-    };
+    (event: KeyboardEvent): boolean =>
+      !targetKeepsLetters(event.target) && run(event);
 
   const focusSearch = listKey(() => {
     const input = searchRef.current?.querySelector("input");

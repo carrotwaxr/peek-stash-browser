@@ -342,6 +342,36 @@ describe("usePaginatedLightbox", () => {
       expect(result.current.navigationType).toBe("POP");
     });
 
+    it("tells each image's position at once, a move closed before it renders included", () => {
+      const onPosition = vi.fn();
+      const { result } = renderLightbox({
+        perPage: 10,
+        totalCount: 10,
+        images: pageOf(1),
+        onPosition,
+      });
+
+      act(() => {
+        result.current.lightbox.openLightbox(0);
+      });
+      expect(onPosition).toHaveBeenLastCalledWith({
+        page: 1,
+        index: 0,
+        image: "1:inst-a",
+      });
+
+      // One batch: the lightbox closes before the move's URL renders
+      act(() => {
+        result.current.lightbox.onIndexChange(1);
+        result.current.lightbox.closeLightbox();
+      });
+      expect(onPosition).toHaveBeenLastCalledWith({
+        page: 1,
+        index: 1,
+        image: "2:inst-a",
+      });
+    });
+
     it("Back closes the lightbox and stays on the page", () => {
       const { result } = renderLightbox(
         { perPage: 10, totalCount: 10, images: pageOf(1) },

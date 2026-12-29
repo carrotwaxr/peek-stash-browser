@@ -64,6 +64,12 @@ export interface CardContext extends CardHandlers {
 export interface ListLightbox {
   /** Opens the viewer at the page's `index`th image, playing the slideshow if `autoPlay` */
   open: (index: number, autoPlay?: boolean) => void;
+  /**
+   * Opens the viewer at the image it last showed in this list (the same
+   * filters, sort and page size) since the app loaded, turning to its page;
+   * else at the list's first image
+   */
+  resume: () => void;
 }
 
 /** The list a page's own hook reads */

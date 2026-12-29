@@ -237,6 +237,132 @@ describe("gallery page", () => {
     expect(viewer()).toBeInTheDocument();
   });
 
+  describe("E opens the viewer where it was", () => {
+    // Positions last as long as the app does: each case has its own gallery
+    const renderGallery = (id: string, query = "") =>
+      render(`/gallery/${id}${query}`, {
+        entity: { id, instanceId: INSTANCE, title: `Gallery ${id}` },
+      });
+    const press = (key: string) =>
+      fireEvent.keyDown(document.activeElement ?? document.body, { key });
+    const expectOpenOn = async (n: number) => {
+      await screen.findByRole("dialog", { name: "Image viewer" });
+      await waitFor(() =>
+        expect(currentSearch().image).toBe(`img-${n}:${INSTANCE}`)
+      );
+    };
+    const close = async () => {
+      press("Escape");
+      await waitFor(() => expect(viewer()).not.toBeInTheDocument());
+    };
+
+    it("at the gallery's first image on a fresh load, from a later page too, not playing", async () => {
+      renderGallery("101", "?page=2");
+      await waitFor(() => expect(wallItems()).toHaveLength(TOTAL - PER_PAGE));
+
+      press("e");
+
+      await expectOpenOn(1);
+      expect(screen.getByLabelText("Play slideshow")).toBeInTheDocument();
+    });
+
+    it("pressed before the images are in, once they are", async () => {
+      renderGallery("102");
+      await screen.findByRole("heading", { name: /Gallery 102/ });
+      expect(screen.queryAllByTestId("wall-item")).toHaveLength(0);
+
+      press("e");
+
+      await expectOpenOn(1);
+      expect(currentSearch().tab).toBeUndefined();
+    });
+
+    it("at the last image viewed, after closing and after leaving the gallery", async () => {
+      renderGallery("103");
+      await waitFor(() => expect(wallItems()).toHaveLength(PER_PAGE));
+      press("e");
+      await expectOpenOn(1);
+      press("d");
+      press("d");
+      await expectOpenOn(3);
+      await close();
+
+      press("e");
+      await expectOpenOn(3);
+      await close();
+
+      cleanupDetailPage();
+      renderGallery("103");
+      await waitFor(() => expect(wallItems()).toHaveLength(PER_PAGE));
+      press("e");
+      await expectOpenOn(3);
+    });
+
+    it("on the later page the last image is on", async () => {
+      renderGallery("104", `?page=2&image=img-27:${INSTANCE}`);
+      await expectOpenOn(27);
+      await close();
+      navigateTo("/gallery/104");
+      await waitFor(() => expect(wallItems()).toHaveLength(PER_PAGE));
+
+      press("e");
+
+      await expectOpenOn(27);
+      expect(currentSearch().page).toBe("2");
+    });
+
+    it("from the Scenes tab, opening the Images tab", async () => {
+      renderGallery("105", "?tab=scenes");
+      await screen.findByTestId("SceneSearch");
+
+      press("e");
+
+      await expectOpenOn(1);
+      expect(screen.queryByTestId("SceneSearch")).toBeNull();
+    });
+
+    it("at the first image when the last one's page is gone", async () => {
+      renderGallery("108", `?page=2&image=img-27:${INSTANCE}`);
+      await expectOpenOn(27);
+      await close();
+      cleanupDetailPage();
+
+      // The gallery is down to its first page meanwhile
+      const firstPage = Array.from({ length: PER_PAGE }, (_, i) =>
+        imageRow(i + 1)
+      );
+      render("/gallery/108", {
+        entity: { id: "108", instanceId: INSTANCE, title: "Gallery 108" },
+        routes: {
+          "/library/images": (_url, init) => {
+            const filter = jsonBody(init).filter as { page?: number };
+            return jsonResponse(200, {
+              findImages: {
+                images: (filter.page ?? 1) === 1 ? firstPage : [],
+                count: PER_PAGE,
+              },
+            });
+          },
+        },
+      });
+      await waitFor(() => expect(wallItems()).toHaveLength(PER_PAGE));
+      press("e");
+
+      await expectOpenOn(1);
+    });
+
+    it("another gallery's position is its own", async () => {
+      renderGallery("106", `?image=img-5:${INSTANCE}`);
+      await expectOpenOn(5);
+      cleanupDetailPage();
+
+      renderGallery("107");
+      await waitFor(() => expect(wallItems()).toHaveLength(PER_PAGE));
+      press("e");
+      await expectOpenOn(1);
+    });
+  });
+
   it("the Images tab's timeline counts the gallery's images only", async () => {
     const { api } = render("/gallery/5?view=timeline");
 

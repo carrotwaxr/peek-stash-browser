@@ -6,9 +6,11 @@ import { useImageList, useRelationCounts } from "../../api/hooks";
 import { useEntityDetail } from "../../api/hooks/useEntityDetail";
 import type { LibrarySearchParams } from "../../api/library";
 import { useConfig } from "../../contexts/ConfigContext";
+import { useShortcutScope } from "../../hooks/useShortcutScope";
 import { formatDate } from "../../utils/date";
 import { getEntityPath } from "../../utils/entityLinks";
 import { galleryTitle } from "../../utils/gallery";
+import { targetKeepsLetters } from "../../utils/keyTargets";
 import { libraryListTotal } from "../../utils/listQuery";
 import { switchTabParams } from "../../utils/urlParams";
 import DetailCard from "../detail/DetailCard";
@@ -55,15 +57,18 @@ const GalleryPage = ({ detail }: { detail: FoundEntityDetail<"gallery"> }) => {
   const counts = useRelationCounts("gallery", gallery.id, instanceId);
   const totals = counts.data?.counts;
 
-  // The Images tab's viewer, while the tab is open. Play Slideshow on
+  // The Images tab's viewer, while the tab is open. Play Slideshow or E on
   // another tab opens the Images tab, then its viewer once it is there.
   const viewer = useRef<DetailImagesLightbox | null>(null);
-  const playOnOpen = useRef(false);
+  const onceOpen = useRef<((handle: DetailImagesLightbox) => void) | null>(
+    null
+  );
   const lightboxRef = useCallback((handle: DetailImagesLightbox | null) => {
     viewer.current = handle;
-    if (handle && playOnOpen.current) {
-      playOnOpen.current = false;
-      handle.open(0, true);
+    if (handle && onceOpen.current) {
+      const run = onceOpen.current;
+      onceOpen.current = null;
+      run(handle);
     }
   }, []);
 
@@ -102,16 +107,34 @@ const GalleryPage = ({ detail }: { detail: FoundEntityDetail<"gallery"> }) => {
       ),
     },
   ];
-  const { defaultTab } = useDetailTabState(tabs, counts, "images");
+  const { activeTab, defaultTab } = useDetailTabState(tabs, counts, "images");
 
-  const playSlideshow = () => {
+  const withViewer = (run: (handle: DetailImagesLightbox) => void) => {
     if (viewer.current) {
-      viewer.current.open(0, true);
+      run(viewer.current);
       return;
     }
-    playOnOpen.current = true;
+    onceOpen.current = run;
+    // No tab is open until the counts answer; the Images tab then opens
+    // on its own
+    if (activeTab === "") return;
     setSearchParams(switchTabParams(searchParams, "images", defaultTab));
   };
+  const playSlideshow = () => withViewer((handle) => handle.open(0, true));
+
+  // E opens the viewer where it last was in this gallery, else at the first
+  // image. While the total loads the key counts: the viewer opens once the
+  // images are in.
+  useShortcutScope({
+    layer: "page",
+    keys: {
+      e: (event) => {
+        if (imageTotal === 0 || targetKeepsLetters(event.target)) return false;
+        withViewer((handle) => handle.resume());
+        return true;
+      },
+    },
+  });
 
   const studio = gallery.studio;
 
