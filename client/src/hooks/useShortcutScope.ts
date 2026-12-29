@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import {
   type ShortcutDispatcher,
   ShortcutScopeContext,
@@ -27,7 +27,10 @@ export function useShortcutScope(options: ShortcutScopeOptions): void {
   });
 
   const enabled = options.enabled !== false;
-  useEffect(() => {
+  // In the commit that shows the component: a passive effect can run after the
+  // paint, and a key pressed between the two would reach the page behind an
+  // overlay already on screen
+  useLayoutEffect(() => {
     if (!enabled) return;
     return dispatcher.register(() => optionsRef.current);
   }, [dispatcher, enabled]);

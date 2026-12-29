@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ImageListItem } from "@peek/shared-types";
 import {
   ChevronLeft,
@@ -558,15 +564,21 @@ const Lightbox = ({
   });
 
   // Focus moves into the dialog when it opens (its keys act while focus is
-  // inside it) and back to where it was when it closes
-  useEffect(() => {
+  // inside it), in the commit that shows it so its first key is its own, and
+  // back to where it was when it closes
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
     if (!hasImages) return;
-    const previous =
+    returnFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
     dialogRef.current?.focus({ preventScroll: true });
+  }, [hasImages]);
+  useEffect(() => {
+    if (!hasImages) return;
     return () => {
+      const previous = returnFocusRef.current;
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [hasImages]);
