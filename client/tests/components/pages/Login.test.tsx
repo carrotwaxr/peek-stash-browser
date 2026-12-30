@@ -17,9 +17,20 @@ vi.mock("@/themes/useTheme", () => ({
   useTheme: vi.fn(() => ({ theme: { properties: {} } })),
 }));
 
+vi.mock("@/api/hooks/useServerBranding", () => ({
+  useServerBranding: () => ({
+    data: { displayName: "Studio Nord", logo: null },
+  }),
+}));
+
 describe("Login", () => {
   beforeEach(() => {
     sessionStorage.clear();
+  });
+
+  it("shows the public server name above the sign-in form", () => {
+    renderWithProviders(<Login />);
+    expect(screen.getByRole("heading", { name: "Studio Nord" })).toBeVisible();
   });
 
   it("shows the stored login message once and clears it", () => {

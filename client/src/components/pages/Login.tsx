@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { LOGIN_MESSAGE_STORAGE_KEY, REDIRECT_STORAGE_KEY } from "../../api";
+import { useServerBranding } from "../../api/hooks/useServerBranding";
 import { getLandingPage } from "../../constants/navigation";
 import { useAuth } from "../../hooks/useAuth";
 import { useTheme } from "../../themes/useTheme";
@@ -8,6 +9,7 @@ import { withBase } from "../../utils/basePath";
 import Button from "../ui/Button";
 
 const Login = () => {
+  const { data: branding } = useServerBranding();
   const { login } = useAuth();
   const { theme } = useTheme();
   const [credentials, setCredentials] = useState({
@@ -75,7 +77,7 @@ const Login = () => {
               color: theme?.properties?.["--text-primary"] || "#ffffff",
             }}
           >
-            Peek Stash Browser
+            {branding?.displayName ?? "Peek Stash Browser"}
           </h1>
           <p
             className="mt-2 text-center text-sm"

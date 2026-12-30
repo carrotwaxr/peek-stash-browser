@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useServerBranding } from "../../api/hooks/useServerBranding";
 import { useUserSettings } from "../../api/hooks/useUserSettings";
 import { getLandingPage } from "../../constants/navigation";
 import { withBase } from "../../utils/basePath";
@@ -15,6 +16,9 @@ export const PeekLogo = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { data } = useUserSettings();
+  const { data: branding } = useServerBranding();
+  const logo = branding?.logo ?? withBase("/branding/logos/peek-logo.svg");
+  const displayName = branding?.displayName ?? "peek";
 
   // Navigate to the user's landing page, from the settings query so a change
   // in Settings applies at once. Passes the current path so random mode
@@ -49,61 +53,35 @@ export const PeekLogo = ({
 
   const config = sizeConfig[size];
 
-  // Get logo image paths
-  const getLogoPath = () => {
-    const basePath = withBase("/branding/logos");
-
-    return `${basePath}/peek-logo.svg`;
-  };
-
-  const renderLogo = () => {
-    if (variant === "text-only") {
-      return (
-        <span
-          className="text-xl font-bold"
-          style={{ color: "var(--text-primary)" }}
-        >
-          Peek
-        </span>
-      );
-    }
-
-    if (variant === "icon-only") {
-      return (
-        <img
-          src={getLogoPath()}
-          alt="Peek"
-          className={`${config.logoHeight} ${config.logoWidth} object-contain`}
-        />
-      );
-    }
-
-    // Default: Full logo (no additional text since your logo includes the text)
-    return (
-      <img
-        src={getLogoPath()}
-        alt="Peek"
-        className={`${config.logoHeight} ${config.logoWidth} object-contain`}
-      />
-    );
-  };
-
   return (
     <a
       href={withBase("/")}
       onClick={handleClick}
-      className={`flex items-center ${config.container} hover:opacity-80 transition-opacity duration-200 cursor-pointer`}
+      aria-label={displayName}
+      className={`flex min-w-0 items-center ${config.container} hover:opacity-80 transition-opacity duration-200 cursor-pointer`}
     >
-      {renderLogo()}
-      <span
-        className="text-3xl font-brand"
-        style={{
-          color: "var(--accent-primary)",
-          fontFamily: "var(--font-brand)",
-        }}
-      >
-        peek
-      </span>
+      {variant !== "text-only" && (
+        <img
+          src={logo}
+          alt={branding?.displayName ?? "Peek"}
+          className={`${config.logoHeight} ${config.logoWidth} max-w-16 shrink-0 object-contain`}
+        />
+      )}
+      {variant !== "icon-only" && (
+        <span
+          className={
+            branding?.displayName
+              ? "truncate text-lg font-bold"
+              : "truncate text-3xl font-brand"
+          }
+          style={{
+            color: "var(--accent-primary)",
+            fontFamily: branding?.displayName ? undefined : "var(--font-brand)",
+          }}
+        >
+          {displayName}
+        </span>
+      )}
     </a>
   );
 };

@@ -93,6 +93,27 @@ describe("PeekLogo", () => {
     expect(screen.getByTestId("location")).toHaveTextContent("/performers");
   });
 
+  it("shows the configured name and logo in navigation", async () => {
+    const logo = "data:image/png;base64,iVBORw0KGgo=";
+    mockApiGet.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === "/branding"
+          ? { displayName: "Studio Nord", logo }
+          : userSettingsResponse()
+      )
+    );
+    render(
+      <MemoryRouter>
+        <SignedInWithQuery>
+          <PeekLogo />
+        </SignedInWithQuery>
+      </MemoryRouter>
+    );
+    const link = await screen.findByRole("link", { name: "Studio Nord" });
+    expect(within(link).getByRole("img")).toHaveAttribute("src", logo);
+    expect(link).toHaveTextContent("Studio Nord");
+  });
+
   it("under a base path the logo image is the prefixed asset", async () => {
     vi.resetModules();
     vi.doMock("@/utils/basePath", () => ({
