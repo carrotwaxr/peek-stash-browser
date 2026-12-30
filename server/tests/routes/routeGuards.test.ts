@@ -61,6 +61,7 @@ vi.mock("../../utils/routeHelpers.js", async (importOriginal) => {
 const PUBLIC_ROUTES = [
   "GET /api/health",
   "GET /api/version",
+  "GET /api/branding",
   "POST /api/auth/login",
   "POST /api/auth/logout",
   "POST /api/auth/forgot-password/init",
@@ -134,6 +135,7 @@ const LIBRARY_ROUTES = [
 /** Where `initializers/api.ts` mounts each router (checked below). */
 const MOUNTS: Record<string, string> = {
   "auth.ts": "/api/auth",
+  "branding.ts": "/api/branding",
   "carousel.ts": "/api/carousels",
   "clips.ts": "/api/clips",
   "customTheme.ts": "/api/themes/custom",
